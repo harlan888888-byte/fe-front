@@ -164,11 +164,13 @@ td {
 .file_operate_fixed {
     position: fixed;
     bottom: 0;
-    left: 200px;
+    left: var(--fez-nav-width, 200px);
     right: 0;
     width: 100%;
     background: #ffffffd9;
     z-index: 999;
+    /* 与侧边栏宽度动画同步，避免展开时底部出现白色空隙 */
+    transition: left 0.3s ease;
 }
 
 .fo_tip_box {

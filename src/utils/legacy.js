@@ -13,6 +13,9 @@ export const storage = {
   getUsername: () => localStorage.getItem(KEYS.username) || '',
   getUid: () => localStorage.getItem(KEYS.uid) || '',
   getVisitId: () => localStorage.getItem(KEYS.visitId) || '',
+  // 本地是否留有登录痕迹：没有痕迹就不必用 Cookie 去换 access token
+  hasLoginHint: () =>
+    !!(localStorage.getItem(KEYS.username) || localStorage.getItem(KEYS.uid)),
   setLogin(username, uid) {
     localStorage.setItem(KEYS.username, username)
     localStorage.setItem(KEYS.uid, uid)

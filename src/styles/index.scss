@@ -3,6 +3,8 @@
   --primary-dark: #d47aa8;
   --primary-light: rgba(244, 156, 195, 0.1);
   --bg-gradient: linear-gradient(135deg, #f49cc3 0%, #d47aa8 100%);
+  /* FE 专题区左侧导航宽度，收起时由 FezLayout 覆盖为 64px */
+  --fez-nav-width: 200px;
 }
 
 * {
@@ -56,7 +58,8 @@
   position: sticky;
   top: 108px;
   z-index: 996;
-  margin-left: 200px;
+  margin-left: var(--fez-nav-width, 200px);
+  transition: margin-left 0.3s ease;
   background: #fff;
 }
 
@@ -210,6 +213,7 @@ body {
   }
 
   .top_notice_div {
-    left: 200px !important;
+    left: var(--fez-nav-width, 200px) !important;
+    transition: left 0.3s ease;
   }
 }

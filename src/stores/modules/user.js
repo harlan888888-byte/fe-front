@@ -34,6 +34,11 @@ export const useUserStore = defineStore(
     // 页面启动：用 HttpOnly Cookie 中的 refresh token 换取内存 access token
     const bootstrap = async () => {
       storage.purgeLegacyToken()
+      // 本地没有任何登录痕迹（未登录访客）就不发请求，避免每次进站都吃一条 401
+      if (!storage.hasLoginHint()) {
+        resetLocal()
+        return
+      }
       try {
         const data = await refreshSession()
         applySession(data)

@@ -13,6 +13,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AppHeader: typeof import('./../components/layout/AppHeader.vue')['default']
     AppRightBar: typeof import('./../components/layout/AppRightBar.vue')['default']
+    ClothesIcon: typeof import('./../components/icons/ClothesIcon.vue')['default']
     ElButton: typeof import('element-plus/es')['ElButton']
     ElCarousel: typeof import('element-plus/es')['ElCarousel']
     ElCarouselItem: typeof import('element-plus/es')['ElCarouselItem']
@@ -37,6 +38,7 @@ declare module 'vue' {
     LoginForm: typeof import('./../components/auth/LoginForm.vue')['default']
     LoginModal: typeof import('./../components/auth/LoginModal.vue')['default']
     MobileMenu: typeof import('./../components/layout/MobileMenu.vue')['default']
+    PetsIcon: typeof import('./../components/icons/PetsIcon.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SkillSimulatorBase: typeof import('./../components/skill/SkillSimulatorBase.vue')['default']

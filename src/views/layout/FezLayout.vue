@@ -1,9 +1,12 @@
 <template>
-  <div class="fez-layout">
+  <div
+    class="fez-layout"
+    :style="{ '--fez-nav-width': navCollapsed && !navHovering ? '64px' : '200px' }"
+  >
     <div class="top_nav_bar">
       <AppHeader />
     </div>
-    <div class="left_nav_bar">
+    <div class="left_nav_bar" :class="{ 'nav-hovering': navCollapsed && navHovering }">
       <FezLeftNav />
     </div>
     <AppRightBar />
@@ -14,9 +17,16 @@
 </template>
 
 <script setup>
+import { provide, ref } from 'vue'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppRightBar from '@/components/layout/AppRightBar.vue'
 import FezLeftNav from '@/components/layout/FezLeftNav.vue'
+
+// 收起状态由收起按钮切换；收起后鼠标移入时临时展开
+const navCollapsed = ref(false)
+const navHovering = ref(false)
+provide('fezNavCollapsed', navCollapsed)
+provide('fezNavHovering', navHovering)
 </script>
 
 <style lang="scss" scoped>
@@ -25,10 +35,20 @@ import FezLeftNav from '@/components/layout/FezLeftNav.vue'
   min-height: 100vh;
 }
 
+/* 导航栏宽度：收起且未悬停时为 64px，悬停临时展开时恢复到 200px */
 .left_nav_bar {
   background-color: #304156;
+  width: var(--fez-nav-width, 200px);
+  transition: width 0.3s ease;
 }
 
+/* 收起后悬停临时展开，悬浮在内容之上 */
+.left_nav_bar.nav-hovering {
+  box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+  z-index: 1000;
+}
+
+/* 内容偏移与导航宽度保持一致（悬停展开时内容同步右移，与 CRM 一致） */
 .fez-content {
   position: relative;
   z-index: 1;
@@ -45,7 +65,8 @@ import FezLeftNav from '@/components/layout/FezLeftNav.vue'
   top: 60px;
   left: auto;
   right: auto;
-  margin-left: 200px;
+  margin-left: var(--fez-nav-width, 200px);
+  transition: margin-left 0.3s ease;
 }
 
 /* 地图等带第二行搜索栏的页面，吸附在 tab 栏下方，避免重叠 */
@@ -61,6 +82,7 @@ import FezLeftNav from '@/components/layout/FezLeftNav.vue'
   left: auto;
   right: auto;
   bottom: auto;
-  margin: 15px 15px 30px 215px;
+  margin: 15px 15px 30px calc(var(--fez-nav-width, 200px) + 15px);
+  transition: margin-left 0.3s ease;
 }
 </style>

@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores'
+import { storage } from '@/utils/legacy'
 import router from '@/router'
 
 const instance = axios.create({
@@ -64,8 +65,8 @@ instance.interceptors.response.use(
     const original = err.config || {}
     const url = original.url || ''
 
-    // access token 过期：自动刷新一次并重试原请求
-    if (status === 401 && !original._retry && !url.includes('/auth/refresh')) {
+    // access token 过期：自动刷新一次并重试原请求（无登录痕迹的访客不刷新）
+    if (status === 401 && !original._retry && !url.includes('/auth/refresh') && storage.hasLoginHint()) {
       original._retry = true
       try {
         const data = await refreshSession()

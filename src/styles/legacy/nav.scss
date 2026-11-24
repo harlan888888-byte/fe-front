@@ -152,7 +152,7 @@
     left: 0px;
     top: 60px;
     bottom: 0;
-    width: 200px;
+    width: var(--fez-nav-width, 200px);
     background-color: #393d49;
     font-size: 14px;
     box-sizing: border-box;
@@ -282,7 +282,7 @@
     position: fixed;
     bottom: 0px;
     height: 40px;
-    width: 200px;
+    width: var(--fez-nav-width, 200px);
     background-color: #393d49;
     text-align: center;
     line-height: 40px;
@@ -298,7 +298,7 @@
 
 .top_tab_div {
     position: fixed;
-    left: 200px;
+    left: var(--fez-nav-width, 200px);
     right: 0;
     top: 60px;
     padding-top: 5px;
@@ -425,7 +425,7 @@
     margin: 5px 15px;
     padding: 0;
     top: 115px;
-    left: 200px;
+    left: var(--fez-nav-width, 200px);
     right: 0;
     bottom: 0;
     z-index: 900;

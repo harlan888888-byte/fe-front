@@ -1,12 +1,22 @@
 <template>
-  <div class="left_scroll">
+  <div
+    class="left_scroll"
+    :class="{ collapsed: menuCollapsed }"
+    @mouseenter="handleMouseEnter"
+    @mouseleave="handleMouseLeave"
+  >
     <el-menu
+      ref="menuRef"
       :default-active="route.path"
       :default-openeds="openedGroups"
+      :collapse="menuCollapsed"
+      :collapse-transition="false"
       class="fez-left-menu"
       background-color="#304156"
       text-color="#bfcbd9"
       active-text-color="#409EFF"
+      @open="handleGroupOpen"
+      @close="handleGroupClose"
       router
     >
       <el-sub-menu v-for="group in navGroups" :key="group.title" :index="group.title">
@@ -20,12 +30,18 @@
         </el-menu-item>
       </el-sub-menu>
     </el-menu>
-    <div class="nav_bottom">@FEZ-2023</div>
+    <div class="collapse_btn" @click="toggleCollapse">
+      <el-icon>
+        <ArrowRight v-if="navCollapsed" />
+        <ArrowLeft v-else />
+      </el-icon>
+    </div>
+    <div class="nav_bottom">@Harlan-2023</div>
   </div>
 </template>
 
 <script setup>
-import { computed, markRaw } from 'vue'
+import { computed, inject, markRaw, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   Reading,
@@ -50,12 +66,36 @@ import {
   MagicStick,
   InfoFilled,
   Goods,
-  Grid,
   Headset,
-  Trophy
+  Trophy,
+  ArrowLeft,
+  ArrowRight
 } from '@element-plus/icons-vue'
+import ClothesIcon from '@/components/icons/ClothesIcon.vue'
+import PetsIcon from '@/components/icons/PetsIcon.vue'
 
 const route = useRoute()
+
+// 收起状态由 FezLayout 提供，布局与内容偏移跟随其变化
+const navCollapsed = inject('fezNavCollapsed', ref(false))
+const navHovering = inject('fezNavHovering', ref(false))
+// 收起后鼠标移入临时展开
+const menuCollapsed = computed(() => navCollapsed.value && !navHovering.value)
+
+const toggleCollapse = () => {
+  // 按钮文案跟随真实收起状态：悬停临时展开时仍显示“展开”，点击即固定展开
+  navCollapsed.value = !navCollapsed.value
+  navHovering.value = false
+}
+
+const handleMouseEnter = () => {
+  if (navCollapsed.value) navHovering.value = true
+}
+
+const handleMouseLeave = () => {
+  if (!navCollapsed.value) return
+  navHovering.value = false
+}
 
 const navGroups = [
   {
@@ -98,9 +138,12 @@ const navGroups = [
     ]
   },
   {
-    title: '装备专区',
+    title: '物品图鉴',
     icon: markRaw(Suitcase),
-    children: [{ path: '/equip', label: '装备图鉴', icon: markRaw(Grid) }]
+    children: [
+      { path: '/equip', label: '防具图鉴', icon: markRaw(ClothesIcon) },
+      { path: '/pet_preview', label: '宠物预览', icon: markRaw(PetsIcon) }
+    ]
   },
   {
     title: 'CV专区',
@@ -114,10 +157,50 @@ const navGroups = [
   }
 ]
 
-// 默认展开当前路由所在的父菜单（仅默认值，展开后不会自动收起其他分组）
-const openedGroups = computed(() => {
-  const group = navGroups.find((g) => g.children.some((c) => c.path === route.path))
-  return group ? [group.title] : []
+// el-menu 在收起时会清空内部展开状态，展开后需要按记录回填
+const menuRef = ref(null)
+
+// 记录已展开的分组：初始为当前路由所在分组，之后由用户的展开/收起操作维护，
+// 收起再展开（含悬停临时展开）时保持用户打开过的分组
+const openedGroups = ref(
+  navGroups
+    .filter((g) => g.children.some((c) => c.path === route.path))
+    .map((g) => g.title)
+)
+
+const handleGroupOpen = (index) => {
+  // 收起状态下悬停图标弹出的浮层也会触发 open，不记录，避免覆盖用户设置
+  if (menuCollapsed.value) return
+  if (!openedGroups.value.includes(index)) openedGroups.value = [...openedGroups.value, index]
+}
+
+const handleGroupClose = (index) => {
+  if (menuCollapsed.value) return
+  openedGroups.value = openedGroups.value.filter((title) => title !== index)
+}
+
+// 路由切换到其他分组时展开该分组，但不关闭其它已展开的分组
+watch(
+  () => route.path,
+  (path) => {
+    const group = navGroups.find((g) => g.children.some((c) => c.path === path))
+    if (group && !openedGroups.value.includes(group.title)) {
+      openedGroups.value = [...openedGroups.value, group.title]
+    }
+  }
+)
+
+// 从收起恢复为展开时回填分组：
+// 悬停临时展开只打开当前页面所在分组（其他收起），点击展开则恢复用户之前打开的分组
+watch(menuCollapsed, async (collapsed) => {
+  if (collapsed) return
+  await nextTick()
+  if (navHovering.value) {
+    const group = navGroups.find((g) => g.children.some((c) => c.path === route.path))
+    if (group) menuRef.value?.open(group.title)
+    return
+  }
+  openedGroups.value.forEach((title) => menuRef.value?.open(title))
 })
 </script>
 
@@ -128,6 +211,8 @@ const openedGroups = computed(() => {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  /* 底部栏（版权 + 收起按钮）的高度，避免菜单末项被遮挡 */
+  padding-bottom: 80px;
 }
 
 .left_scroll::-webkit-scrollbar {
@@ -145,6 +230,74 @@ const openedGroups = computed(() => {
 
 .left_scroll::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* 底部收起按钮：悬浮在导航栏最底部，箭头居中 */
+.collapse_btn {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
+  width: var(--fez-nav-width, 200px);
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  color: #bfcbd9;
+  background-color: #263445;
+  border-top: 1px solid #1f2d3d;
+  transition: width 0.3s ease;
+}
+
+.collapse_btn:hover {
+  color: #409eff;
+}
+
+/* 版权文字悬浮在按钮上方：毛玻璃背景 */
+.left_scroll .nav_bottom {
+  position: fixed;
+  left: 0;
+  bottom: 40px;
+  z-index: 1000;
+  width: var(--fez-nav-width, 200px);
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  background-color: rgba(48, 65, 86, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: width 0.3s ease;
+}
+
+/* 收起时隐藏版权文字 */
+.left_scroll.collapsed .nav_bottom {
+  font-size: 0;
+  color: transparent;
+}
+
+/* 收起状态：图标居中，隐藏文字与展开箭头 */
+.left_scroll.collapsed :deep(.el-menu-item) {
+  padding-left: 0 !important;
+  justify-content: center;
+}
+
+.left_scroll.collapsed :deep(.el-menu-item > .el-icon),
+.left_scroll.collapsed :deep(.el-sub-menu__title > .el-icon:not(.el-sub-menu__icon-arrow)) {
+  margin-right: 0;
+}
+
+.left_scroll.collapsed :deep(.el-sub-menu__title) {
+  justify-content: center;
+}
+
+.left_scroll.collapsed :deep(.el-sub-menu__icon-arrow) {
+  display: none;
 }
 
 .fez-left-menu {
@@ -200,17 +353,5 @@ const openedGroups = computed(() => {
 .fez-left-menu :deep(.el-menu-item:hover),
 .fez-left-menu :deep(.el-sub-menu__title:hover) {
   background-color: #263445 !important;
-}
-
-.nav_bottom {
-  position: static;
-  height: 40px;
-  line-height: 40px;
-  width: 100%;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.6);
-  background-color: #263445;
-  font-size: 12px;
-  flex-shrink: 0;
 }
 </style>

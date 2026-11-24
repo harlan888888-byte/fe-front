@@ -146,7 +146,7 @@ const loadEquipTime = async () => {
     if (Array.isArray(data) && data[0]?.process_time) {
       const t = data[0].process_time
       const text = t.substring(0, 4) + '年' + t.substring(5, 7) + '月' + t.substring(8, 10) + '日'
-      contentTip.value = '装备图鉴（数据更新于：' + text + '）'
+      contentTip.value = '防具图鉴（数据更新于：' + text + '）'
     }
   } catch (e) {
     /* ignore */
