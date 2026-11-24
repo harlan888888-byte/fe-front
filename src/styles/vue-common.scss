@@ -1,0 +1,89 @@
+html,
+body,
+#app {
+  overscroll-behavior-x: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+body {
+  /* 只限制横向拖拽，保留双指缩放（纯 pan-y 会同时禁用 pinch zoom） */
+  touch-action: pan-y pinch-zoom;
+}
+
+/* FE 专题区按桌面宽度渲染，恢复完整触摸行为：横向拖动 + 双指缩放 */
+body.fez_body {
+  touch-action: auto;
+  overscroll-behavior-x: auto;
+}
+
+html,
+body,
+#app,
+#app * {
+  -webkit-touch-callout: none !important;
+}
+
+#app img {
+  -webkit-user-drag: none !important;
+  user-drag: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  pointer-events: auto;
+}
+
+#app input,
+#app textarea,
+#app [contenteditable='true'],
+#app [contenteditable=''] {
+  -webkit-user-select: text !important;
+  -moz-user-select: text !important;
+  user-select: text !important;
+}
+
+/* 首页 body 样式（原 tool.css） */
+#tool_index_body_imp {
+  background-color: #f5f5f5;
+  background: url(/static/img/tool/index/tool_bg_230205.png);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  background-position: center center;
+  background-size: cover;
+  min-width: 1280px;
+}
+
+#tool_index_body_imp .login_nav_a {
+  top: -38px !important;
+}
+
+#tool_index_body_imp .login a {
+  color: #f49cc3;
+}
+
+@media screen and (max-width: 800px) {
+  #tool_index_body_imp {
+    background: #f2f2f4;
+    min-width: 0 !important;
+    height: auto;
+    overflow: visible;
+  }
+}
+
+.slide-fade-enter-active,
+.slide-fade-leave-active {
+  transition:
+    transform 0.3s ease,
+    opacity 0.3s ease;
+}
+
+.slide-fade-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.slide-fade-leave-to {
+  transform: translateX(100%);
+  opacity: 0;
+}

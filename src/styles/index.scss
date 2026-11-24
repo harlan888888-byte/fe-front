@@ -1,0 +1,215 @@
+:root {
+  --primary-color: #f49cc3;
+  --primary-dark: #d47aa8;
+  --primary-light: rgba(244, 156, 195, 0.1);
+  --bg-gradient: linear-gradient(135deg, #f49cc3 0%, #d47aa8 100%);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* 搜索栏统一布局（Element Plus 控件） */
+.fez-search-bar {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  height: auto !important;
+  line-height: normal !important;
+  padding: 12px 20px !important;
+  list-style: none;
+}
+
+.fez-search-bar .fez-search-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fez-search-bar .fez-search-label {
+  font-size: 14px;
+  color: #333;
+  white-space: nowrap;
+}
+
+.fez-search-bar .el-input {
+  width: 180px;
+}
+
+/* 重置旧版 .search_div input 规则，避免 el-input 内部原生输入框出现第二层边框 */
+.fez-search-bar .el-input__inner {
+  height: auto;
+  width: 100%;
+  border: none !important;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.fez-search-bar .el-select {
+  width: 140px;
+}
+
+/* 折叠式搜索栏（野怪、CV 等页面）吸附在 tab 栏下方 */
+.fez-search-bar-wrap {
+  position: sticky;
+  top: 108px;
+  z-index: 996;
+  margin-left: 200px;
+  background: #fff;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: rgb(30, 30, 30);
+}
+
+/* 登录/注册/找回密码页面的背景图 */
+.auth_body {
+  background-image: url(/static/img/feztheme/1.png);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+/* index_body：仅保留布局高度，不再默认挂背景图。
+   背景图改为按需放置：哪个页面要，就在该路由 bodyClass 上显式带对应背景类（如 .loli_bg） */
+.index_body {
+  min-height: 100vh;
+}
+
+/* loli.png 背景：仅 bodyClass 显式带 loli_bg 的页面生效（按需，不再全局默认） */
+.loli_bg {
+  background-image: url(/static/img/country/loli.png);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+/* 游戏公告/抽奖等 tool_index_body 页面的背景图（全局，非 scoped，确保匹配 body） */
+.tool_index_body {
+  background-image: url(/static/img/feztheme/20.png);
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+/* FE 专题区 / 首页 / 公告页：不显示 body 背景图（与小镇公告区分开） */
+.tool_index_body.no_bg {
+  background-image: none;
+  background-color: #f5f5f5;
+}
+
+/* 移动端：tool_index_body 页面不显示背景图（与旧项目 fez 移动端一致，纯色背景）。
+   旧项目靠 body#tool_index_body_imp 的移动端规则覆盖，新项目 body 未设 id，
+   故在此显式覆盖，避免移动端 .home_content(video) 隐藏后露出 body 背景图 */
+@media screen and (max-width: 800px) {
+  .tool_index_body {
+    background-image: none;
+    background-color: #f2f2f4;
+    background-attachment: scroll;
+  }
+}
+
+/* 直播页：与小镇公告一致的渐变背景 */
+.index_body.live_body {
+  background-image: none;
+  background: linear-gradient(180deg, #fff6f8 0%, #f5f7fa 320px);
+  background-attachment: fixed;
+}
+
+/* 小镇日志：与联系校长页一致的头像渐变背景 */
+.index_body.log_body {
+  background: linear-gradient(180deg, #fff6f8 0%, #f5f7fa 320px);
+  background-attachment: fixed;
+}
+
+/* 小镇公告：与联系校长页一致的渐变背景 */
+.index_body.notice_body {
+  background: linear-gradient(180deg, #fff6f8 0%, #f5f7fa 320px);
+  background-attachment: fixed;
+}
+
+/* 心愿单 / 心愿墙：沿用旧项目 body 背景（页面 scoped 样式无法命中 body） */
+.index_body.wish_body {
+  background: url(/static/img/other/wish.png) center center / cover no-repeat;
+  overflow: auto;
+}
+
+.index_body.wish_wall_body {
+  background-color: #fff;
+  background-image: url(/static/img/wish_wall/wish_wall_bg.gif);
+  /* 禁止移动端浏览器的横向滑动回退/横滑手势 */
+  overscroll-behavior-x: none;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+/* Element Plus 主题色适配樱花小镇粉 */
+.el-button--primary {
+  --el-button-bg-color: var(--primary-color);
+  --el-button-border-color: var(--primary-color);
+  --el-button-hover-bg-color: var(--primary-dark);
+  --el-button-hover-border-color: var(--primary-dark);
+}
+
+.el-tabs__item.is-active {
+  color: var(--primary-color) !important;
+}
+
+.el-tabs__active-bar {
+  background-color: var(--primary-color) !important;
+}
+
+/* Element Plus 浮层全局层级（确保不被导航栏 z-index: 999999 遮挡） */
+.el-message-container {
+  z-index: 99999999 !important;
+  top: 80px !important;
+}
+.el-message {
+  z-index: 99999999 !important;
+}
+.el-message-box {
+  z-index: 99999999 !important;
+}
+.el-overlay {
+  z-index: 99999998 !important;
+}
+
+/* 移动端适配：覆盖旧 CSS 中的 min-width */
+@media screen and (max-width: 800px) {
+  body,
+  html {
+    min-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .main {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 8px !important;
+  }
+
+  .home_content {
+    width: 100% !important;
+  }
+
+  .top_notice_div {
+    left: 200px !important;
+  }
+}

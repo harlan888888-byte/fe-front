@@ -1,0 +1,347 @@
+body {
+    background: #f3f3f3; 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    overflow: auto;
+    min-width: 1280px;
+
+}
+
+.main {
+    margin-top: 120px;
+}
+
+.the_activity {
+    position: relative;
+    margin-bottom: 50px;
+
+}
+.center_content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login_nav_a {
+    top: -36px;
+}
+
+
+.top_text {
+    font-weight: 600;
+    font-size: 25px;
+    text-align: center;
+    color: rgb(244, 156, 195);
+}
+
+.top_tab_div {
+    width: 100%;
+    position: fixed;
+    left: 0px;
+    top: 60px;
+    padding-top: 5px;
+    z-index: 997;
+    background: #fff;
+    /* 与 nav.scss 的标签栏保持一致：border-box 48px 才能装下 40px 的标签，避免标签溢出白条底部 */
+    box-sizing: border-box;
+    height: 48px;
+    white-space: nowrap;
+    font-size: 0;
+    border-top: 1px solid #eeeeee94;
+    padding-left: 0px;
+    border-bottom: 2px solid whitesmoke;
+    box-shadow: -1px 0px 2px #00000017;
+}
+
+.content_body {
+    margin: 0 auto;
+    z-index: 900;
+    width: 1050px;
+    box-sizing: border-box;
+    font-family: "Verdana", "Arial", "Helvetica", "sans-serif";
+    font-size: 14px;
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 10px 25px;
+}
+
+.reward h, .sign_up h{
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.sign_up a{
+    text-decoration: underline;
+}
+
+
+.activity_list {
+    margin-top: 20px;
+}
+
+.the_activity p{
+    display: inline-block;
+}
+
+/* 编号 / 创建时间 / 策划者 / 查看详情：同一行显示，右侧详情靠右，行高自适应 */
+.activity_head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 30px;
+    background-color: #f3f3f3;
+    margin-bottom: 20px;
+    padding: 10px 15px;
+    color: #575757;
+}
+
+.activity_head p {
+    margin: 0;
+}
+
+.activity_head div {
+    display: inline-block;
+    margin-right: 0;
+}
+
+.activity_details {
+    position: static;
+    margin-left: auto;
+    margin-right: 0 !important;
+    cursor: pointer;
+}
+
+.activity_body {
+    position: relative;
+}
+
+.activity_body div{
+    display: inline-block;
+}
+
+
+
+.activity_img img{
+    width: 370px;
+    cursor: pointer;
+}
+
+.activity_text {
+    position: absolute;
+    margin-left: 20px;
+    color: #575757;
+}
+
+
+.activity_text div{
+    display: block;
+    margin-bottom: 8px;
+}
+
+.activity_title {
+    font-size: 19px;
+    font-weight: 600;
+    color: #383838;
+ 
+}
+
+.sign_button_div {
+    position: absolute;
+    right: 67px;
+    bottom: 0px;
+}
+
+.sign_button_div button {
+    background-color: rgb(244, 156, 195);
+    width: 100px;
+    height: 35px;
+    border: 0;
+    border-radius: 5px;
+    font-size: 16px;
+    color: white;
+}
+
+.sign_form_div {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background-color: #57575787;
+    top: 0;
+    z-index: 99999;
+    
+}
+
+.sign_form {
+    margin: 0 auto;
+    width: 500px;
+    height: 500px;
+    background-color: white;
+    transition: all 0.8s;
+    -webkit-transition: all 0.8s;
+    padding: 10px 20px;
+    border-radius: 5px;
+}
+
+
+.sign_form input{
+    width: 240px;
+    height: 16px;
+    font-size: 16px;
+    border: 1px solid rgb(214 214 214);
+    border-radius: 4px;
+    outline: none;
+    padding: 10px;
+    margin-left: 10px;
+
+}
+
+.form_title {
+    text-align: center;
+    color: rgb(244, 156, 195);
+    font-size: 25px;
+    margin-top: 10px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid;
+    letter-spacing: 5px;
+}
+
+.form_info {
+    text-align: right;
+    margin-top: 20px;
+    padding-right: 86px;
+    font-size: 16px;
+}
+
+.form_info div{
+    margin-bottom: 20px;
+}
+
+
+.gamejob_ipt {
+    width: 262px;
+    height: 38px;
+    font-size: 16px;
+    border: 1px solid rgb(214 214 214);
+    border-radius: 4px;
+    outline: none;
+    margin-left: 10px;
+    padding-left: 7px;
+}
+
+.gametip_div {
+    margin-right: 70px;
+}
+
+.gametip {
+    cursor: pointer;
+    color: rgb(244, 156, 195);
+}
+
+.gametip:hover {
+    color: rgb(250, 210, 227);
+}
+
+.foot_button {
+    margin-right: 27px;
+    margin-top: 40px;
+}
+
+.foot_button button{
+    background-color: rgb(244, 156, 195);
+    width: 100px;
+    height: 35px;
+    border: 0;
+    border-radius: 5px;
+    font-size: 16px;
+    color: white;
+}
+
+.no {
+    background-color: rgb(176 176 176) !important;
+    margin-left: 30px;
+    
+}
+
+.activity_people_num ,.activity_people_min_num{
+    float: left;
+    margin-right: 20px;
+}
+
+.activity_people_max_num {
+    display: inline-block !important;
+}
+
+.sign_state_div {
+    position: absolute;
+    right: 182px;
+    bottom: 7px;
+    color: red;
+}
+
+.gamename_div {
+    position: relative;
+}
+
+.gamenameSelect {
+    position: absolute;
+    display: none;
+    width: 260px;
+    right: 0px;
+    text-align: left;
+    background: #fff;
+    z-index: 9999;
+    border: 1px solid rgb(214 214 214);
+    cursor: pointer;
+}
+
+.gamename {
+    margin: 0 auto !important;
+    padding: 8px 0;
+    padding-left: 10px;
+    border-bottom: 1px solid rgb(214 214 214);
+}
+
+.gamename:hover {
+    background: rgb(244, 156, 195);
+    color: #fff;
+}
+
+.loading_box {
+    text-align: center;
+    margin: 30px 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.loading_logo {
+    margin: 0 10px;
+}
+
+.layui-anim.layui-icon {
+    font-size: 30px;
+}
+
+.loading_text {
+    font-size: 18px;
+}
+
+.more_btn_box {
+    display: flex;
+    justify-content: center;
+    display: none;
+}
+
+.more_btn {
+    cursor: pointer;
+    padding: 5px 10px;
+    justify-content: center;
+    font-size: 18px;
+    margin: 30px 0;
+}
+
+
+.more_btn:hover {
+    color: #f49cc3;
+}

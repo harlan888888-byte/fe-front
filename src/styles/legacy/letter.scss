@@ -1,0 +1,122 @@
+#add_major_form {
+    top: 10px;
+    flex-wrap: wrap;
+    display: none;
+}
+
+.layui-form-item {
+    display: flex;
+}
+
+.layui-form-label {
+    width: auto;
+}
+
+.layui-input-block {
+    margin-left: 0px;
+}
+
+.l_textarea {
+    width: 80%;
+}
+
+.l_textarea .layui-input-block {
+    width: 80%;
+    position: relative;
+}
+
+.l_textarea textarea {
+    width: 80%;
+}
+
+.search_div {
+    height: 60px;
+    line-height: 60px;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    box-shadow: 4px 4px 4px #00000017;
+}
+
+.search_div li {
+    margin: 0;
+    display: inline-block;
+    vertical-align: middle;
+    font-size: 14px;
+    transition: all .2s;
+    -webkit-transition: all .2s;
+    position: relative;
+    line-height: 40px;
+    min-width: 65px;
+    padding: 0 15px;
+    text-align: center;
+    cursor: pointer;
+    border-bottom: 2px solid #fff;
+    cursor: default;
+}
+
+.search_div span {
+    font-size: 14px;
+}
+
+.search_div input {
+    height: 26px;
+    font-size: 14px;
+    padding: 0px 5px;
+    width: 140px;
+    border: 1px solid #c2c2c2;
+    border-radius: 2px;
+}
+
+.search_div input:hover {
+    border-color: #009688 !important;
+}
+
+.search_btn_div button {
+    margin-right: 10px;
+}
+
+.search_btn {
+    padding: 0px 13px;
+    height: 30px;
+    margin-top: 7px;
+    background-color: #009688;
+    border: 0px;
+    border-radius: 2px;
+    color: white;
+}
+
+.remove_btn {
+    padding: 0px 13px;
+    height: 30px;
+    margin-top: 7px;
+    background-color: #a1a1a1;
+    border: 0px;
+    border-radius: 2px;
+    color: white;
+}
+
+button {
+    cursor: pointer;
+}   
+
+.keep_enter_condition_btn, .keep_eng_ask_btn {
+    display: inline-block;
+    margin: 0px 0 5px 5px;
+    padding: 6px 10px;
+    cursor: pointer;
+    border: 1px solid #2196f300;
+    background: #009688;
+    color: white;
+    position: absolute;
+    top: 0px;
+    display: none;
+}
+
+.keep_enter_condition_btn:hover, .keep_eng_ask_btn:hover {
+    background: #009687e8;
+}
+
+.layui-textarea {
+    float: left;
+}

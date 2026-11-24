@@ -1,0 +1,137 @@
+.tool_index_body {
+    background-image: url(/static/img/feztheme/20.png);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    overflow: auto;
+}
+
+.main {
+    margin: 0 auto;
+    margin-top: 140px;
+    width: 1200px;
+}
+
+.luck_draw {
+    background: #fffffff2;
+    padding: 20px;
+    border-radius: 15px;
+}
+
+.center_content {
+    display: flex;
+    justify-content: center;
+}
+
+.name_title {
+    text-align: center;
+    font-size: 25px;
+    margin-bottom: 12px;
+}
+
+.list_table {
+    font-size: 20px;
+}
+
+.start_div {
+    margin-top: 20px;
+    text-align: center;
+}
+
+.start {
+    display: inline-block;
+    font-size: 20px;
+    background-color: #00bbff;
+    padding: 10px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: #fff;
+    width: 300px;
+}
+
+.start:hover {
+    background-color: #00bbffad;
+}
+
+.random_number {
+    text-align: center;
+    font-size: 25px;
+    margin-top: 15px;
+}
+
+.start_time,.stop_time {
+    text-align: center;
+    font-size: 20px;
+    margin-top: 15px;
+}
+
+td {
+    padding: 10px;
+}
+
+
+.setting_div {
+    position: fixed;
+    left: 0px;
+    top: 300px;
+}
+
+.setting {
+    width: 50px;
+    height: 50px;
+    background: #00bbff;
+    text-align: center;
+    line-height: 50px;
+    color: white;
+    border-top-right-radius: 5px;
+    border-bottom-right-radius: 5px;
+    cursor: pointer;
+}
+
+.setting_box {
+    position: absolute;
+    display: flex;
+    background: #fffffff2;
+    left: 0px;
+    top: -86px;
+    height: 215px;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 18px;
+    visibility: hidden;
+    transition: .35s;
+}
+
+.setting_box input{
+    border: 1px solid rgb(214 214 214);
+    border-radius: 4px;
+    font-size: 18px;
+    width: 200px;
+    padding: 5px;
+}
+
+
+.setting_box div {
+    white-space: nowrap;
+
+}
+
+
+
+.yes {
+    display: inline-block;
+    font-size: 18px;
+    background-color: #00bbff;
+    padding: 10px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: #fff;
+    width: 56px;
+    height: 18px;
+    text-align: center;
+    line-height: 18px;
+}
+

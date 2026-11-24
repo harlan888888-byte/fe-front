@@ -1,0 +1,68 @@
+td,
+th {
+    word-break: keep-all;
+    word-wrap: break-word;
+    white-space: nowrap;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    padding-left: 5px;
+    padding-right: 5px;
+    text-align: center;
+}
+
+.table {
+    align-items: center;
+    padding-left: 20px;
+    margin-bottom: 40px;
+}
+
+.content_div {
+    top: 180px;
+}
+
+.map_div {
+    display: inline-block;
+    padding: 10px;
+    margin-bottom: 15px;
+    margin-right: 10px;
+    border: 1px solid #b7b7b7;
+}
+
+.map_img {
+    text-align: center;
+    padding-bottom: 10px;
+    width: 260px;
+    height: 260px;
+    display: flex;
+    align-items: center;
+}
+
+.map_img img {
+    width: 100%;
+    max-height: 100%;
+    cursor: pointer;
+}
+
+
+.map_name {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0 0 5px 0;
+}
+
+.continent_name {
+    text-align: center;
+}
+
+.continent_search {
+    height: 28px;
+    padding: 0px 5px;
+}
+
+.login_nav_a {
+    position: relative;
+    left: 62px;
+    top: -37px !important;
+}
+

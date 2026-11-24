@@ -1,0 +1,372 @@
+.main {
+    margin: 0 auto;
+    min-width: 1200px;
+    max-width: 2000px;
+}
+
+.live_content {
+    position: relative;
+    margin-top: 60px;
+
+}
+
+.main_content {
+    width: 1350px;
+    margin: 0 auto;
+    margin-top: 40px;
+}
+
+.live_items {
+    padding-bottom: 30px;
+
+}
+
+/* 列表头：标题 + 刷新 */
+.live_list_header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 0 16px;
+}
+
+.live_list_title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #18191c;
+}
+
+.live_list_header_left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.live_help_icon {
+    font-size: 18px;
+    color: #9499a0;
+    cursor: pointer;
+    transition: color .2s;
+}
+
+.live_help_icon:hover {
+    color: #00aeec;
+}
+
+.live_refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    color: #61666d;
+    cursor: pointer;
+    user-select: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    transition: background .2s, color .2s;
+}
+
+.live_refresh:hover {
+    background: #eef0f3;
+    color: #00aeec;
+}
+
+.live_refresh_icon {
+    font-size: 18px;
+}
+
+.live_list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.live_children_div {
+    cursor: pointer;
+    display: inline-block;
+    padding: 12px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .06);
+    transition: box-shadow .25s;
+}
+
+.live_children_div:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .12);
+}
+
+.live_children {
+    position: relative;
+    display: block;
+    width: 230px;
+}
+
+.live_cover {
+    position: relative;
+    width: 230px;
+    height: 140px;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.live_cover img {
+    width: 230px;
+    height: 140px;
+    border-radius: 6px;
+    display: block;
+    object-fit: cover;
+    transition: transform .3s ease;
+}
+
+.live_children:hover .live_cover img {
+    transform: scale(1.04);
+}
+
+/* 直播状态角标（封面左上角） */
+.live_badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #fff;
+    background: rgba(0, 0, 0, .55);
+}
+
+.live_badge--live {
+    background: #fb7299;
+    font-weight: 600;
+}
+
+.live_badge--live .live_dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+    animation: live-blink 1.2s ease-in-out infinite;
+}
+
+.live_badge--round {
+    background: #23ade5;
+}
+
+.live_badge--off {
+    background: rgba(0, 0, 0, .55);
+}
+
+@keyframes live-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .3; }
+}
+
+/* 人气（封面右上角） */
+.live_online {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    line-height: 18px;
+    color: #fff;
+    background: rgba(0, 0, 0, .55);
+}
+
+.live_eye {
+    display: block;
+}
+
+.live_info {
+    display: flex;
+    margin-top: 10px;
+    border-bottom: 2px solid #dddddd;
+}
+
+.live_info.active {
+    border-bottom: 2px solid #f49bc1 !important;
+}
+
+.live_head {
+    display: inline-block;
+}
+
+.live_head img {
+    border-radius: 50px;
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+}
+
+.live_text {
+    width: calc(100% - 50px);
+}
+
+.live_title {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    margin-bottom: 6px;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    padding-left: 10px;
+    font-size: 15px;
+    color: #18191c;
+    font-weight: 500;
+}
+
+.anchor_name {
+    padding-left: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #9499a0;
+}
+
+.anchor_name_text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live_empty {
+    padding: 60px 0;
+    text-align: center;
+    color: #9499a0;
+    font-size: 14px;
+}
+
+.live_loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 60px 0;
+    color: #9499a0;
+    font-size: 14px;
+}
+
+.live_loading_spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #eef0f3;
+    border-top-color: #00aeec;
+    border-radius: 50%;
+    animation: live-spin .8s linear infinite;
+}
+
+@keyframes live-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===== 移动端：B站风格 2 列直播列表 ===== */
+@media screen and (max-width: 800px) {
+    /* 覆盖全局 tool-global.scss 在移动端对 .main 的 display:none !important，否则整页空白 */
+    .main {
+        display: block !important;
+        min-width: 0 !important;
+        /* 覆盖全局 nav.scss 移动端给 .main 加的 overflow:hidden */
+        overflow: visible !important;
+    }
+
+    .live_content {
+        margin-top: 0;
+    }
+
+    .main_content {
+        width: auto;
+        max-width: 100%;
+        margin: 0;
+        padding: 12px;
+    }
+
+    .live_list_header {
+        padding: 0 4px 12px;
+    }
+
+    .live_list_title {
+        font-size: 16px;
+    }
+
+    /* 2 列网格，B站移动端直播列表风格 */
+    .live_list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .live_children_div {
+        display: block;
+        padding: 8px;
+        width: auto;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .06);
+    }
+
+    .live_children_div:hover {
+        background: #fff;
+        transform: none;
+    }
+
+    .live_children {
+        width: 100%;
+        height: auto;
+    }
+
+    /* 封面 16:9 */
+    .live_cover {
+        width: 100%;
+        height: 0;
+        padding-bottom: 56.25%;
+        border-radius: 6px;
+    }
+
+    .live_cover img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .live_info {
+        margin-top: 8px;
+        border-bottom: none;
+    }
+
+    .live_info.active {
+        border-bottom: none !important;
+    }
+
+    .live_head img {
+        width: 22px;
+        height: 22px;
+    }
+
+    .live_text {
+        width: calc(100% - 22px);
+    }
+
+    .live_title {
+        font-size: 13px;
+        margin-bottom: 2px;
+        padding-left: 6px;
+        line-height: 1.3;
+        -webkit-line-clamp: 2;
+    }
+
+    .anchor_name {
+        padding-left: 6px;
+        font-size: 11px;
+    }
+}

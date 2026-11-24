@@ -1,0 +1,232 @@
+<template>
+  <van-popup
+    :show="modelValue"
+    position="right"
+    :style="{ width: '50%', height: '100%' }"
+    :z-index="10001"
+    :duration="0.2"
+    :close-on-click-overlay="true"
+    @update:show="(v) => emit('update:modelValue', v)"
+  >
+    <div class="menu_list_box">
+      <div class="ml_top">
+        <div class="ml_top_title">{{ greeting }}～</div>
+        <div
+          v-if="userStore.isLogin"
+          class="ml_top_name"
+          :title="nickname"
+        >{{ nickname }}</div>
+      </div>
+      <div class="ml_list_box">
+        <ul class="ml_list_item">
+          <li
+            v-for="item in menuList"
+            :key="item.path"
+            class="ml_li"
+          >
+            <router-link :to="item.path" @click="handleClose">
+              {{ item.label }}
+              <span
+                v-if="item.path === '/log'"
+                class="mobile_log_dot"
+                v-show="logUpdate"
+              ></span>
+            </router-link>
+          </li>
+        </ul>
+
+        <div class="ml_login">
+          <a v-if="!userStore.isLogin" href="javascript:;" class="ml_login_a" @click.prevent="openLogin">登录</a>
+          <button v-else class="ml_logout_btn" @click="handleLogout">退出登录</button>
+        </div>
+      </div>
+    </div>
+  </van-popup>
+</template>
+
+<script setup>
+import { computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import { useUserStore } from '@/stores'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { useLoginModal } from '@/composables/useLoginModal'
+import { useLogNotification } from '@/composables/useLogNotification'
+
+const props = defineProps({
+  modelValue: Boolean
+})
+const emit = defineEmits(['update:modelValue'])
+
+const router = useRouter()
+const userStore = useUserStore()
+const { open: openLogin } = useLoginModal()
+const { logUpdate, checkLogUpdate } = useLogNotification()
+
+const menuList = [
+  { label: '首页', path: '/tool' },
+  { label: 'fe专题区', path: '/feztheme' },
+  { label: '技能模拟器', path: '/index' },
+  { label: '小镇公告', path: '/notice' },
+  { label: '游戏公告', path: '/game_notice' },
+  { label: '小镇日志', path: '/log' },
+  { label: '小镇活动', path: '/town_activities' },
+  { label: '直播间', path: '/live' },
+  { label: '联系校长', path: '/message' },
+  { label: '热门问题', path: '/question_answer' }
+]
+
+// 昵称：优先昵称，其次用户名
+const nickname = computed(() => userStore.nickname || userStore.username || '')
+
+// 根据当前时间显示问候语
+const greeting = computed(() => {
+  const h = new Date().getHours()
+  if (h < 5) return '夜深了'
+  if (h < 9) return '早上好'
+  if (h < 12) return '上午好'
+  if (h < 14) return '中午好'
+  if (h < 18) return '下午好'
+  if (h < 23) return '晚上好'
+  return '夜深了'
+})
+
+const handleClose = () => emit('update:modelValue', false)
+
+// 每次打开移动端菜单时刷新一次日志红点状态
+watch(
+  () => props.modelValue,
+  (open) => {
+    if (open) checkLogUpdate()
+  }
+)
+
+const handleLogout = async () => {
+  try {
+    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+      confirmButtonText: '退出',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+  } catch (e) {
+    // 取消则不处理
+    return
+  }
+  handleClose()
+  await userStore.logout()
+  ElMessage.success('已退出登录')
+}
+</script>
+
+<style lang="scss" scoped>
+.menu_list_box {
+  height: 100%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.ml_top {
+  padding: 16px;
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.ml_top_title {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+/* 昵称：单独一行，超出则省略 */
+.ml_top_name {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ml_list_box {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.ml_list_item {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ml_li {
+  border-bottom: 1px solid #f0f0f0;
+
+  a {
+    display: block;
+    padding: 12px 8px;
+    color: #333;
+    text-decoration: none;
+    font-size: 15px;
+  }
+}
+
+/* 小镇日志红点：紧贴文字右外侧上方 */
+.mobile_log_dot {
+  position: relative;
+  top: -5px;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  vertical-align: middle;
+  background: #ff4757;
+  border-radius: 50%;
+  animation: mobile-dot-pulse 1.5s infinite;
+}
+
+@keyframes mobile-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.ml_login {
+  margin-top: 20px;
+  padding: 12px;
+  text-align: center;
+
+  .ml_login_a {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 24px;
+    background: var(--primary-color);
+    color: #fff;
+    border-radius: 20px;
+    text-decoration: none;
+  }
+
+  .ml_logout_btn {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 24px;
+    font-size: 14px;
+    color: var(--primary-color);
+    background: #fff;
+    border: 1px solid var(--primary-color);
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+  .ml_logout_btn:active {
+    background: #fff0f5;
+  }
+}
+</style>

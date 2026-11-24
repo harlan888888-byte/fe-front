@@ -1,0 +1,6 @@
+allowBuilds:
+  '@parcel/watcher': true
+  cpu-features: true
+  esbuild: true
+  ssh2: true
+  vue-demi: true

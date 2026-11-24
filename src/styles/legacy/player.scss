@@ -1,0 +1,411 @@
+.main {
+    margin-top: 60px;
+   
+}
+
+.main_content {
+    margin: 0 auto;
+    width: 1400px;
+    padding: 30px 30px;
+}
+
+.login_nav_a {
+    top: -38px;
+}
+
+.moment_head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #00000021;
+}
+
+.head_title {
+    font-size: 34px;
+    color: #f49bc1;
+}
+
+.how_upload {
+    cursor: pointer;
+    font-size: 18px;
+    color: grey;
+}
+
+.how_upload:hover {
+    color: black;
+}
+
+.search_item {
+    display: flex;
+    margin-top: 20px;
+    align-items: center;
+}
+
+.s_title {
+    font-size: 20px;
+}
+
+.search_child {
+    display: flex;
+    align-items: center;
+    margin-right: 20px;
+}
+
+.s_input {
+    margin: 0 10px;
+    padding: 5px 7px;
+    font-size: 17px;
+    border: 1px solid #c2c2c2;
+    border-radius: 2px;
+    letter-spacing: 1px;
+}
+
+.s_input:hover {
+    border-color: black !important;
+}
+
+.s_select {
+    margin: 0 10px;
+    padding: 3px 5px;
+    font-size: 17px;
+}
+
+.game_server_ipt {
+    width: 100px;
+}
+
+.search_btn_item {
+    display: flex;
+    align-items: center;
+}
+
+.search_btn {
+    padding: 4px 16px;
+    height: auto;
+    margin: 0px 10px 0px 0px;
+    background-color: #f7a3c7;
+    
+    border: 0px;
+    border-radius: 2px;
+    color: white;
+    font-size: 17px;
+}
+
+.search_btn:hover {
+    background-color: #f49bc1;
+}
+
+.remove_btn {
+    padding: 4px 16px;
+    height: auto;
+    margin: 0px 10px 0px 0px;
+    background-color: #b8b8b8;
+    border: 0px;
+    border-radius: 2px;
+    color: white;
+    font-size: 17px;
+}
+
+.remove_btn:hover {
+    background-color: #a1a1a1;
+}
+
+.moment_list {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    justify-items: center;
+}
+
+.moment_child {
+    margin: 10px 10px 0px 0px;
+    padding: 10px;
+}
+
+.moment_img {
+    margin-bottom: 10px;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    width: 200px;
+    height: 380px;
+	border-radius: 4px;
+}
+
+/* 图片底部渐变，保证左下角文字可读 */
+.moment_img::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 90px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
+    z-index: 12;
+    pointer-events: none;
+}
+
+/* 服务器 / 国家：图片左下角，左右排列，各自一个圆角小标签 */
+.img_meta {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 20;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+    text-align: left;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+.img_server,
+.img_country {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: normal;
+    opacity: 1;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.45);
+    line-height: 14px;
+    white-space: nowrap;
+}
+
+.moment_img img {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    cursor: pointer;
+    z-index: 10;
+    transition: transform .28s;
+	border-radius: 4px;
+}
+
+/* 仅在支持悬停的设备上做放大，避免手机点击后 :hover 粘滞导致部分图片变大 */
+@media (hover: hover) and (pointer: fine) {
+    .moment_img img:hover {
+        transform: scale(1.08);
+    }
+}
+
+.moment_info {
+    font-size: 18px;
+    text-align: center;
+}
+
+.not_player {
+    position: absolute;
+    top: 30px;
+    font-size: 18px;
+}
+
+/* ===== 移动端搜索区与筛选抽屉 ===== */
+.m-search {
+    position: sticky;
+    top: 3rem;
+    z-index: 30;
+    width: calc(100% + 40px);
+    margin: -20px -20px 8px;
+    padding: 10px 20px;
+    box-sizing: border-box;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.m-search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.m-search-row :deep(.el-input) {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.m-search-btn {
+    flex-shrink: 0;
+    width: 80px;
+}
+
+.m-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid #e3e3e3;
+    border-radius: 6px;
+    background: #fff;
+    color: #666;
+    cursor: pointer;
+}
+
+.m-filter-panel {
+    padding: 18px 16px 20px;
+}
+
+.m-filter-title {
+    margin-bottom: 24px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+.m-filter-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.m-filter-label {
+    width: 104px;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: #333;
+}
+
+.m-filter-item :deep(.el-select) {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.m-filter-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.m-filter-actions :deep(.el-button) {
+    flex: 1;
+    margin-left: 0;
+}
+
+/* ===== 移动端适配 ===== */
+@media screen and (max-width: 800px) {
+    /* 覆盖全局 tool-global.scss 在移动端对 .main 的 display:none !important，否则整页空白 */
+    .main {
+        display: block !important;
+        min-width: 0 !important;
+        overflow: visible !important;
+        margin-top: 0;
+        padding: 0;
+    }
+
+    .main_content {
+        width: 100%;
+        padding: 12px;
+    }
+
+    .moment_head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding-bottom: 8px;
+    }
+
+    .head_title {
+        font-size: 22px;
+    }
+
+    .how_upload {
+        font-size: 13px;
+    }
+
+    .search_item {
+        margin-top: 12px;
+        padding: 10px 12px !important;
+        gap: 10px !important;
+    }
+
+    .search_item .fez-search-item {
+        width: 100%;
+    }
+
+    /* 搜索控件占满剩余宽度，避免固定宽度撑出屏幕 */
+    .search_item :deep(.el-input),
+    .search_item :deep(.el-select) {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+
+    .fez-search-label {
+        flex-shrink: 0;
+    }
+
+    .moment_list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: stretch;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .moment_child {
+        margin: 0;
+        padding: 6px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .moment_img {
+        width: 100%;
+        height: 0;
+        padding-bottom: 190%;
+        margin-bottom: 6px;
+    }
+
+    /* 图片未加载时也按 200:380 占位，避免卡片塌陷 */
+    .moment_img img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: fill;
+    }
+
+    .moment_info {
+        font-size: 14px;
+        line-height: 22px;
+    }
+
+    .img_meta {
+        left: 8px;
+        right: 8px;
+        bottom: 8px;
+        gap: 4px;
+        font-size: 11px;
+        line-height: 15px;
+        letter-spacing: 0;
+    }
+
+    .img_server,
+    .img_country {
+        padding: 1px 5px;
+        border-radius: 4px;
+    }
+
+    .not_player {
+        position: static;
+        padding: 24px 10px;
+        text-align: center;
+        font-size: 14px;
+        line-height: 24px;
+    }
+}

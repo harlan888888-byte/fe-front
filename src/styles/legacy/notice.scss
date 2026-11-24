@@ -1,0 +1,137 @@
+/* 背景图已移到全局 index.scss 的 .index_body（此处 scoped 无法命中 body） */
+
+.index_div {
+    width: 100%;
+    min-height: 100vh;
+    position: relative;
+    padding: 30px 20px;
+    box-sizing: border-box;
+}
+
+.logo_div {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    cursor: default;
+}
+
+.logo_img {
+    width: 56px;
+    height: 56px;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+
+.logo_img:hover {
+    transform: scale(1.08);
+}
+
+.top_div {
+    color: #ff6eac;
+}
+
+.top_text {
+    font-size: 32px;
+    letter-spacing: 6px;
+    font-weight: 700;
+    margin: 0;
+    background: linear-gradient(135deg, #ff6eac, #f49cc3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.main_div {
+    max-width: 560px;
+}
+
+/* 公告卡片 */
+.notice_div {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 18px;
+    padding: 28px 32px;
+    box-shadow: 0 10px 40px rgba(255, 110, 172, 0.18), 0 2px 8px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    line-height: 1.8;
+    color: #333;
+}
+
+.notice_tip {
+    text-align: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #e91e63;
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed #ffc0d9;
+}
+
+.notice_text {
+    font-size: 15px;
+    color: #444;
+    margin: 0 0 16px;
+    word-break: break-word;
+}
+
+.notice_text span {
+    background: transparent !important;
+}
+
+.message {
+    display: inline-block;
+    padding: 6px 18px;
+    background: linear-gradient(135deg, #ff6eac, #f49cc3);
+    color: #fff;
+    border-radius: 20px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.message:hover {
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 110, 172, 0.4);
+    text-decoration: none;
+}
+
+.data_div {
+    text-align: right;
+    font-size: 13px;
+    color: #999;
+    margin: 16px 0 0;
+}
+
+/* 移动端适配 */
+@media screen and (max-width: 600px) {
+    .index_div {
+        padding: 20px 14px;
+    }
+
+    .top_text {
+        font-size: 26px;
+        letter-spacing: 4px;
+    }
+
+    .logo_img {
+        width: 46px;
+        height: 46px;
+    }
+
+    .main_div {
+        max-width: 100%;
+    }
+
+    .notice_div {
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .notice_tip {
+        font-size: 18px;
+    }
+}

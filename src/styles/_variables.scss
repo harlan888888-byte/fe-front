@@ -1,0 +1,22 @@
+// 主题色变量 - 使用 CSS 变量实现动态切换
+$primary-color: var(--primary-color);
+$primary-dark: var(--primary-dark);
+$primary-light: var(--primary-light);
+
+$gradient-primary: var(--bg-gradient);
+$gradient-primary-vertical: linear-gradient(
+  180deg,
+  var(--primary-color) 0%,
+  var(--primary-dark) 50%,
+  #f5f5f5 50%
+);
+
+$text-primary: #333;
+$text-secondary: #999;
+$text-placeholder: #ccc;
+
+$bg-light: #f5f5f5;
+$bg-white: white;
+
+$border-color: #f0f0f0;
+$border-light: #f5f5f5;

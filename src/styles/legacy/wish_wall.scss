@@ -1,0 +1,475 @@
+/* 背景图已移到全局 index.scss 的 .index_body.wish_wall_body（此处 scoped 无法命中 body） */
+
+.login_nav_a {
+    position: relative;
+    left: 62px;
+    top: -36px !important;
+}
+
+.main_div {
+    background-color: #ffffff00;
+}
+
+.wish_wall {
+    width: 1200px;
+    background-color: #fff;
+    border-radius: 15px;
+    height: 500px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.wall_content {
+    text-align: center;
+}
+
+.wall_title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 10px;
+}
+
+.top_title {
+    font-size: 30px;
+    color: #f49cc3;
+}
+
+/* 期数切换箭头 */
+.period_arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0 0 3px;
+    border: 1px solid rgba(244, 156, 195, 0.5);
+    border-radius: 50%;
+    background: #fff;
+    color: #f49cc3;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.period_arrow:hover:not(:disabled) {
+    background: #f49cc3;
+    color: #fff;
+}
+
+.period_arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+
+.wall_right {
+    flex: 1;
+}
+
+#rotation {
+    width: 100% !important;
+    height: 435px !important;
+}
+
+.layui-carousel-arrow {
+    /* opacity: 0; */
+    position: absolute;
+    left: 10px;
+    top: 35%;
+    margin-top: -18px;
+    width: 50px;
+    height: 100px;
+    line-height: 36px;
+    text-align: center;
+    font-size: 30px;
+    border: 0;
+    border-radius: 10px;
+    background-color: rgba(0,0,0,.2);
+    color: #fff;
+    -webkit-transition-duration: .3s;
+    transition-duration: .3s;
+    cursor: pointer;
+}
+
+.rotation_div {
+    margin-top: 20px;
+    overscroll-behavior-x: none;
+}
+
+/* 心愿轮播（Vant Swipe：支持跟手滑动） */
+.wish-swipe-box {
+    height: 380px;
+    overflow: hidden;
+    border-radius: 8px;
+    touch-action: pan-y;
+    overscroll-behavior-x: none;
+}
+
+.wish-swipe {
+    height: 100%;
+}
+
+.wish-swipe :deep(.van-swipe__track),
+.wish-swipe :deep(.van-swipe-item) {
+    height: 100%;
+}
+
+/* 桌面端指示器：粉色长条 */
+.wish-swipe :deep(.van-swipe__indicator) {
+    width: 24px;
+    height: 4px;
+    margin: 0 4px;
+    border-radius: 2px;
+    background: rgba(244, 156, 195, 0.35);
+    opacity: 1;
+    transition: all 0.3s;
+}
+
+.wish-swipe :deep(.van-swipe__indicator--active) {
+    width: 34px;
+    background: #f49cc3;
+}
+
+/* PC 端 el-carousel 指示器：默认白色在白色卡片上看不见，改成粉色 */
+.wish-carousel :deep(.el-carousel__indicator .el-carousel__button) {
+    width: 24px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(244, 156, 195, 0.35);
+    opacity: 1;
+    transition: all 0.3s;
+}
+
+.wish-carousel :deep(.el-carousel__indicator.is-active .el-carousel__button) {
+    width: 34px;
+    background: #f49cc3;
+}
+
+.wish-carousel :deep(.el-carousel__arrow) {
+    background-color: rgba(244, 156, 195, 0.55);
+}
+
+.wish-carousel :deep(.el-carousel__arrow:hover) {
+    background-color: #f49cc3;
+}
+
+.wish_text {
+    max-height: 90%;
+    font-size: 20px;
+    padding: 0px 80px;
+    position: relative;
+    top: 40%;
+    transform: translate(0, -40%);
+    overflow: auto;
+    margin-top: -20px;
+    letter-spacing: 2px;
+}
+
+.layui-this {
+    background-color: #fff !important;
+}
+
+
+.left_nav {
+    position: fixed;
+    left: 0px;
+    width: 60px;
+    height: 60px;
+    background-color: #f6f6f682;
+    top: 350px;
+    border-bottom-right-radius: 10px;
+    border-top-right-radius: 10px;
+    text-align: center;
+    line-height: 60px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.left_nav:hover {
+    background-color: #fafafa;
+    color: #f49cc3;
+}
+
+.wish_select_item {
+    position: fixed;
+    display: flex;
+    background: #ffffff59;
+    top: 60px;
+    left: 0;
+    width: 100%;
+    color: #14fde7;
+    padding: 5px 0;
+    white-space: nowrap;
+    z-index: 10;
+    cursor: pointer;
+}
+
+.wish_select_tip {
+    margin-left: 5px;
+    flex-shrink: 0;
+}
+
+/* 可视窗口：超出部分隐藏，内部列表由 JS 匀速平移 */
+.wish_select_track {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.wish_select_list {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+}
+
+.wish_select {
+    margin: 0 0 0 5px;
+    /* 不压缩，保证 scrollWidth 能测出完整内容宽度 */
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* 心愿墙暂无内容 */
+.wish_empty {
+    height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #b0b0b0;
+    letter-spacing: 1px;
+}
+
+/* 加载中 */
+.wish_loading {
+    height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 14px;
+    color: #f49cc3;
+    letter-spacing: 1px;
+}
+
+.loading_spinner {
+    width: 36px;
+    height: 36px;
+    border: 3px solid rgba(244, 156, 195, 0.25);
+    border-top-color: #f49cc3;
+    border-radius: 50%;
+    animation: wish-spin 0.8s linear infinite;
+}
+
+@keyframes wish-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===== 往期获奖记录弹窗内容 ===== */
+.award_list {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.award_item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #fff7fa 0%, #fdfbff 100%);
+    border: 1px solid rgba(244, 156, 195, 0.22);
+    border-radius: 12px;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.award_item:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(244, 156, 195, 0.25);
+}
+
+.award_item:last-child {
+    margin-bottom: 0;
+}
+
+.award_no {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    text-align: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff8fbd, #f49cc3);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.award_info {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.award_user {
+    font-size: 15px;
+    color: #333;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.award_gift {
+    margin-top: 3px;
+    font-size: 13px;
+    color: #e8558f;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.award_period {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(244, 156, 195, 0.14);
+    color: #e8558f;
+    font-size: 12px;
+}
+
+.award_empty {
+    padding: 28px 0;
+    text-align: center;
+    color: #b0b0b0;
+    font-size: 14px;
+}
+
+/* ===== 移动端适配 ===== */
+@media screen and (max-width: 800px) {
+    /* 移动端顶部导航在文档流内，记录条改为普通流式布局，避免与内容重叠 */
+    .wish_select_item {
+        position: static;
+        padding: 6px 0;
+    }
+
+    .main_div {
+        top: 0;
+        padding: 10px 10px 20px;
+        box-sizing: border-box;
+    }
+
+    .wish_wall {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        padding: 14px 10px 16px;
+        border-radius: 12px;
+        box-sizing: border-box;
+    }
+
+    .wall_title {
+        gap: 8px;
+        margin-top: 0;
+    }
+
+    .top_title {
+        font-size: 18px;
+    }
+
+    .period_arrow {
+        width: 32px;
+        height: 32px;
+        font-size: 20px;
+        padding-bottom: 2px;
+    }
+
+    .rotation_div {
+        margin-top: 12px;
+        overscroll-behavior-x: none;
+    }
+
+    /* 移动端 Vant Swipe：跟手滑动 + 圆点指示器 */
+    .wish-swipe-box {
+        height: 260px;
+        overflow: hidden;
+        border-radius: 8px;
+        touch-action: pan-y;
+        overscroll-behavior-x: none;
+    }
+
+    .wish-swipe {
+        height: 100%;
+    }
+
+    .wish-swipe :deep(.van-swipe),
+    .wish-swipe :deep(.van-swipe__track),
+    .wish-swipe :deep(.van-swipe-item) {
+        height: 100%;
+    }
+
+    .wish-swipe :deep(.van-swipe__indicator) {
+        width: 8px;
+        height: 8px;
+        margin: 0 3px;
+        border-radius: 50%;
+        background: rgba(244, 156, 195, 0.4);
+        opacity: 1;
+    }
+
+    .wish-swipe :deep(.van-swipe__indicator--active) {
+        width: 8px;
+        background: #f49cc3;
+        transform: scale(1.25);
+    }
+
+    .wish_text {
+        top: 0;
+        transform: none;
+        margin-top: 12px;
+        max-height: calc(100% - 36px);
+        padding: 0 12px;
+        font-size: 15px;
+        letter-spacing: 1px;
+    }
+
+    .wish_empty {
+        height: 260px;
+        font-size: 15px;
+    }
+
+    .wish_loading {
+        height: 260px;
+        font-size: 13px;
+    }
+
+    .wish_select_item {
+        font-size: 12px;
+    }
+
+    /* 写心愿入口改为右下角圆形浮动按钮，避免遮挡内容 */
+    .left_nav {
+        top: auto;
+        bottom: 18px;
+        left: 12px;
+        width: 54px;
+        height: 54px;
+        line-height: 54px;
+        border-radius: 50%;
+        font-size: 14px;
+        background: #ffffffd9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 20;
+    }
+
+    .award_list {
+        max-height: 64vh;
+    }
+}

@@ -1,0 +1,1127 @@
+img {
+    width: 100%;
+}
+
+/* Vant 图片预览覆盖样式已移至 GameNotice.vue 的全局（非 scoped）<style> 块，
+   因为 showImagePreview 会 teleport 到 body，scoped 样式命中不到。 */
+
+.login_nav_a {
+    top: -38px !important;
+}
+
+video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -9999;
+    mix-blend-mode: darken;
+}
+
+.home_content {
+    width: 1500px;
+    margin: 0 auto;
+    padding-left: 30px;
+}
+
+.main_content {
+    position: relative;
+    z-index: 2;
+    margin: 0px 100px 0px 170px;
+    padding: 60px 60px 0px 60px;
+}
+
+.start_img {
+    display: flex;
+    position: absolute;
+    top: 52%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    z-index: 1;
+}
+
+@keyframes change {
+    0% {
+        opacity: 0;
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    60% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.left_top_img {
+    position: absolute;
+    left: -50px;
+    top: 80px;
+    width: 300px;
+    opacity: 1;
+}
+
+@keyframes left_top_img {
+    0% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+
+}
+
+
+.box_nav {
+    padding: 10px 0;
+}
+
+.notice_box {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.n_top {
+    margin: 15px 15px 0px 15px;
+    padding-bottom: 15px;
+    text-align: center;
+    font-size: 20px;
+    border-bottom: 1px solid #c3c3c3;
+    position: relative;
+}
+
+.search_btn {
+    width: 30px;
+    cursor: pointer;
+    background: white;
+    height: auto;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    padding: 0 5px;
+}
+
+.search_btn:hover {
+    opacity: 0.7;
+}
+
+/* 搜索结果列表（PC 端 el-dialog 和移动端手写弹窗共用） */
+.search_result_list {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.search_result_item {
+    padding: 15px;
+    border: 1px solid #c3c3c3;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.search_result_item:hover {
+    background: #f5f5f5;
+    border-color: #E91E63;
+}
+
+.search_result_left {
+    flex: 1;
+    min-width: 0;
+    /* 公告名称与日期同一行 */
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+
+.search_result_left .notice_name {
+    font-weight: bold;
+    margin-bottom: 0;
+    word-wrap: break-word;
+    white-space: normal;
+    color: #1e1e1e;
+}
+
+.search_result_left .notice_date {
+    color: #666;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.search_result_right {
+    flex: 2;
+    min-width: 0;
+}
+
+.search_result_right .notice_summary {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+    word-wrap: break-word;
+    white-space: normal;
+}
+
+.search_empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 40px 16px;
+    text-align: center;
+    color: #9499a0;
+    font-size: 14px;
+}
+
+.search_empty_icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fff0f5;
+    color: #fb7299;
+    font-size: 26px;
+}
+
+.search_empty_title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #61666d;
+    line-height: 1.5;
+}
+
+.search_empty_tip {
+    font-size: 13px;
+    color: #9499a0;
+    line-height: 1.6;
+    max-width: 320px;
+}
+
+/* 公告详情弹窗样式 */
+.notice_detail_modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.notice_detail_modal_content {
+    background: white;
+    border-radius: 5px;
+    width: 90%;
+    max-width: 800px;
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.notice_detail_modal_header {
+    padding: 20px;
+    border-bottom: 1px solid #c3c3c3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.notice_detail_title {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.notice_detail_date_title {
+    color: #666;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.notice_detail_close {
+    width: 30px;
+    height: 30px;
+    font-size: 35px;
+    text-align: center;
+    line-height: 30px;
+    cursor: pointer;
+    color: #333;
+}
+
+.notice_detail_close:hover {
+    color: #E91E63;
+    opacity: 1;
+}
+
+.notice_detail_modal_body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.notice_detail_content {
+    line-height: 1.6;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.notice_detail_assets {
+    margin-top: 20px;
+    border-top: 1px dashed #3e3e3e;
+    padding-top: 15px;
+}
+
+.notice_detail_assets_title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.notice_detail_assets_list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.notice_detail_asset_item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 120px;
+}
+
+.notice_detail_asset_img {
+    height: 150px;
+    cursor: zoom-in;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.notice_detail_asset_img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.notice_detail_asset_name {
+    text-align: center;
+    width: 100%;
+    padding: 5px 0;
+    font-size: 14px;
+    margin-top: 5px;
+}
+
+.n_body {
+    display: flex;
+}
+
+.left_item {
+    width: 300px;
+    padding: 10px 15px 15px 15px;
+    display: flex;
+    flex-direction: column;
+}
+
+.l_notice_nav {
+    border: 1px solid #c3c3c3;
+    padding: 8px;
+    border-radius: 2px;
+}
+
+.l_notice_title_box {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #c3c3c3;
+}
+
+.l_notice_title {
+    font-weight: bolder;
+    font-size: 14px;
+}
+
+
+.l_notice_item {
+    display: flex;
+    align-items: baseline;
+    font-size: 14px;
+    line-height: 20px;
+    margin: 5px 0 0 0;
+    cursor: pointer;
+    color: #555;
+}
+
+.l_notice_item.active {
+    color: #000;
+}
+
+.l_notice_item:hover {
+    color: #E91E63;
+}
+
+.l_notice_name {
+    width: 70%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.l_notice_date {
+    width: 30%;
+    text-align: right;
+}
+
+.l_notice_list {
+    min-height: 260px;
+    max-height: 340px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    padding-right: 15px;
+}
+
+.l_notice_list::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.l_notice_list::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 5px;
+}
+
+.l_notice_list::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 5px;
+}
+
+.l_notice_list:hover::-webkit-scrollbar-thumb {
+    background: #dddbdb;
+}
+
+.l_notice_list:hover::-webkit-scrollbar-track {
+    background: #fff;
+}
+
+.l_notice_list:hover {
+    --fix: ;
+}
+
+.l_about_nav {
+    margin-top: 8px;
+    flex-shrink: 0;
+    flex: 1;
+    display: flex;
+}
+
+.l_about_item {
+    display: flex;
+    flex: 1;
+}
+
+.l_chat {
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.chat_qrcode {
+    width: 100px;
+}
+
+.chat_groups {
+    text-align: center;
+    font-weight: bolder;
+    font-family: fangsong;
+    font-size: 20px;
+    line-height: 22px;
+    flex: 1;
+}
+
+.right_item {
+    flex: 1;
+    padding: 10px 15px 0px 5px;
+}
+
+.r_notice_detailed {
+    height: 300px;
+    overflow: hidden;
+    font-size: 16px;
+    border-bottom: 1px dashed #3e3e3e;
+}
+
+.r_notice_head {
+    display: flex;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed #3e3e3e;
+    padding: 5px 0px;
+}
+
+.r_tip a {
+    color: #aaa;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.r_tip a:hover {
+    color: #E91E63;
+}
+
+.r_notice_item {
+    min-height: 260px;
+    max-height: 260px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    padding-right: 15px;
+}
+
+.r_notice_item::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.r_notice_item::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 5px;
+}
+
+.r_notice_item::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 5px;
+}
+
+.r_notice_item:hover::-webkit-scrollbar-thumb {
+    background: #dddbdb;
+}
+
+.r_notice_item:hover::-webkit-scrollbar-track {
+    background: #fff;
+}
+
+.r_notice_item:hover {
+    --fix: ;
+}
+
+.r_game_assets {
+    height: 240px;
+    margin: 5px 0;
+    font-size: 16px;
+    overflow: hidden;
+}
+
+.r_assets_list {
+    height: 200px;
+    margin-top: 5px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-gutter: stable;
+    padding-right: 15px;
+}
+
+.r_assets_list::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.r_assets_list::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 5px;
+}
+
+.r_assets_list::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 5px;
+}
+
+.r_assets_list:hover::-webkit-scrollbar-thumb {
+    background: #dddbdb;
+}
+
+.r_assets_list:hover::-webkit-scrollbar-track {
+    background: #fff;
+}
+
+.r_assets_list:hover {
+    --fix: ;
+}
+
+.r_assets_list_item {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.r_assets_item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0px 10px 5px 0px;
+    cursor: pointer;
+    width: 120px;
+}
+
+.r_assets_img {
+    width: 120px;
+    height: 150px;
+    cursor: zoom-in;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.r_assets_img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.r_assets_name {
+    text-align: center;
+    width: 100px;
+    padding: 5px 0;
+}
+
+
+.img_detailed_box {
+    position: fixed;
+    background: #000000b0;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999999;
+}
+
+.imgdt_body_box {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.img_name_box {
+    position: absolute;
+    top: 5%;
+    left: 5%;
+    font-size: 28px;
+    color: white;
+}
+
+.img_close {
+    position: absolute;
+    right: 32px;
+    top: 32px;
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #ffffff;
+    box-sizing: border-box;
+    z-index: 10;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.img_close .el-icon {
+    font-size: 22px;
+}
+
+.img_close:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.4);
+    transform: scale(1.06);
+}
+
+.img_close:active {
+    transform: scale(0.94);
+}
+
+.img_arrow {
+    width: 70px;
+    position: absolute;
+    cursor: pointer;
+    transform: translate(0, -50%);
+    filter: brightness(1);
+    z-index: 10;
+}
+
+.img_arrow:hover {
+    filter: brightness(1.3);
+}
+
+.img_left_arrow {
+    top: 50%;
+    left: 10%;
+}
+
+.img_right_arrow {
+    top: 50%;
+    right: 10%;
+}
+
+.imgdt_nav img {
+    -webkit-user-select: none;
+    width: auto;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    height: 90%;
+    max-width: 70%;
+    border-radius: 4px;
+}
+
+.home_content {
+    display: block;
+}
+
+.m_home_content {
+    display: none;
+}
+
+
+@media screen and (max-width: 800px) {
+    .home_content {
+        display: none;
+    }
+
+    .m_home_content {
+        display: block;
+    }
+
+    /* 覆盖全局 tool-global.scss 在移动端对 .main 的 display:none !important，
+       否则 GameNotice 根节点会被隐藏，导致 .layout-content 高度为 0 */
+    .main {
+        display: block !important;
+    }
+
+    .m_top_title {
+        position: relative;
+        text-align: center;
+        font-size: 1.3rem;
+        padding: 0.6rem 0;
+        left: 50%;
+        transform: translate(-50%, 0px);
+    }
+
+    /* 覆盖全局 nav.scss 移动端给 .main 加的 overflow:hidden，否则 position:sticky 会失效
+       （sticky 遇到 overflow:hidden 祖先后改为相对该祖先定位，而 .main 不滚动，标题栏无法吸附） */
+    .main {
+        overflow: visible !important;
+    }
+
+    .m_n_top {
+        position: sticky;
+        top: 3rem;
+        left: 0;
+        display: flex;
+        /* .main 带 padding:8px(0.5rem)，用负 margin 让标题栏突破 padding：左右占满屏宽、上方顶住 logo 栏 */
+        margin: -0.5rem -0.5rem 0;
+        width: calc(100% + 1rem);
+        background: #ffffff;
+        align-items: center;
+        z-index: 1;
+        border-bottom: 1px solid #00000017;
+    }
+
+    .m_open_left_btn {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem;
+        left: 0.6rem;
+        width: 2.6rem;
+        cursor: pointer;
+    }
+
+    .m_search_btn {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.5rem;
+        right: 0.6rem;
+        width: 2.6rem;
+        cursor: pointer;
+    }
+
+    .m_open_left_btn img,
+    .m_search_btn img {
+        width: 1.5rem;
+        height: 1.5rem;
+        display: block;
+    }
+
+    .m_n_body {
+        position: relative;
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    .right_item {
+        padding: 0 0.8rem;
+    }
+
+    .r_notice_item {
+        padding: 0;
+    }
+
+    .r_notice_head {
+        flex-direction: column;
+    }
+
+    .r_notice_title {
+        display: none;
+    }
+
+    .r_notice_detailed {
+        font-size: 1rem;
+    }
+
+    .m_l_notice_nav_box {
+        position: fixed;
+        top: 3rem;
+        left: 0;
+        width: 100%;
+        height: calc(100vh - 3rem);
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 999;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        /* 关闭时：等遮罩淡出、抽屉滑完再隐藏 */
+        transition: opacity 0.25s ease, visibility 0s linear 0.3s;
+    }
+
+    .m_l_notice_nav_box.open {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+        transition: opacity 0.25s ease, visibility 0s;
+    }
+
+    .m_l_notice_nav {
+        width: 60%;
+        background: white;
+        height: 100%;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        /* 抽屉从左侧滑出/滑入 */
+        transform: translateX(-100%);
+        transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+        will-change: transform;
+    }
+
+    .m_l_notice_nav_box.open .m_l_notice_nav {
+        transform: translateX(0);
+    }
+
+    .m_l_notice_title {
+        text-align: center;
+        padding: 1rem 0;
+        font-size: 1.2rem;
+        border-bottom: 1px solid #E91E63;
+    }
+
+    .m_l_notice_list {
+        padding: 0px 15px;
+    }
+
+    .m_l_notice_item {
+        display: flex;
+        flex-direction: column;
+        font-size: 1rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    .l_notice_name {
+        width: 100%;
+        margin-bottom: 0.2rem;
+    }
+
+    .l_notice_date {
+        font-size: 0.9rem;
+    }
+
+    .m_l_notice_list {
+        overflow: auto;
+        padding-right: 15px;
+        flex: 1;
+    }
+
+    .m_l_notice_list_item {
+        display: flex;
+        flex-direction: column;
+        padding-bottom: 3rem;
+    }
+
+    .m_about_img {
+        display: none;
+        margin-top: 0.5rem;
+        border-radius: 0.2rem;
+        overflow: hidden;
+    }
+
+    .r_game_assets {
+        margin: 0;
+        padding: 0.5rem 0;
+        font-size: 16px;
+        border-bottom: 1px dashed #3e3e3e;
+    }
+
+
+    .r_notice_text {
+        margin: 0.2rem 0;
+    }
+
+    .m_left_item {
+        padding: 0.5rem 0.8rem;
+    }
+
+    .m_l_chat {
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    .m_chat_qrcode {
+        width: 8rem;
+    }
+
+    .m_chat_groups {
+        font-size: 1rem;
+        margin: 0.3rem 0;
+    }
+
+    .r_assets_list {
+        height: 17rem;
+    }
+
+    .imgdt_nav img {
+        top: 55%;
+        height: auto;
+        max-height: 90%;
+        width: 70%;
+    }
+
+    .img_arrow {
+        width: 3rem;
+    }
+
+    .img_left_arrow {
+        left: 2%;
+    }
+
+    .img_right_arrow {
+        right: 2%;
+    }
+
+    .img_close {
+        right: 1rem;
+        top: 1rem;
+        width: 38px;
+        height: 38px;
+    }
+
+    .img_close .el-icon {
+        font-size: 18px;
+    }
+
+    .img_close:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .img_name_box {
+        position: absolute;
+        top: 1rem;
+        left: 0;
+        font-size: 1.6rem;
+        color: white;
+        padding: 0 1rem;
+    }
+
+    .r_notice_detailed {
+        height: auto;
+        overflow: hidden;
+    }
+
+    /* 移动端搜索：占满导航栏以下区域，从右往左滑出（与公告列表抽屉一致） */
+    .search_modal {
+        position: fixed;
+        top: 3rem;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10010;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        /* 入场/退场动画由 Vue <Transition name="search-drawer"> 控制 */
+    }
+
+    /* 抽屉过渡：默认停在右侧屏幕外，进入后回到原位 */
+    .search-drawer-enter-from,
+    .search-drawer-leave-to {
+        transform: translateX(100%);
+    }
+
+    .search-drawer-enter-active,
+    .search-drawer-leave-active {
+        transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .search_modal_content {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        /* 返回按钮行的上、下留白都收小 */
+        padding: 3.2rem 1rem 1rem;
+        background: #fff;
+    }
+
+    .search_modal_back {
+        position: absolute;
+        top: 0.3rem;
+        left: 0.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.8rem;
+        height: 2.8rem;
+        font-size: 1.5rem;
+        color: #61666d;
+        cursor: pointer;
+        border-radius: 50%;
+    }
+
+    .search_modal_back:active {
+        background: #f2f3f5;
+    }
+
+    .search_input_box {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .search_input_wrap {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+    }
+
+    .search_input {
+        flex: 1;
+        width: 100%;
+        min-width: 0;
+        height: 2.6rem;
+        padding: 0 2.2rem 0 0.75rem;
+        font-size: 0.95rem;
+        color: #1a1a2e;
+        background: #fafbfc;
+        border: 1px solid #e5e9ef;
+        border-radius: 8px;
+        outline: none;
+    }
+
+    .search_input:focus {
+        background: #fff;
+        border-color: #fb7299;
+    }
+
+    .search_input_clear {
+        position: absolute;
+        top: 50%;
+        right: 0.6rem;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.15rem;
+        height: 1.15rem;
+        font-size: 0.8rem;
+        color: #fff;
+        background: #c9ccd1;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+
+    .search_input_clear:active {
+        background: #909399;
+    }
+
+    /* 强制 x 图标为纯白色并加粗（描边与原色一致，视觉更粗） */
+    .search_input_clear .el-icon,
+    .search_input_clear svg {
+        color: #fff !important;
+        fill: #fff !important;
+        stroke: #fff !important;
+        stroke-width: 1.6px;
+    }
+
+    .search_submit_btn {
+        flex: none;
+        height: 2.6rem;
+        padding: 0 1.1rem;
+        font-size: 0.95rem;
+        color: #fff;
+        background: #fb7299;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+
+    .search_submit_btn:active {
+        background: #e85c86;
+    }
+
+    .search_modal_body {
+        flex: 1;
+        min-height: 0;
+        margin-top: 0.75rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .search_result_list {
+        height: 100%;
+        max-height: none;
+        overflow-y: auto;
+    }
+
+    .search_result_item {
+        flex-direction: column;
+        gap: 8px;
+    }
+}

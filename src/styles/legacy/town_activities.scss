@@ -1,0 +1,70 @@
+body {
+    background: #fff; 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    overflow: auto;
+    min-width: 1280px;
+
+}
+
+.main {
+    /* 固定标签栏底部在 60 + 48 = 108px，正文从这里开始，避免首屏出现大段空白 */
+    margin-top: 108px;
+}
+
+.center_content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login_nav_a {
+    top: -36px;
+}
+
+
+.top_tip {
+    margin-top: 70px;
+    font-weight: 600;
+    font-size: 20px;
+    text-align: center;
+}
+
+.top_tab_div {
+    width: 100%;
+    position: fixed;
+    left: 0px;
+    top: 60px;
+    padding-top: 5px;
+    z-index: 997;
+    background: #fff;
+    /* 与 nav.scss 的标签栏保持一致：border-box 48px 才能装下 40px 的标签，避免标签溢出白条底部 */
+    box-sizing: border-box;
+    height: 48px;
+    white-space: nowrap;
+    font-size: 0;
+    border-top: 1px solid #eeeeee94;
+    padding-left: 0px;
+    border-bottom: 2px solid whitesmoke;
+    box-shadow: -1px 0px 2px #00000017;
+}
+
+.content_div {
+    /* 改为正常文档流：绝对定位会让 .main 的 margin-top 参与偏移，桌面端首屏出现大段空白 */
+    position: static;
+    margin: 15px;
+    padding: 0;
+    width: auto;
+    box-sizing: border-box;
+    font-family: "Verdana", "Arial", "Helvetica", "sans-serif";
+    font-size: 14px;
+}
+
+.reward h, .sign_up h{
+    display: block;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.sign_up a, .rank_link a{
+    text-decoration: underline;
+}

@@ -1,0 +1,35 @@
+.synthesis_page td,
+.synthesis_page th {
+    word-break: keep-all;
+    word-wrap: break-word;
+    white-space: nowrap;
+    padding: 8px 10px;
+    text-align: center;
+}
+
+.synthesis_page table {
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.synthesis_page .table_notes {
+    font-size: 14px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.synthesis_page .qml_div {
+    font-size: 14px;
+    padding: 0 50px 0 20px;
+}
+
+.synthesis_page .q_tips {
+    font-weight: bolder;
+    margin-bottom: 5px;
+}
+
+.synthesis_page .q_notes a {
+    text-decoration: underline;
+    color: red;
+    padding: 0 2px;
+}

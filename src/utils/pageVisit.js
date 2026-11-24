@@ -1,0 +1,93 @@
+import { storage } from '@/utils/legacy'
+
+// 路由 name -> 中文页面名称
+const PAGE_NAMES = {
+  Tool: '首页',
+  Login: '登录',
+  Register: '注册',
+  ForgetPassword: '找回密码',
+  ForgetUsername: '找回账号',
+  Notice: '公告栏',
+  GameNotice: '游戏公告',
+  GameNoticeSub: '游戏公告详情',
+  TownActivities: '小镇活动',
+  SignUp: '活动报名',
+  Activity: 'FE活动',
+  QuestionAnswer: '小镇管家',
+  Message: '留言板',
+  Live: '直播',
+  Player: '角色数据',
+  Community: '游戏圈',
+  Log: '更新日志',
+  FezTheme: 'FE专题',
+  Country: '国家介绍',
+  Conf: '配置说明',
+  NpcLocation: 'NPC位置',
+  Operation: '操作说明',
+  Equipment: '装备介绍',
+  Monster: '怪物分布',
+  MonsterAtlas: '怪物图鉴',
+  BattlefieldJump: '战场跳点',
+  AboutDirectSelling: '直销说明',
+  DirectSellingCommodity: '直销商品',
+  SpecialExchange: '特殊兑换',
+  Equip: '装备图鉴',
+  SkillBonus: '技能加成',
+  Map: '地图',
+  Key: '钥匙箱',
+  Synthesis: '合成',
+  Cv: '声优',
+  Wish: '心愿',
+  WishWall: '心愿墙',
+  LuckDraw: '幸运抽奖',
+  Contact: '联系我们',
+  Camera: '拍照',
+  DvpTip: '开发提示',
+  Sentence: '每日语录',
+  Troops: '部队',
+  Anniversary2024: '周年庆2024',
+  Anniversary2025: '周年庆2025',
+  Anniversary: '周年庆',
+  SkillSimulator: '技能模拟器',
+  Grouping: '分组'
+}
+
+export const getPageName = (route) => {
+  if (route?.meta?.title) return route.meta.title
+  if (route?.name && PAGE_NAMES[route.name]) return PAGE_NAMES[route.name]
+  return route?.name || '其他页面'
+}
+
+/**
+ * 上报页面访问（路由切换时调用，失败不影响页面）
+ */
+export const trackPageVisit = (route) => {
+  if (!route || !route.path) return
+
+  const payload = {
+    page_name: getPageName(route),
+    route_path: route.path,
+    full_path: route.fullPath || route.path,
+    as_id: storage.ensureVisitId(),
+    username: storage.getUsername() || ''
+  }
+  const body = JSON.stringify(payload)
+
+  try {
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon(
+        '/api/page_visit/record',
+        new Blob([body], { type: 'application/json' })
+      )
+      return
+    }
+    fetch('/api/page_visit/record', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      keepalive: true
+    }).catch(() => {})
+  } catch (e) {
+    // 埋点失败静默处理
+  }
+}

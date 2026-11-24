@@ -1,0 +1,491 @@
+/* 背景图已移到全局 index.scss 的 .index_body.wish_body（此处 scoped 无法命中 body） */
+
+.index_div {
+    width: 100%;
+    /* 顶部导航固定 60px：正文从导航下方开始，避免被遮挡 */
+    position: absolute;
+    top: 60px;
+    left: 0;
+    height: calc(100vh - 60px);
+    margin: 0 auto;
+}
+
+.logo_div {
+    position: relative;
+    left: 70px;
+    top: 8%;
+    width: 70px;
+    height: 70px;
+    cursor: default;
+    z-index: 999;
+}
+
+.logo_img {
+    width: 70px;
+    height: 70px;
+}
+
+.top_div {
+    display: inline-block;
+    position: relative;
+    color: black;
+    font-size: 25px;
+    font-weight: 600;
+    top: 50%;
+    left: 90px;
+    width: 35px;
+    transform: translate(0, -50%);
+}
+
+.top_text {
+    position: absolute;
+    text-align: center;
+    top: -90px;
+    left: 177px;
+    font-size: 30px;
+    letter-spacing: 5px;
+    color: #f56da9;
+}
+
+.main_div {
+    top: 0;
+    margin: 0 auto;
+    padding: 0px 5px;
+    background-color: rgba(255, 255, 255, 0.86);
+    border-radius: 10px;
+    z-index: 999;
+    height: calc(100% - 138px);
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 公告栏 */
+.message_top_text {
+    text-align: center;
+    padding: 10px 0 0 0;
+    font-size: 30px;
+    letter-spacing: 2px;
+    color: #f56da9;
+}
+
+.message_content {
+    width: auto;
+    height: 40%;
+    overflow: auto;
+    padding: 10px;
+    letter-spacing: 2px;
+    line-height: 25px;
+    font-size: 16px;
+    border-bottom: 1px dashed #0000008f;
+}
+
+.message_content2 {
+    width: auto;
+    height: 15%;
+    overflow: auto;
+    padding: 10px;
+    letter-spacing: 2px;
+    line-height: 25px;
+    font-size: 16px;
+    border-bottom: 1px dashed #0000008f;
+}
+
+
+.website_name,
+.website,
+.message_time {
+    width: auto;
+    overflow: auto;
+    padding:10px;
+    letter-spacing: 2px;
+    line-height: 25px;
+    font-size: 16px;
+    border-bottom: 1px dashed #0000008f;
+    height: 20%;
+}
+
+
+[contenteditable] {
+    outline: 0px solid transparent;
+}
+
+
+.message_bottom {
+    display: flex;
+    justify-content: center;
+    margin: 15px 0;
+}
+
+.send_btn {
+    position: relative;
+    display: flex;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-align: center;
+    background-color: #f49cc3;
+    border-radius: 6px;
+    line-height: 35px;
+    color: #fff;
+    font-size: 18px;
+    flex: 1;
+    justify-content: center;
+    margin: 0 100px;
+}
+
+.send_btn:hover {
+    background-color: #e891bb;
+}
+
+.send_btn_text {
+    padding: 3px 0;
+}
+
+.empty_btn {
+    display: flex;
+    position: relative;
+    letter-spacing: 2px;
+    cursor: pointer;
+    width: 140px;
+    height: 35px;
+    text-align: center;
+    border-radius: 6px;
+    line-height: 35px;
+    margin-left: 20px;
+    margin-right: 20px;
+    flex: 1;
+    padding: 0 10px;
+    margin: 0 5px;
+    justify-content: center;
+}
+
+
+.bottom_tip {
+    position: relative;
+    margin-top: 63px;
+    clear: both;
+    font-size: 14px;
+    text-align: center;
+}
+
+.wish_wall_btn {
+    flex: 1;
+    color: #f49cc3;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0 5px;
+}
+
+.wish_wall_btn:hover {
+    color: #f56da9;
+}
+
+.wish_period {
+    position: absolute;
+    right: 28px;
+    top: 17px;
+    font-size: 18px;
+    color: white;
+    background: #f49cc3;
+    padding: 5px 24px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.wish_period_list {
+    position: absolute;
+    max-height: 160px;
+    width: 168px;
+    overflow: auto;
+    background: #f49cc3;
+    font-size: 18px;
+    left: 0px;
+    top: 30px;
+    padding: 5px 0 0 0;
+    border-bottom-right-radius: 5px;
+    border-bottom-left-radius: 5px;
+    display: none;
+    animation: wish_period 0.8s;
+    -webkit-animation: wish_period 0.8s;
+    -ms-overflow-style: none;
+    overflow: -moz-scrollbars-none;
+}
+
+@keyframes wish_period {
+    0% {
+        max-height: 0px;
+    }
+
+    100% {
+        max-height: 160px;
+    }
+}
+
+@-webkit-keyframes wish_period
+
+/* Safari and Chrome */
+    {
+    0% {
+        max-height: 0px;
+    }
+
+    100% {
+        max-height: 160px;
+    }
+}
+
+.wish_item {
+    padding: 5px 0px;
+    border-top: 1px solid #ffffff5c;
+}
+
+.wish_item:hover {
+    background-color: #e4e4e445;
+}
+
+.wish_period_list::-webkit-scrollbar {
+    width: 0px;
+}
+
+/* 滚动槽 */
+.wish_period_list::-webkit-scrollbar-track {
+    -webkit-box-shadow: inset006pxrgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+}
+
+/* 滚动条滑块 */
+.wish_period_list::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.1);
+    -webkit-box-shadow: inset006pxrgba(0, 0, 0, 0.5);
+}
+
+.wish_period_list::-webkit-scrollbar-thumb:window-inactive {
+    background: rgba(255, 0, 0, 0.4);
+}
+
+.top_nav_bar {
+    display: none;
+}
+
+.empty_btn_text {
+    width: 130px;
+    display: block;
+    background-color: #9E9E9E;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+
+.empty_btn_text:hover {
+    background-color: #b6b6b6;
+}
+
+
+.empty_btn_text, .wish_wall_btn_text {
+    display: block;
+}
+
+.m_empty_btn_text, .m_wish_wall_btn_text {
+    display: none;
+}
+
+/* ===== 我的心愿记录弹窗内容 ===== */
+.my_wish_list {
+    max-height: 62vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.my_wish_tip {
+    padding: 28px 0;
+    text-align: center;
+    color: #b0b0b0;
+    font-size: 14px;
+}
+
+.my_wish_item {
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff7fa 0%, #fdfbff 100%);
+    border: 1px solid rgba(244, 156, 195, 0.22);
+    border-radius: 12px;
+}
+
+.my_wish_item:last-child {
+    margin-bottom: 0;
+}
+
+.my_wish_head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.my_wish_period {
+    padding: 2px 10px;
+    border-radius: 20px;
+    background: rgba(244, 156, 195, 0.14);
+    color: #e8558f;
+    font-size: 12px;
+}
+
+.my_wish_time {
+    font-size: 12px;
+    color: #999;
+}
+
+.my_wish_label {
+    margin: 8px 0 4px;
+    font-size: 12px;
+    color: #e8558f;
+}
+
+.my_wish_text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #444;
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+
+.my_wish_gift {
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(244, 156, 195, 0.12);
+    color: #e8558f;
+    font-size: 13px;
+}
+
+@media screen and (max-width: 800px) {
+    .my_wish_list {
+        max-height: none;
+    }
+
+    .my_wish_item {
+        padding: 12px 14px;
+        margin-bottom: 10px;
+    }
+}
+
+@media screen and (max-width: 800px) {
+    .top_nav_bar {
+        display: block;
+    }
+
+    .rightBarDiv {
+        display: none;
+    }
+
+    .main_div {
+        position: relative;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        top: 0;
+        left: 0;
+        border-radius: 0;
+        transform: none;
+        height: auto;
+    }
+
+    .logo_div {
+        display: none;
+    }
+
+    .index_div {
+        position: relative;
+        top: 0;
+        height: auto;
+        min-height: calc(100vh - 3rem);
+        /* 移动端顶部导航在文档流内（非 fixed），无需再偏移 */
+        margin: 0;
+    }
+
+    /* 移动端：标题栏与表单紧贴顶部 */
+    .message_top_text {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 12px;
+        border-bottom: 1px dashed #0000008f;
+    }
+
+    .message_content {
+        margin-top: 0;
+    }
+
+    .wish_period {
+        position: relative;
+        right: 0;
+        top: 0;
+        border-radius: 5px 0 0 5px;
+    }
+    
+    .wish_title {
+        font-size: 1.4rem;
+        margin-left: 1rem;
+    }
+
+    .wish_period_list {
+        border-bottom-right-radius: 0px;
+    }
+
+    .message_content {
+        height: 8rem;
+        padding: 5px 10px;
+    }
+
+    .message_content2 {
+        height: 11rem;
+        padding: 5px 10px;
+    }
+
+    .message_time {
+        padding: 5px 10px;
+        color: #ff318c;
+    }
+
+    .send_btn {
+        margin: 0;
+        align-items: center;
+        line-height: 0;
+        /* margin: 0 5px; */
+    }
+
+    .empty_btn_text, .wish_wall_btn_text {
+        display: none;
+    }
+
+    .m_wish_wall_btn_text {
+        display: block;
+        color: #673AB7;
+    }
+
+    .m_empty_btn_text {
+        display: block;
+        background-color: #9E9E9E;
+        color: white;
+        border-radius: 5px;
+        padding: 0 0.9rem;
+    }
+    
+
+    .empty_btn {
+        margin: 0;
+    }
+
+    .wish_wall_btn, .empty_btn {
+        flex: 1;
+    }
+
+    .send_btn {
+        flex: 2;
+    }
+}

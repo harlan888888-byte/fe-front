@@ -1,0 +1,502 @@
+/* 更新日志页面样式 - 樱花主题 */
+/* 保持与首页 tool.css 一致，不修改 html 的 font-size，使用浏览器默认 16px */
+
+.index_body {
+    background: linear-gradient(135deg, #fff0f3 0%, #ffd6e0 30%, #ffb7c5 60%, #ff9fb3 100%);
+    min-height: 100vh;
+    background-attachment: fixed;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+.main {
+    padding: 5rem 1.25rem 2.5rem;
+    max-width: 56.25rem;
+    margin: 0 auto;
+}
+
+/* 页面标题 */
+.log_title {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.log_title h1 {
+    font-size: 2rem;
+    color: #d6336c;
+    margin-bottom: 0.625rem;
+    text-shadow: 2px 2px 4px rgba(214, 51, 108, 0.2);
+    font-weight: 600;
+}
+
+.log_title p {
+    color: #8b5a7a;
+    font-size: 1rem;
+}
+
+/* 日志时间线 */
+.timeline {
+    position: relative;
+    padding-left: 2.5rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, #ff6b9d, #c04080, #993366);
+    border-radius: 2px;
+}
+
+/* 日志条目 */
+.log_item {
+    position: relative;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 20px rgba(214, 51, 108, 0.12);
+    border: 1px solid rgba(255, 107, 157, 0.15);
+}
+
+/* 时间标记 */
+.log_date {
+    position: absolute;
+    left: -7rem;
+    top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.log_date .date_dot {
+    width: 1.5rem;
+    height: 1.5rem;
+    background: linear-gradient(135deg, #ff6b9d, #c04080);
+    border-radius: 50%;
+    border: 4px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 2px 10px rgba(255, 107, 157, 0.5);
+}
+
+.log_date .date_text {
+    font-size: 0.875rem;
+    color: #8b5a7a;
+    margin-top: 0.625rem;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+/* 版本号 */
+.log_version {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff6b9d, #c04080);
+    color: white;
+    padding: 0.5rem 1.25rem;
+    border-radius: 1.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.7rem;
+    box-shadow: 0 2px 8px rgba(255, 107, 157, 0.3);
+}
+
+/* 更新类型标签 */
+.log_type {
+    display: inline-block;
+    padding: 0.3125rem 1rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    margin-right: 0.625rem;
+    margin-bottom: 0.625rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+}
+
+/* 新增 - 绿色 */
+.log_type.type_new {
+    background: rgba(82, 196, 26, 0.15);
+    color: #52c41a;
+    border-color: rgba(82, 196, 26, 0.3);
+}
+
+/* 修复 - 红色 */
+.log_type.type_fix {
+    background: rgba(255, 77, 79, 0.15);
+    color: #ff4d4f;
+    border-color: rgba(255, 77, 79, 0.3);
+}
+
+/* 优化 - 蓝色 */
+.log_type.type_optimize {
+    background: rgba(24, 144, 255, 0.15);
+    color: #1890ff;
+    border-color: rgba(24, 144, 255, 0.3);
+}
+
+/* 更新 - 紫色 */
+.log_type.type_update {
+    background: rgba(114, 46, 209, 0.15);
+    color: #722ed1;
+    border-color: rgba(114, 46, 209, 0.3);
+}
+
+/* 调整 - 橙色 */
+.log_type.type_adjust {
+    background: rgba(250, 140, 22, 0.15);
+    color: #fa8c16;
+    border-color: rgba(250, 140, 22, 0.3);
+}
+
+/* 移除 - 黑色 */
+.log_type.type_remove {
+    background: rgba(0, 0, 0, 0.1);
+    color: #333;
+    border-color: rgba(0, 0, 0, 0.2);
+}
+
+/* 安全 - 深红色 */
+.log_type.type_security {
+    background: rgba(245, 34, 45, 0.15);
+    color: #f5222d;
+    border-color: rgba(245, 34, 45, 0.3);
+}
+
+/* 兼容 - 青色 */
+.log_type.type_compatible {
+    background: rgba(19, 194, 194, 0.15);
+    color: #13c2c2;
+    border-color: rgba(19, 194, 194, 0.3);
+}
+
+/* 其他类型 - 默认样式 */
+.log_type.type_other {
+    background: rgba(200, 200, 200, 0.15);
+    color: #666;
+    border-color: rgba(200, 200, 200, 0.3);
+}
+
+/* 更新内容 */
+.log_content {
+    margin-top: 1rem;
+}
+
+.log_content ul {
+    margin: 0;
+    padding-left: 0;
+}
+
+.log_content li {
+    position: relative;
+    color: #555;
+    line-height: 1.8;
+    padding-left: 1.75rem;
+    margin-bottom: 0.75rem;
+    list-style: none;
+    font-size: 1rem;
+}
+
+.log_content li::before {
+    content: '🌸';
+    position: absolute;
+    left: 0;
+    font-size: 1rem;
+}
+
+/* 空状态 */
+.empty_state {
+    text-align: center;
+    padding: 3.75rem 1.25rem;
+    color: #8b5a7a;
+}
+
+.empty_state .empty_icon {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.7;
+}
+
+.empty_state p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* 加载动画 */
+.loading {
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    background-image: none !important;
+    background-size: auto !important;
+    background-position: none !important;
+    border-radius: 0 !important;
+    text-align: center;
+    padding: 1.5rem;
+}
+
+.loading_spinner {
+    display: none;
+}
+
+.loading p {
+    color: #8b5a7a;
+    font-size: 1rem;
+}
+
+/* 底部加载更多提示 */
+.load_more {
+    text-align: center;
+    padding: 1.5rem;
+    color: #8b5a7a;
+    font-size: 1rem;
+}
+
+.load_more.hidden {
+    display: none;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+/* 按钮样式 */
+#reloadBtn {
+    background: linear-gradient(135deg, #ff6b9d, #c04080) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 1.5625rem !important;
+    padding: 0.75rem 1.75rem !important;
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+    cursor: pointer !important;
+    box-shadow: 0 4px 12px rgba(255, 107, 157, 0.4) !important;
+    transition: all 0.3s ease !important;
+}
+
+#reloadBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5) !important;
+}
+
+/* 响应式设计 - 平板端 */
+@media screen and (max-width: 768px) {
+    .main {
+        padding: 4.6875rem 0.9375rem 1.875rem;
+        max-width: 100%;
+    }
+
+    .timeline {
+        padding-left: 2rem;
+    }
+
+    .timeline::before {
+        left: 0.75rem;
+        width: 3px;
+    }
+
+    .log_date {
+        left: -4.5rem;
+        top: 1.5rem;
+    }
+
+    .log_date .date_dot {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .log_date .date_text {
+        font-size: 0.875rem;
+    }
+
+    .log_item {
+        padding: 1.25rem;
+        border-radius: 1rem;
+    }
+
+    .log_title h1 {
+        font-size: 1.5rem;
+    }
+
+    .log_title p {
+        font-size: 1rem;
+    }
+
+    .log_version {
+        padding: 0.5rem 1.125rem;
+        font-size: 1rem;
+    }
+
+    .log_type {
+        padding: 0.3125rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .log_content li {
+        font-size: 1rem;
+        padding-left: 1.75rem;
+        line-height: 1.8;
+        margin-bottom: 0.75rem;
+    }
+
+    .log_content li::before {
+        font-size: 1rem;
+    }
+}
+
+/* 响应式设计 - 手机端 */
+@media screen and (max-width: 480px) {
+    .main {
+        padding: 1.375rem 1rem 1.5625rem;
+    }
+
+    .timeline {
+        padding-left: 0;
+        margin-left: 0;
+    }
+
+    .timeline::before {
+        display: none;
+    }
+
+    .log_date {
+        position: static;
+        width: auto;
+        display: block;
+        margin-bottom: 0.75rem;
+    }
+
+    .log_date .date_dot {
+        display: none;
+    }
+
+    .log_date .date_text {
+        font-size: 0.9rem;
+        margin-top: 0;
+        text-align: left;
+        color: #8b5a7a;
+        font-weight: 500;
+    }
+
+    .log_item {
+        padding: 1.25rem;
+        border-radius: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .log_title h1 {
+        font-size: 1.4rem;
+    }
+
+    .log_title p {
+        font-size: 1rem;
+    }
+
+    .log_version {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+    }
+
+    .log_type {
+        padding: 0.3125rem 0.875rem;
+        font-size: 0.875rem;
+        margin-right: 0.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .log_content li {
+        font-size: 1rem;
+        padding-left: 1.75rem;
+        line-height: 1.8;
+        margin-bottom: 0.75rem;
+    }
+
+    .log_content li::before {
+        font-size: 1rem;
+    }
+
+    .empty_state {
+        padding: 3.125rem 0.9375rem;
+    }
+
+    .empty_state .empty_icon {
+        font-size: 3rem;
+    }
+
+    .empty_state p {
+        font-size: 1.1rem;
+    }
+
+    .loading_spinner {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .loading p {
+        font-size: 1.1rem;
+    }
+
+    #reloadBtn {
+        padding: 0.75rem 1.75rem !important;
+        font-size: 1rem !important;
+    }
+}
+
+/* 响应式设计 - 超小屏 */
+@media screen and (max-width: 320px) {
+    .main {
+        padding: 1.375rem 0.5rem 1.25rem;
+    }
+
+    .timeline {
+        padding-left: 0;
+        margin-left: 0;
+    }
+
+    .timeline::before {
+        display: none;
+    }
+
+    .log_date {
+        position: static;
+        width: auto;
+        display: block;
+        margin-bottom: 0.75rem;
+    }
+
+    .log_date .date_dot {
+        display: none;
+    }
+
+    .log_date .date_text {
+        font-size: 0.85rem;
+        margin-top: 0;
+        text-align: left;
+        color: #8b5a7a;
+        font-weight: 500;
+    }
+
+    .log_item {
+        padding: 1rem;
+    }
+
+    .log_title h1 {
+        font-size: 1.3rem;
+    }
+
+    .log_title p {
+        font-size: 0.9rem;
+    }
+
+    .log_content li {
+        font-size: 1rem;
+    }
+}

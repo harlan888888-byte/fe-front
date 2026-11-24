@@ -1,0 +1,121 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import {
+  login as loginApi,
+  logout as logoutApi,
+  getNickname
+} from '@/api/user'
+import { refreshSession } from '@/utils/request'
+import { storage } from '@/utils/legacy'
+
+export const useUserStore = defineStore(
+  'user',
+  () => {
+    const username = ref('')
+    const userId = ref('')
+    const nickname = ref('')
+    const isLogin = ref(false)
+    // access token 仅保存在内存，不写入 localStorage
+    const accessToken = ref('')
+
+    const applySession = (data) => {
+      if (!data || !data.access_token) return
+      accessToken.value = data.access_token
+      const user = data.user || {}
+      if (user.username) username.value = user.username
+      if (user.user_id) userId.value = String(user.user_id)
+      if (user.nickname || user.username) nickname.value = user.nickname || user.username
+      isLogin.value = true
+      if (username.value && userId.value) {
+        storage.setLogin(username.value, userId.value)
+      }
+    }
+
+    // 页面启动：用 HttpOnly Cookie 中的 refresh token 换取内存 access token
+    const bootstrap = async () => {
+      storage.purgeLegacyToken()
+      try {
+        const data = await refreshSession()
+        applySession(data)
+        if (!data.user || !data.user.nickname) {
+          loadNickname()
+        }
+      } catch (e) {
+        resetLocal()
+      }
+    }
+
+    const login = async (name, pwd, captcha = {}) => {
+      try {
+        const res = await loginApi(name, pwd, captcha)
+        const body = res.data
+        if (body && body.code === 0 && body.data && body.data.access_token) {
+          applySession(body.data)
+          return { ok: true }
+        }
+        return {
+          ok: false,
+          code: body?.code,
+          message: body?.message || '登录失败',
+          needCaptcha:
+            body?.code === 1005 || !!(body?.data && body.data.need_captcha)
+        }
+      } catch (error) {
+        return { ok: false, code: -1, message: '网络异常，请稍后重试', needCaptcha: false }
+      }
+    }
+
+    const loadNickname = async () => {
+      if (!username.value || !userId.value) return
+      try {
+        const res = await getNickname(username.value, userId.value)
+        if (res.data && res.data !== 'false') {
+          nickname.value = res.data
+        } else {
+          nickname.value = username.value
+        }
+      } catch (error) {
+        nickname.value = username.value
+      }
+    }
+
+    const logout = async () => {
+      try {
+        await logoutApi()
+      } catch (error) {
+        // ignore
+      }
+      resetLocal()
+    }
+
+    const resetLocal = () => {
+      username.value = ''
+      userId.value = ''
+      nickname.value = ''
+      accessToken.value = ''
+      isLogin.value = false
+      storage.clearLogin()
+    }
+
+    return {
+      username,
+      userId,
+      nickname,
+      isLogin,
+      accessToken,
+      applySession,
+      bootstrap,
+      login,
+      loadNickname,
+      logout,
+      clearUser: resetLocal
+    }
+  },
+  {
+    persist: {
+      // 只缓存展示信息，绝不持久化 token
+      key: 'fe-user',
+      paths: ['username', 'userId', 'nickname', 'isLogin']
+    }
+  }
+)
