@@ -35,6 +35,10 @@
         :url-skills="urlSkills"
         @skills-change="onSkillsChange"
       />
+      <div v-else class="skill-sim-empty">
+        <div class="skill-sim-empty-title">技能加点模拟器</div>
+        <div class="skill-sim-empty-tip">请选择左侧职业开始加点</div>
+      </div>
     </div>
   </div>
 </template>
@@ -64,7 +68,8 @@ const jobList = [
 ]
 
 // 职业参数独立，fp 只管技能点
-const currentJobId = ref(route.query.job || 'warrior')
+// 不带 job 时保持未选职业（URL 保持 /skill，访问记录才是「技能模拟器」）
+const currentJobId = ref(route.query.job || '')
 
 const currentJob = computed(() => {
   const job = jobList.find(j => j.id === currentJobId.value)
@@ -106,9 +111,7 @@ const onSkillsChange = (skillsMap) => {
 
 // 监听 job 变化（selectJob、浏览器前进/后退）→ 更新本地状态 → 触发组件重建
 watch(() => route.query.job, (val) => {
-  if (val && val !== currentJobId.value) {
-    currentJobId.value = val
-  }
+  currentJobId.value = val || ''
 })
 </script>
 
@@ -202,6 +205,28 @@ watch(() => route.query.job, (val) => {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* 未选择职业时的占位提示 */
+.skill-sim-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.skill-sim-empty-title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.skill-sim-empty-tip {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
 }
 
 /* 覆盖旧项目 common.scss 的 .main_div top:117px 偏移，

@@ -10,12 +10,13 @@
   >
     <div class="menu_list_box">
       <div class="ml_top">
-        <div class="ml_top_title">{{ greeting }}～</div>
-        <div
+        <span class="ml_top_title">{{ greeting }}～</span>
+        <span
           v-if="userStore.isLogin"
           class="ml_top_name"
           :title="nickname"
-        >{{ nickname }}</div>
+        >{{ nickname }}</span>
+        <span v-else class="ml_top_name">FEer</span>
       </div>
       <div class="ml_list_box">
         <ul class="ml_list_item">
@@ -129,19 +130,21 @@ const handleLogout = async () => {
   padding: 16px;
   background: var(--primary-color);
   color: #fff;
-}
-
-.ml_top_title {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  min-width: 0;
   font-size: 15px;
   font-weight: bold;
 }
 
-/* 昵称：单独一行，超出则省略 */
+.ml_top_title {
+  flex-shrink: 0;
+}
+
+/* 问候语与昵称同一行、同字号同字重，昵称超出则省略 */
 .ml_top_name {
-  margin-top: 4px;
-  font-size: 16px;
-  font-weight: bold;
-  color: rgba(255, 255, 255, 0.92);
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -177,7 +177,7 @@
                   >
                     {{ playingKey === clip.f ? '❚❚' : '▶' }}
                   </button>
-                  <span class="cv_voice_skill_name">{{ skillLabel(i) }}</span>
+                  <span class="cv_voice_skill_name">{{ clip.label || skillLabel(i) }}</span>
                 </div>
               </div>
               <div v-else class="cv_voice_empty">暂无技能语音</div>

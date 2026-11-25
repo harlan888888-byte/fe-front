@@ -53,8 +53,21 @@ const PAGE_NAMES = {
   Grouping: '分组'
 }
 
+// 技能模拟器职业 id -> 中文名（页面访问记录为「技能模拟器-职业名」）
+const SKILL_JOB_NAMES = {
+  warrior: '战士',
+  ranger: '游侠',
+  master: '法师',
+  swordsman: '剑士',
+  boxer: '拳师'
+}
+
 export const getPageName = (route) => {
   if (route?.meta?.title) return route.meta.title
+  if (route?.name === 'SkillSimulator') {
+    const jobName = SKILL_JOB_NAMES[String(route.query?.job || '').toLowerCase()]
+    return jobName ? `技能模拟器-${jobName}` : '技能模拟器'
+  }
   if (route?.name && PAGE_NAMES[route.name]) return PAGE_NAMES[route.name]
   return route?.name || '其他页面'
 }
