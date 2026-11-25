@@ -50,7 +50,8 @@ const applyBodyClass = (meta) => {
 const applyViewport = (meta) => {
   const viewportMeta = document.querySelector('meta[name="viewport"]')
   if (!viewportMeta) return
-  const allowZoom = meta.layout === 'fez' || meta.layout === 'skill'
+  // fluid 页面（如宠物预览）需要按设备宽度自适应，不锁定 1200 宽
+  const allowZoom = (meta.layout === 'fez' || meta.layout === 'skill') && !meta.fluid
   if (allowZoom) {
     viewportMeta.setAttribute('content', 'width=1200, viewport-fit=cover')
   } else {

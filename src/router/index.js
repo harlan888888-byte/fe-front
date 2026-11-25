@@ -167,7 +167,7 @@ const routes = [
     path: '/pet_preview',
     name: 'PetPreview',
     component: () => import('@/views/feztheme/PetPreview.vue'),
-    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg' }
+    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg pet_preview_body', fluid: true }
   },
   {
     path: '/battlefield_jump',

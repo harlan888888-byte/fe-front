@@ -35,7 +35,7 @@ const PAGE_NAMES = {
   Equip: '防具图鉴',
   SkillBonus: '技能加成',
   Map: '地图',
-  Key: '钥匙箱',
+  Key: '键位修改',
   Synthesis: '合成',
   Cv: '声优',
   Wish: '心愿',

@@ -13,7 +13,12 @@
             @click="show(i)"
           >{{ p.pet_name }}</button>
         </div>
-        <div class="pet3d_opts">
+        <button
+          class="pet3d_toggle"
+          :class="{ on: optsOpen }"
+          @click="optsOpen = !optsOpen"
+        >{{ optsOpen ? '收起设置' : '显示设置' }}</button>
+        <div class="pet3d_opts" :class="{ 'is-open': optsOpen }">
           <label><input v-model="rotOn" type="checkbox"> 自动旋转</label>
           <div v-show="rotOn" class="pet3d_rotopts">
             <div class="pet3d_row">
@@ -47,7 +52,10 @@
         <canvas ref="canvasRef" class="pet3d_canvas"></canvas>
         <div v-if="loading" class="pet3d_status">模型加载中…</div>
         <div v-else-if="errorMsg" class="pet3d_status is_error">{{ errorMsg }}</div>
-        <div class="pet3d_hint">拖动旋转・滚轮缩放・右键拖动平移</div>
+        <div class="pet3d_hint">
+          <span class="hint_pc">拖动旋转・滚轮缩放・右键拖动平移</span>
+          <span class="hint_mb">单指拖动旋转・双指缩放/平移</span>
+        </div>
       </div>
     </div>
   </div>
@@ -59,7 +67,7 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { getPet3dList, getPet3dModel, getPet3dTex } from '@/api/pet3d'
 
-const BG_COLORS = ['#3a3d45', '#ffffff', '#b9d3e8', '#000000', '#00b140']
+const BG_COLORS = ['#3a3d45', '#ffffff', '#b9d3e8', '#000000', '#00b140', '#fb7299']
 const CFG_KEY = 'fez_pet3d_cfg'
 
 // 读取本地持久化的配置
@@ -81,6 +89,8 @@ const rotOn = ref(typeof cfg.rot === 'boolean' ? cfg.rot : true)
 const rotDir = ref(cfg.dir === -1 ? -1 : 1)
 const rotSpd = ref(cfg.spd || 1)
 const wire = ref(typeof cfg.wire === 'boolean' ? cfg.wire : false)
+// 移动端设置面板折叠状态（桌面端始终展开）
+const optsOpen = ref(false)
 
 let renderer = null
 let scene = null
@@ -122,6 +132,24 @@ const dec = (b, T) => {
 
 const loader = new THREE.TextureLoader()
 
+// 资源内存缓存：pet_id -> { meshes, texBlobs }，同一页面内切换/重复查看不再重新请求
+const dataCache = new Map()
+
+async function fetchPetData(pet) {
+  const cached = dataCache.get(pet.pet_id)
+  if (cached) return cached
+  const [modelRes, ...texRes] = await Promise.all([
+    getPet3dModel(pet.model_url),
+    ...pet.tex_urls.map((u) => getPet3dTex(u))
+  ])
+  const data = {
+    meshes: (modelRes.data && modelRes.data.meshes) || [],
+    texBlobs: texRes.map((r) => r.data)
+  }
+  dataCache.set(pet.pet_id, data)
+  return data
+}
+
 const clearGroup = () => {
   if (group) {
     scene.remove(group)
@@ -144,18 +172,15 @@ async function show(k) {
   loading.value = true
   errorMsg.value = ''
   try {
-    const [modelRes, ...texRes] = await Promise.all([
-      getPet3dModel(pet.model_url),
-      ...pet.tex_urls.map((u) => getPet3dTex(u))
-    ])
+    const data = await fetchPetData(pet)
     if (seq !== loadSeq) return
 
-    const meshes = (modelRes.data && modelRes.data.meshes) || []
+    const meshes = data.meshes
     // 必须先清掉旧的（含 revoke 旧 blob URL），再创建新 URL，
     // 否则 clearGroup 会把刚创建、尚未加载完的贴图 URL 一并撤销，导致贴图加载失败、模型变黑
     clearGroup()
-    const tex = texRes.map((r) => {
-      const u = URL.createObjectURL(r.data)
+    const tex = data.texBlobs.map((blob) => {
+      const u = URL.createObjectURL(blob)
       objUrls.push(u)
       const t = loader.load(u)
       t.encoding = THREE.sRGBEncoding
@@ -306,7 +331,7 @@ onBeforeUnmount(() => {
   --pet3d-panel: #26282e;
   --pet3d-fg: #ececee;
   --pet3d-mut: #9a9ca4;
-  --pet3d-acc: #e8c06a;
+  --pet3d-acc: #fb7299;
   --pet3d-line: #383a42;
 
   position: fixed;
@@ -376,6 +401,10 @@ onBeforeUnmount(() => {
   }
 }
 
+.pet3d_toggle {
+  display: none;
+}
+
 .pet3d_opts {
   margin-top: 14px;
   font-size: 13px;
@@ -384,6 +413,10 @@ onBeforeUnmount(() => {
     display: block;
     margin: 6px 0;
     cursor: pointer;
+
+    input[type='checkbox'] {
+      accent-color: var(--pet3d-acc);
+    }
   }
 }
 
@@ -416,6 +449,15 @@ onBeforeUnmount(() => {
     flex: 1;
     min-width: 0;
     accent-color: var(--pet3d-acc);
+
+    &::-webkit-slider-thumb {
+      background: var(--pet3d-acc);
+    }
+
+    &::-moz-range-thumb {
+      background: var(--pet3d-acc);
+      border: none;
+    }
   }
 }
 
@@ -469,6 +511,7 @@ onBeforeUnmount(() => {
   display: block;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
 .pet3d_status {
@@ -497,24 +540,130 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 
+.hint_mb {
+  display: none;
+}
+
 @media screen and (max-width: 800px) {
+  /* 移动端隐藏左侧菜单栏与右侧 QQ 组件，避免遮挡 3D 视图 */
+  :global(.pet_preview_body .left_nav_bar),
+  :global(.pet_preview_body .rb-qq-btn),
+  :global(.pet_preview_body .rb-qqcode) {
+    display: none !important;
+  }
+
   /* 小屏幕隐藏左侧导航，让查看器占满可用宽度 */
   .pet3d_page {
     top: 3rem;
     left: 0;
     z-index: 1000;
+    font-size: 13px;
   }
 
   .pet3d_app {
     flex-direction: column;
   }
 
+  /* 宠物选择改为横向滚动条，设置项默认折叠，给 3D 视图留出高度 */
   .pet3d_side {
     width: 100%;
     height: auto;
-    max-height: 42%;
+    max-height: none;
+    flex: none;
+    padding: 10px 12px 12px;
     border-right: none;
     border-bottom: 1px solid var(--pet3d-line);
+    overflow: visible;
+  }
+
+  .pet3d_title {
+    display: none;
+  }
+
+  .pet3d_list {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  .pet3d_pet {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 7px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pet3d_toggle {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 7px;
+    border-radius: 8px;
+    border: 1px solid var(--pet3d-line);
+    background: none;
+    color: var(--pet3d-mut);
+    font: inherit;
+    cursor: pointer;
+
+    &.on {
+      color: var(--pet3d-acc);
+      border-color: var(--pet3d-acc);
+    }
+  }
+
+  .pet3d_opts {
+    display: none;
+    margin-top: 8px;
+    max-height: 32vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+
+    &.is-open {
+      display: block;
+    }
+  }
+
+  .pet3d_rotopts {
+    margin-left: 0;
+  }
+
+  .pet3d_bgs button {
+    width: 32px;
+    height: 32px;
+  }
+
+  .pet3d_btn {
+    padding: 9px;
+  }
+
+  .pet3d_view {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .pet3d_hint {
+    left: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    font-size: 11px;
+  }
+
+  .hint_pc {
+    display: none;
+  }
+
+  .hint_mb {
+    display: inline;
   }
 }
 </style>
