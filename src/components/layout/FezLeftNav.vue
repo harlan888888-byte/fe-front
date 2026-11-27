@@ -130,18 +130,12 @@ const navGroups = [
     ]
   },
   {
-    title: '直销系统',
-    icon: markRaw(ShoppingCart),
-    children: [
-      { path: '/about_direct_selling', label: '关于直销', icon: markRaw(InfoFilled) },
-      { path: '/direct_selling_commodity', label: '直销商品', icon: markRaw(Goods) }
-    ]
-  },
-  {
     title: '物品图鉴',
     icon: markRaw(Suitcase),
     children: [
       { path: '/equip', label: '防具图鉴', icon: markRaw(ClothesIcon) },
+      { path: '/equip_preview', label: '装备预览', icon: markRaw(Box) },
+      { path: '/equip_preview_jp', label: '装备预览(日服)', icon: markRaw(Box) },
       { path: '/pet_preview', label: '宠物预览', icon: markRaw(PetsIcon) }
     ]
   },
@@ -154,6 +148,14 @@ const navGroups = [
     title: '游戏活动',
     icon: markRaw(Star),
     children: [{ path: '/activity', label: '主要活动', icon: markRaw(Trophy) }]
+  },
+  {
+    title: '直销系统',
+    icon: markRaw(ShoppingCart),
+    children: [
+      { path: '/about_direct_selling', label: '关于直销', icon: markRaw(InfoFilled) },
+      { path: '/direct_selling_commodity', label: '直销商品', icon: markRaw(Goods) }
+    ]
   }
 ]
 

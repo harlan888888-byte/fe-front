@@ -30,8 +30,8 @@ app.use(pinia)
 app.use(router)
 
 // 前台页面访问埋点：每次路由切换记录页面路径与中文名称
-router.afterEach((to) => {
-  trackPageVisit(to)
+router.afterEach((to, from) => {
+  trackPageVisit(to, from)
 })
 
 app.mount('#app')

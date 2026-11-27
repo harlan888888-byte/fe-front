@@ -10,23 +10,69 @@
       <FezLeftNav />
     </div>
     <AppRightBar />
-    <div class="fez-content">
+    <div v-if="!authBlocked" class="fez-content">
       <slot />
     </div>
   </div>
 </template>
 
 <script setup>
-import { provide, ref } from 'vue'
+import { provide, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppRightBar from '@/components/layout/AppRightBar.vue'
 import FezLeftNav from '@/components/layout/FezLeftNav.vue'
+import { useUserStore } from '@/stores'
+import { useLoginModal } from '@/composables/useLoginModal'
 
 // 收起状态由收起按钮切换；收起后鼠标移入时临时展开
 const navCollapsed = ref(false)
 const navHovering = ref(false)
 provide('fezNavCollapsed', navCollapsed)
 provide('fezNavHovering', navHovering)
+
+// 需要登录的页面（物品图鉴板块）：未登录时挡住内容并弹出登录小窗
+const route = useRoute()
+const router = useRouter()
+const userStore = useUserStore()
+const { open: openLogin } = useLoginModal()
+const authBlocked = ref(false)
+let prompting = false
+
+const checkAuth = async () => {
+  if (!route.meta.requiresAuth || userStore.isLogin) {
+    authBlocked.value = false
+    return
+  }
+  // 先挡住内容，等登录态恢复结果，避免未登录访客看到页面内容
+  authBlocked.value = true
+  await userStore.bootstrap()
+  if (userStore.isLogin || !route.meta.requiresAuth) {
+    authBlocked.value = false
+    return
+  }
+  if (prompting) return
+  prompting = true
+  const target = route.fullPath
+  openLogin({
+    tip: '该板块需要登录后才能查看',
+    onSuccess: () => {
+      prompting = false
+      authBlocked.value = false
+    },
+    // 直接关掉弹窗则去登录页，登录成功后再回到该页面
+    onClose: () => {
+      prompting = false
+      router.replace({ path: '/login', query: { redirect: target } })
+    }
+  })
+}
+
+watch(
+  () => route.fullPath,
+  () => checkAuth(),
+  { immediate: true }
+)
 </script>
 
 <style lang="scss" scoped>

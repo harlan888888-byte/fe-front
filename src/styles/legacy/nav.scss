@@ -110,6 +110,24 @@
     pointer-events: none;
 }
 
+/* 站内信息未读角标 */
+.message_badge {
+    position: absolute;
+    top: 8px;
+    right: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: #fb7299;
+    color: #fff;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
 @keyframes pulse {
 
     0%,
@@ -339,7 +357,7 @@
 
 
 .this_li {
-    border-bottom: 2px solid #5FB878 !important;
+    border-bottom: 2px solid #f49cc3 !important;
 }
 
 .open_icon {

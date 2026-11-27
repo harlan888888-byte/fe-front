@@ -21,7 +21,10 @@
           注意：修改按键前建议先备份原键位文件，或下载原键位文件提示版<a href="/static/file/key/Inputdef.ini" download="Inputdef.ini">Inputdef.ini</a><br />
           修改键位只需把下载的&ldquo;Inputdef.ini&rdquo;文件覆盖到游戏根目录里的【Data】文件夹里即可（详情请看<a href="/static/file/key/key_file_position.png" target="_blank">步骤图</a>）<br />
           改键教学视频：<a href="https://www.bilibili.com/video/BV1KDUqY5Emg" target="_blank">https://www.bilibili.com/video/BV1KDUqY5Emg</a><br />
-          修改Inputdef.ini文件后需要重新登录游戏才能生效！<br />
+          ※改键文件生效的两种方法：<br />
+          1、修改Inputdef.ini文件后重启游戏<br />
+          2、在游戏界面里点击右下角的【系统→按键设置→按键设置→关闭按键设置弹窗】 键位即刻生效（前提游戏必须为窗口模式，如果是全屏模式则需要通过方法1实现）<br />
+          ※提醒：怎么看当前是窗口还是全屏模式？在易玩通登录器输入账密时，打开右下角的“游戏设置”，点“屏幕大小”项，查看“全屏显示”是否勾上，没勾就是窗口模式，勾了就是全屏模式。<br />
           改键功能更新于：2024年11月23日，后续还会不断开放更多键位修改。<br />
           (近期更新：新增了快捷键F1-F5)
         </div>

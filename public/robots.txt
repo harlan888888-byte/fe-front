@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# 接口与后台不参与收录
+Disallow: /api/
+Disallow: /admin/
+
+# 需要登录的页面不参与收录
+Disallow: /messages
+Disallow: /equip_preview
+Disallow: /equip_preview_jp
+Disallow: /equip
+Disallow: /pet_preview
+
+Sitemap: https://fe.ntotl.cn/sitemap.xml

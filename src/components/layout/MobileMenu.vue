@@ -28,6 +28,10 @@
             <router-link :to="item.path" @click="handleClose">
               {{ item.label }}
               <span
+                v-if="item.path === '/messages' && chatStore.unreadTotal > 0"
+                class="mobile_message_badge"
+              >{{ chatStore.unreadTotal > 99 ? '99+' : chatStore.unreadTotal }}</span>
+              <span
                 v-if="item.path === '/log'"
                 class="mobile_log_dot"
                 v-show="logUpdate"
@@ -48,7 +52,7 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { useUserStore } from '@/stores'
+import { useUserStore, useChatStore } from '@/stores'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { useLoginModal } from '@/composables/useLoginModal'
 import { useLogNotification } from '@/composables/useLogNotification'
@@ -60,6 +64,7 @@ const emit = defineEmits(['update:modelValue'])
 
 const router = useRouter()
 const userStore = useUserStore()
+const chatStore = useChatStore()
 const { open: openLogin } = useLoginModal()
 const { logUpdate, checkLogUpdate } = useLogNotification()
 
@@ -69,6 +74,7 @@ const menuList = [
   { label: '技能模拟器', path: '/index' },
   { label: '小镇公告', path: '/notice' },
   { label: '游戏公告', path: '/game_notice' },
+  { label: '站内信息', path: '/messages' },
   { label: '小镇日志', path: '/log' },
   { label: '小镇活动', path: '/town_activities' },
   { label: '直播间', path: '/live' },
@@ -197,6 +203,23 @@ const handleLogout = async () => {
   50% {
     opacity: 0.4;
   }
+}
+
+/* 站内信息未读角标 */
+.mobile_message_badge {
+  display: inline-block;
+  min-width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #fb7299;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  vertical-align: middle;
+  box-sizing: border-box;
 }
 
 .ml_login {

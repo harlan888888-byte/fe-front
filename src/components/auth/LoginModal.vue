@@ -27,7 +27,14 @@
 import LoginForm from './LoginForm.vue'
 import { useLoginModal } from '@/composables/useLoginModal'
 
-const { state, close: closeModal } = useLoginModal()
+const { state, close } = useLoginModal()
+
+// 用户主动关闭弹窗（右上角 X / 点击蒙层）且未登录时，触发页面登记的 onClose
+const closeModal = () => {
+  const hook = state.onClose
+  close()
+  if (typeof hook === 'function') hook()
+}
 
 let pendingCallback = null
 

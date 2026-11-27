@@ -61,7 +61,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
@@ -77,6 +77,7 @@ const props = defineProps({
 const emit = defineEmits(['success'])
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 const { close: closeModal } = useLoginModal()
 
@@ -136,7 +137,12 @@ const handleLogin = async () => {
     if (props.embedded) {
       closeModal()
     } else {
-      router.push('/tool')
+      // 从受限页面跳转过来时，登录后回到原页面
+      const redirect =
+        typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
+          ? route.query.redirect
+          : '/tool'
+      router.push(redirect)
     }
   } else if (result.needCaptcha) {
     showCaptcha()

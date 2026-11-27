@@ -88,6 +88,13 @@ const routes = [
     component: () => import('@/views/service/Message.vue'),
     meta: { layout: 'default', bodyClass: 'index_body' }
   },
+  // 站内信消息中心（需登录）
+  {
+    path: '/messages',
+    name: 'Messages',
+    component: () => import('@/views/message/Messages.vue'),
+    meta: { layout: 'default', bodyClass: 'index_body', requiresAuth: true }
+  },
   // 游戏圈
   {
     path: '/live',
@@ -167,7 +174,7 @@ const routes = [
     path: '/pet_preview',
     name: 'PetPreview',
     component: () => import('@/views/feztheme/PetPreview.vue'),
-    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg pet_preview_body', fluid: true }
+    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg pet_preview_body', fluid: true, requiresAuth: true }
   },
   {
     path: '/battlefield_jump',
@@ -197,7 +204,19 @@ const routes = [
     path: '/equip',
     name: 'Equip',
     component: () => import('@/views/feztheme/Equip.vue'),
-    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg' }
+    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg', requiresAuth: true }
+  },
+  {
+    path: '/equip_preview',
+    name: 'EquipPreview',
+    component: () => import('@/views/feztheme/EquipPreview.vue'),
+    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg equip_preview_body', fluid: true, requiresAuth: true }
+  },
+  {
+    path: '/equip_preview_jp',
+    name: 'EquipPreviewJp',
+    component: () => import('@/views/feztheme/EquipPreviewJp.vue'),
+    meta: { layout: 'fez', bodyClass: 'tool_index_body no_bg equip_preview_body', fluid: true, requiresAuth: true }
   },
   {
     path: '/skill_bonus',

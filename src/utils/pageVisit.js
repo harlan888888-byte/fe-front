@@ -15,7 +15,7 @@ const PAGE_NAMES = {
   Activity: 'FE活动',
   QuestionAnswer: '小镇管家',
   Message: '留言板',
-  Live: '直播',
+  Live: '直播间',
   Player: '角色数据',
   Community: '游戏圈',
   Log: '小镇日志',
@@ -33,11 +33,12 @@ const PAGE_NAMES = {
   DirectSellingCommodity: '直销商品',
   SpecialExchange: '特殊兑换',
   Equip: '防具图鉴',
+  EquipPreview: '装备预览',
   SkillBonus: '技能加成',
   Map: '地图',
   Key: '键位修改',
   Synthesis: '合成',
-  Cv: '声优',
+  Cv: '声音试听',
   Wish: '心愿',
   WishWall: '心愿墙',
   LuckDraw: '幸运抽奖',
@@ -75,8 +76,13 @@ export const getPageName = (route) => {
 /**
  * 上报页面访问（路由切换时调用，失败不影响页面）
  */
-export const trackPageVisit = (route) => {
+export const trackPageVisit = (route, from) => {
   if (!route || !route.path) return
+
+  // 技能模拟器加点只改 fp 参数，不视为新的页面访问
+  if (from && route.name === 'SkillSimulator' && from.name === 'SkillSimulator') {
+    if (route.query?.job === from.query?.job) return
+  }
 
   const payload = {
     page_name: getPageName(route),

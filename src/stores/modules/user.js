@@ -32,22 +32,28 @@ export const useUserStore = defineStore(
     }
 
     // 页面启动：用 HttpOnly Cookie 中的 refresh token 换取内存 access token
-    const bootstrap = async () => {
-      storage.purgeLegacyToken()
-      // 本地没有任何登录痕迹（未登录访客）就不发请求，避免每次进站都吃一条 401
-      if (!storage.hasLoginHint()) {
-        resetLocal()
-        return
-      }
-      try {
-        const data = await refreshSession()
-        applySession(data)
-        if (!data.user || !data.user.nickname) {
-          loadNickname()
+    // 用缓存的 Promise 保证并发调用（路由守卫 / 页面 / App.vue）只请求一次
+    let bootstrapPromise = null
+    const bootstrap = () => {
+      if (bootstrapPromise) return bootstrapPromise
+      bootstrapPromise = (async () => {
+        storage.purgeLegacyToken()
+        // 本地没有任何登录痕迹（未登录访客）就不发请求，避免每次进站都吃一条 401
+        if (!storage.hasLoginHint()) {
+          resetLocal()
+          return
         }
-      } catch (e) {
-        resetLocal()
-      }
+        try {
+          const data = await refreshSession()
+          applySession(data)
+          if (!data.user || !data.user.nickname) {
+            loadNickname()
+          }
+        } catch (e) {
+          resetLocal()
+        }
+      })()
+      return bootstrapPromise
     }
 
     const login = async (name, pwd, captcha = {}) => {
@@ -91,6 +97,7 @@ export const useUserStore = defineStore(
         // ignore
       }
       resetLocal()
+      bootstrapPromise = null
     }
 
     const resetLocal = () => {

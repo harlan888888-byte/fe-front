@@ -87,6 +87,11 @@
         </div>
       </li>
 
+      <li class="site_message" :class="{ active: isNavActive(['/messages']) }">
+        <router-link to="/messages">站内信息</router-link>
+        <span class="message_badge" v-if="chatStore.unreadTotal > 0">{{ chatStore.unreadTotal > 99 ? '99+' : chatStore.unreadTotal }}</span>
+      </li>
+
       <li class="log" :class="{ active: isNavActive(['/log']) }">
         <router-link to="/log">小镇日志</router-link>
         <span class="log_notification" id="log_notification" v-show="logUpdate">●</span>
@@ -99,7 +104,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { useUserStore } from '@/stores'
+import { useUserStore, useChatStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
 import { useLogNotification } from '@/composables/useLogNotification'
 
@@ -114,6 +119,7 @@ const emit = defineEmits(['open-mobile'])
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
+const chatStore = useChatStore()
 const { open: openLogin } = useLoginModal()
 
 const showLoginMenu = ref(false)

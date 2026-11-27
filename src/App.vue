@@ -20,12 +20,13 @@ import FezLayout from '@/views/layout/FezLayout.vue'
 import SkillLayout from '@/views/layout/SkillLayout.vue'
 import BlankLayout from '@/views/layout/BlankLayout.vue'
 import LoginModal from '@/components/auth/LoginModal.vue'
-import { useUserStore } from '@/stores'
+import { useUserStore, useChatStore } from '@/stores'
 import { recordAccessInfo } from '@/api/common'
 import { getToday, getTodayStr, getCurrentTime, storage } from '@/utils/legacy'
 
 const route = useRoute()
 const userStore = useUserStore()
+const chatStore = useChatStore()
 
 const layoutMap = {
   default: DefaultLayout,
@@ -84,6 +85,19 @@ watch(
     const meta = route.meta || {}
     applyBodyClass(meta)
     applyViewport(meta)
+  },
+  { immediate: true }
+)
+
+// 登录后建立全局站内信息连接（SharedWorker 共享），退出后清理
+watch(
+  () => [userStore.isLogin, userStore.accessToken],
+  ([login, token]) => {
+    if (login && token) {
+      chatStore.bootstrap()
+    } else if (!login) {
+      chatStore.reset()
+    }
   },
   { immediate: true }
 )
