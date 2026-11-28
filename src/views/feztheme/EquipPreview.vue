@@ -1,8 +1,8 @@
-﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿<template>
 <div class="equip_preview_page">
 	<div class="equip_preview">
 		<div class="pane" id="left">
-			<h1>{{ IS_JP ? '装备预览（日服）' : '装备预览' }}</h1>
+			<h1>{{ IS_JP ? '装备预览（日服）' : '装备预览(国服)' }}</h1>
 			<div class="src" id="srcBox"></div>
 			<h2 class="fold" id="roleHead">角色基础设置 <button class="chev" id="roleToggle" type="button" aria-label="展开或收起"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></button></h2>
 			<div id="roleBody">
@@ -30,6 +30,10 @@
 					id="save">保存图片</button></div>
 		</div>
 		<div class="pane" id="right">
+			<div class="eq-wd-acts">
+				<button class="btn fill" type="button" @click="openSaveDialog()">保存造型</button>
+				<button class="btn" type="button" @click="openWardrobe">我的衣橱</button>
+			</div>
 			<div id="search"><input type="search" id="q" placeholder="搜索装备名">
 				<div class="frow"><select id="slotF"></select><label class="chk"><input type="checkbox" id="sexOnly" checked>当前性别</label></div>
 			</div>
@@ -37,15 +41,159 @@
 			<div id="res"></div>
 		</div>
 	</div>
+	<!-- 我的衣橱：全屏浮层，左侧复用装备预览的 3D 舞台，右侧是造型列表 -->
+	<div v-if="wardrobeOpen" class="wd-overlay">
+		<div class="wd-head">
+			<div class="wd-title">我的衣橱 <span class="wd-sub">{{ IS_JP ? '日服' : '国服' }}</span></div>
+			<div class="wd-head-ops">
+				<button class="btn sm" type="button" @click="openCatDialog">编辑分类</button>
+				<button class="btn sm" type="button" @click="openSaveDialog()">保存造型</button>
+				<button class="btn sm fill" type="button" @click="closeWardrobe">关闭</button>
+			</div>
+		</div>
+		<div class="wd-body">
+			<div class="wd-stage" ref="wdStage"></div>
+			<div class="wd-side">
+				<div class="wd-search">
+					<input v-model="wd.keyword" type="search" placeholder="搜索造型名 / 备注 / 装备名" @input="onWdKeyword">
+					<div class="wd-filters">
+						<select v-model="wd.sex" @change="loadOutfits(1)">
+							<option value="">性别：全部</option>
+							<option value="w">女性</option>
+							<option value="m">男性</option>
+						</select>
+						<select v-model="wd.categoryId" @change="loadOutfits(1)">
+							<option value="">分类：全部</option>
+							<option v-for="c in categories" :key="c.category_id" :value="c.category_id">{{ c.name }}</option>
+						</select>
+					</div>
+				</div>
+				<div class="wd-cnt">
+					<span>共 {{ outfitsTotal }} 个造型</span>
+					<button class="btn sm" type="button" @click="toggleWdView">{{ wdView === 'detail' ? '简易列表' : '详细列表' }}</button>
+				</div>
+				<div class="wd-list" :class="{ 'wd-grid': wdView === 'simple' }">
+					<template v-if="wdView === 'detail'">
+						<div v-for="o in outfits" :key="o.outfit_id" class="wd-item" :class="{ active: activeOutfitId === o.outfit_id }" @click="useOutfit(o)">
+							<div class="wd-item-head">
+								<span class="nm">{{ o.name }}</span>
+								<span v-if="o.is_default" class="badge">默认</span>
+								<span class="cat">{{ o.category_name || '未分类' }}</span>
+							</div>
+							<div class="wd-item-sub">{{ o.sex === 'm' ? '男性' : '女性' }}</div>
+							<div class="wd-item-eq">{{ o.equip_names || '（空造型）' }}</div>
+							<div v-if="o.remark" class="wd-item-remark">{{ o.remark }}</div>
+							<div class="wd-item-ops" @click.stop>
+								<button class="btn sm" type="button" @click="openDetail(o)">详情信息</button>
+								<button class="btn sm" type="button" @click="openSaveDialog(o)">修改</button>
+								<button class="btn sm" type="button" @click="overwriteOutfit(o)">覆盖造型</button>
+								<button class="btn sm" type="button" @click="shareOutfit(o)">分享</button>
+								<button class="btn sm danger" type="button" @click="removeOutfit(o)">删除</button>
+							</div>
+						</div>
+					</template>
+					<template v-else>
+						<!-- 简易列表：只显示 造型名 分类，左键直接使用造型，右键弹出全部操作 -->
+						<div v-for="o in outfits" :key="'s' + o.outfit_id" class="wd-cell" :class="{ active: activeOutfitId === o.outfit_id }" @click="useOutfit(o)" @contextmenu.prevent="openOpsMenu($event, o)">
+							<span class="nm">{{ o.name }}</span><span class="cat">{{ o.category_name || '未分类' }}</span>
+						</div>
+					</template>
+					<div v-if="!outfits.length" class="wd-empty">{{ outfitsLoading ? '加载中…' : '衣橱里还没有造型，先点右上角「保存造型」吧' }}</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- 简易列表：右键造型弹出的操作窗口 -->
+	<div v-if="opsMenu.open" class="wd-ops-mask" @click="closeOpsMenu" @contextmenu.prevent="closeOpsMenu">
+		<div class="wd-ops-pop" :style="{ left: opsMenu.x + 'px', top: opsMenu.y + 'px' }" @click.stop>
+			<div class="t">{{ opsMenu.outfit ? opsMenu.outfit.name : '' }}</div>
+			<button class="btn sm" type="button" @click="opsDo('detail')">详情信息</button>
+			<button class="btn sm" type="button" @click="opsDo('edit')">修改</button>
+			<button class="btn sm" type="button" @click="opsDo('overwrite')">覆盖造型</button>
+			<button class="btn sm" type="button" @click="opsDo('share')">分享</button>
+			<button class="btn sm danger" type="button" @click="opsDo('delete')">删除</button>
+		</div>
+	</div>
+	<!-- 保存 / 修改造型 -->
+	<el-dialog v-model="saveDlg.open" :title="saveDlg.id ? '修改造型' : '保存造型'" width="420px" @opened="focusSaveName">
+		<div class="wd-form">
+			<label>造型名称</label>
+			<el-input ref="saveNameRef" v-model="saveDlg.name" maxlength="50" show-word-limit clearable placeholder="给这套造型起个名字" />
+			<label>分类</label>
+			<el-select v-model="saveDlg.categoryId" placeholder="选择分类" clearable style="width: 100%">
+				<el-option v-for="c in categories" :key="c.category_id" :label="c.name" :value="c.category_id" />
+			</el-select>
+			<label>备注</label>
+			<el-input v-model="saveDlg.remark" type="textarea" :rows="3" maxlength="255" show-word-limit clearable placeholder="备注（衣橱内可按备注搜索）" />
+			<div v-if="!saveDlg.id" class="wd-form-tip">保存内容：当前穿戴的装备、饰品、性别、脸型、发型与发色</div>
+		</div>
+		<template #footer>
+			<el-button v-if="saveDlg.id && !saveDlg.isDefault" style="float: left" @click="setDefault(saveDlg.id)">设为默认</el-button>
+			<el-button @click="saveDlg.open = false">取消</el-button>
+			<el-button type="primary" :loading="saveDlg.saving" @click="submitSave">保存</el-button>
+		</template>
+	</el-dialog>
+	<!-- 分类管理 -->
+	<el-dialog v-model="catDlg.open" title="管理分类" width="440px">
+		<div class="wd-cat-new">
+			<el-input v-model="catDlg.name" maxlength="20" clearable placeholder="新分类名称" @keyup.enter="createCategory" />
+			<el-button type="primary" @click="createCategory">新建</el-button>
+		</div>
+		<div class="wd-cat-list">
+			<div v-for="c in catDlg.list" :key="c.category_id" class="wd-cat-row">
+				<span class="nm">{{ c.name }}</span>
+				<span class="cnt">{{ c.outfit_count }} 个造型</span>
+				<el-button size="small" @click="renameCategory(c)">重命名</el-button>
+				<el-button size="small" type="danger" plain @click="deleteCategory(c)">删除</el-button>
+			</div>
+			<div v-if="!catDlg.list.length" class="wd-empty">暂无分类</div>
+		</div>
+		<div class="wd-form-tip">至少需要保留一个分类；分类内还有造型时会提示一并删除。</div>
+	</el-dialog>
+	<!-- 造型详情 -->
+	<el-dialog v-model="detail.open" :title="detail.data ? detail.data.name : '造型详情'" width="780px" class="wd-detail-dlg">
+		<div v-if="detail.data" class="wd-detail">
+			<div class="row"><span>分类</span><b>{{ detail.data.category_name || '未分类' }}</b></div>
+			<div class="row"><span>基础设置</span>
+				<div class="tags nowrap">
+					<span v-for="(t, i) in detailBase" :key="i" class="tag">{{ t }}</span>
+				</div>
+			</div>
+			<div class="row"><span>装备</span>
+				<div class="tags">
+					<span v-for="(n, i) in detailNames" :key="i" class="tag">{{ n }}</span>
+					<span v-if="!detailNames.length" class="empty">无</span>
+				</div>
+			</div>
+			<div class="row"><span>默认</span><b>{{ detail.data.is_default ? '默认造型' : '否' }}</b></div>
+			<div class="row"><span>备注</span><b>{{ detail.data.remark || '无' }}</b></div>
+			<div class="row"><span>创建时间</span><b>{{ detail.data.created_at || '—' }}</b></div>
+			<div class="row"><span>修改时间</span><b>{{ detail.data.updated_at || detail.data.created_at || '—' }}</b></div>
+		</div>
+		<template #footer>
+			<el-button @click="detail.open = false">关闭</el-button>
+			<el-button @click="shareOutfit(detail.data)">分享</el-button>
+			<el-button type="primary" @click="useOutfit(detail.data)">使用造型</el-button>
+		</template>
+	</el-dialog>
+	<!-- 简易列表首次提示 -->
+	<el-dialog v-model="tipDlg.open" title="简易列表操作提示" width="420px">
+		<div class="wd-tip">简易列表下，单击造型即可穿上。若要进行详情、修改、覆盖造型、分享、删除等操作，请在造型上<b>点击鼠标右键</b>。</div>
+		<el-checkbox v-model="tipDlg.remember">下次不再弹出</el-checkbox>
+		<template #footer>
+			<el-button type="primary" @click="confirmSimpleTip">确定</el-button>
+		</template>
+	</el-dialog>
 	<input type="file" id="dirIn" webkitdirectory multiple style="display:none">
 </div>
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { Loading } from '@element-plus/icons-vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import CryptoJS from 'crypto-js'
-import { get } from '@/utils/request'
+import { get, post } from '@/utils/request'
 
 // 3D 舞台内的加载提示（由 equip.viewer.js 通过 window.__equipBusy 驱动）
 const busyText = ref('')
@@ -60,7 +208,8 @@ const BASE = import.meta.env.BASE_URL
 // 3D 脚本版本号：/static 下资源默认强缓存 30 天，改动 equip.*.js 后需同步修改此值
 const ASSET_VER = '20261126e'
 // viewer 单独版本号：避免改动它时让用户重新下载 5MB 的 jp_index.js
-const VIEWER_VER = '20261127f'
+const VIEWER_VER = '20261129c'
+const VIEWER_VER_CN = '20261129c'
 const SCRIPTS = IS_JP
   ? [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,
@@ -72,7 +221,7 @@ const SCRIPTS = IS_JP
   : [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,
       `${BASE}static/equip_assets/equip.fez.js?v=${ASSET_VER}`,
-      `${BASE}static/equip_assets/equip.viewer.js?v=${VIEWER_VER}`
+      `${BASE}static/equip_assets/equip.viewer.js?v=${VIEWER_VER_CN}`
     ]
 
 let loading = null
@@ -113,6 +262,547 @@ const decryptModel = (v) => {
   return out
 }
 
+// ===================== 我的衣橱 =====================
+const WARDROBE_SERVER = IS_JP ? 'jp' : 'cn'
+const wdStage = ref(null)
+const wardrobeOpen = ref(false)
+const categories = ref([])
+const outfits = ref([])
+const outfitsTotal = ref(0)
+const outfitsLoading = ref(false)
+const wd = reactive({ keyword: '', sex: '', categoryId: '', page: 1 })
+// 列表展示方式：detail 详细列表 / simple 简易列表（只显示造型名-分类，右键出操作窗口）
+const wdView = ref('detail')
+try {
+  if (localStorage.getItem('fez3d_wd_view') === 'simple') wdView.value = 'simple'
+} catch (e) { }
+function toggleWdView() {
+  wdView.value = wdView.value === 'detail' ? 'simple' : 'detail'
+  try { localStorage.setItem('fez3d_wd_view', wdView.value) } catch (e) { }
+  if (wdView.value === 'simple') checkSimpleTip()
+}
+
+// 首次切换到简易列表：提示右键操作，勾选「下次不再弹出」并确定后写入数据库
+const tipDlg = reactive({ open: false, remember: false })
+let tipSeen = null
+async function checkSimpleTip() {
+  if (tipSeen !== null) return
+  try {
+    const d = await callGet('/user/ui_flag', { module: 'wardrobe', flag: 'simple_tip', action: 'get' })
+    tipSeen = !!(d && d.found)
+  } catch (e) {
+    // 查询失败时不打扰用户
+    tipSeen = true
+  }
+  if (!tipSeen) {
+    tipDlg.remember = false
+    tipDlg.open = true
+  }
+}
+async function confirmSimpleTip() {
+  tipDlg.open = false
+  if (!tipDlg.remember) return
+  tipSeen = true
+  try {
+    await callPost('/user/ui_flag', { module: 'wardrobe', flag: 'simple_tip', action: 'set', value: '1' })
+  } catch (e) {
+    notifyError(e)
+  }
+}
+const opsMenu = reactive({ open: false, x: 0, y: 0, outfit: null })
+// 当前正在穿着的造型（衣橱内高亮标记）
+const activeOutfitId = ref(0)
+function openOpsMenu(e, o) {
+  const W = 160, H = 280
+  opsMenu.outfit = o
+  opsMenu.x = Math.min(e.clientX + 4, window.innerWidth - W - 8)
+  opsMenu.y = Math.min(e.clientY + 4, window.innerHeight - H - 8)
+  opsMenu.open = true
+}
+function closeOpsMenu() {
+  opsMenu.open = false
+}
+function opsDo(action) {
+  const o = opsMenu.outfit
+  closeOpsMenu()
+  if (!o) return
+  if (action === 'detail') openDetail(o)
+  else if (action === 'edit') openSaveDialog(o)
+  else if (action === 'overwrite') overwriteOutfit(o)
+  else if (action === 'share') shareOutfit(o)
+  else if (action === 'delete') removeOutfit(o)
+}
+const PAGE_SIZE = 30
+const saveDlg = reactive({
+  open: false, id: 0, name: '', remark: '', categoryId: '',
+  isDefault: false, saving: false, original: null
+})
+const saveNameRef = ref(null)
+// 弹窗完全打开后聚焦名称输入框（修改时空名称会被全选，方便直接改名）
+function focusSaveName() {
+  const el = saveNameRef.value
+  if (!el) return
+  el.focus()
+  if (saveDlg.name) el.select()
+}
+const catDlg = reactive({ open: false, list: [], name: '' })
+const detail = reactive({ open: false, data: null })
+const POSE_LABELS = { rest: '默认', tpose: '张手', front: '前伸', hip: '叉腰' }
+// 基础设置里的选项值 → 下拉框里的显示文字（取不到就退回原值）
+function lookLabel(sel, val) {
+  if (!val) return '—'
+  const el = document.querySelector(sel)
+  if (el) {
+    const opt = [...el.options].find((o) => o.value === String(val))
+    if (opt) return opt.textContent
+  }
+  return String(val)
+}
+const detailLooks = computed(() => {
+  const p = (detail.data && detail.data.payload) || {}
+  return {
+    face: lookLabel('#face', p.face),
+    skin: lookLabel('#skin', p.skin),
+    hair: lookLabel('#hair', p.hair),
+    hcol: lookLabel('#hcol', p.hcol),
+    hairText: p.hide_hair ? '隐藏' : '显示',
+    pose: POSE_LABELS[p.pose] || '默认'
+  }
+})
+// 详情里的「基础设置」：性别、姿势、脸型、瞳色、发型、发色、头发显示状态
+const detailBase = computed(() => {
+  const d = detail.data || {}
+  const l = detailLooks.value
+  return [
+    d.sex === 'm' ? '男性' : '女性',
+    '姿势 ' + l.pose,
+    '脸型 ' + l.face,
+    '瞳色 ' + l.skin,
+    '发型 ' + l.hair,
+    '发色 ' + l.hcol,
+    '头发 ' + l.hairText
+  ]
+})
+const detailNames = computed(() => {
+  const p = detail.data && detail.data.payload
+  return p && Array.isArray(p.names) ? p.names : []
+})
+
+const notifyError = (e) => {
+  if (!e) return
+  // HTTP 错误（401/404 等）已由请求拦截器统一提示
+  if (e.response) return
+  ElMessage.error(e.message || '操作失败')
+}
+
+// 后端统一返回 { code, message, data }：业务错误码（>600）走 HTTP 200，需要自己判断
+const callGet = async (url, params) => {
+  const res = await get(url, params)
+  const body = (res && res.data) || {}
+  if (body.code !== 0) {
+    const err = new Error(body.message || '请求失败')
+    err.code = body.code
+    err.data = body.data || null
+    throw err
+  }
+  return body.data || {}
+}
+const callPost = async (url, data) => {
+  const res = await post(url, data)
+  const body = (res && res.data) || {}
+  if (body.code !== 0) {
+    const err = new Error(body.message || '请求失败')
+    err.code = body.code
+    err.data = body.data || null
+    throw err
+  }
+  return body.data || {}
+}
+
+async function loadCategories() {
+  const d = await callGet('/user/wardrobe_categories')
+  categories.value = d.categories || []
+  if (!saveDlg.categoryId && d.default_category_id) saveDlg.categoryId = d.default_category_id
+  return categories.value
+}
+
+let wdTimer = null
+function onWdKeyword() {
+  clearTimeout(wdTimer)
+  wdTimer = setTimeout(() => loadOutfits(1), 250)
+}
+
+async function loadOutfits(page = 1) {
+  outfitsLoading.value = true
+  try {
+    const d = await callGet('/user/wardrobe_outfits', {
+      server: WARDROBE_SERVER,
+      keyword: wd.keyword,
+      sex: wd.sex,
+      category_id: wd.categoryId || '',
+      page,
+      page_size: PAGE_SIZE
+    })
+    outfits.value = d.items || []
+    outfitsTotal.value = d.total || 0
+    wd.page = page
+  } catch (e) {
+    notifyError(e)
+  } finally {
+    outfitsLoading.value = false
+  }
+}
+
+// #stagewrap 原本是装备预览的 grid 子元素：打开衣橱时搬到左侧容器，关闭时放回原位。
+// 3D 渲染循环每帧按 clientWidth/Height 调整画布，移动后会自动适配新尺寸。
+const stageHome = { parent: null, next: null }
+function mountStage() {
+  const el = document.getElementById('stagewrap')
+  if (!el || !wdStage.value) return
+  if (!stageHome.parent) {
+    stageHome.parent = el.parentNode
+    stageHome.next = el.nextSibling
+  }
+  wdStage.value.appendChild(el)
+}
+function restoreStage() {
+  const el = document.getElementById('stagewrap')
+  if (!el || !stageHome.parent) return
+  stageHome.parent.insertBefore(el, stageHome.next)
+}
+
+async function openWardrobe() {
+  wardrobeOpen.value = true
+  await nextTick()
+  mountStage()
+  wd.keyword = ''
+  wd.sex = ''
+  wd.categoryId = ''
+  try {
+    await loadCategories()
+  } catch (e) {
+    notifyError(e)
+  }
+  loadOutfits(1)
+}
+
+function closeWardrobe() {
+  closeOpsMenu()
+  activeOutfitId.value = 0
+  wardrobeOpen.value = false
+  restoreStage()
+}
+
+async function openSaveDialog(o) {
+  saveDlg.original = null
+  saveDlg.id = o ? o.outfit_id : 0
+  saveDlg.isDefault = !!(o && o.is_default)
+  saveDlg.saving = false
+  if (o) {
+    try {
+      const d = await callGet('/user/wardrobe_outfit', { outfit_id: o.outfit_id })
+      saveDlg.original = d.outfit
+      saveDlg.name = d.outfit.name
+      saveDlg.remark = d.outfit.remark
+      saveDlg.categoryId = d.outfit.category_id
+    } catch (e) {
+      notifyError(e)
+      return
+    }
+  } else {
+    saveDlg.name = ''
+    saveDlg.remark = ''
+    saveDlg.categoryId = categories.value.length ? categories.value[0].category_id : ''
+  }
+  try {
+    if (!categories.value.length) await loadCategories()
+    if (!saveDlg.categoryId && categories.value.length) saveDlg.categoryId = categories.value[0].category_id
+  } catch (e) {
+    notifyError(e)
+    return
+  }
+  saveDlg.open = true
+}
+
+// 用当前预览的穿戴覆盖造型（列表里的「覆盖」按钮，操作前二次确认）
+async function overwriteOutfit(o) {
+  const api = window.EQUIP_OUTFIT
+  if (!api) {
+    ElMessage.error('3D 预览尚未就绪，请稍后再试')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(
+      `当前造型将会覆盖【${o.name}】造型，覆盖后原有穿戴参数无法恢复，是否继续？`,
+      '覆盖造型',
+      { confirmButtonText: '覆盖', cancelButtonText: '取消', type: 'warning' }
+    )
+  } catch (e) {
+    return
+  }
+  const payload = api.get()
+  try {
+    await callPost('/user/wardrobe_save', {
+      outfit_id: o.outfit_id,
+      server: WARDROBE_SERVER,
+      name: o.name,
+      remark: o.remark || '',
+      category_id: o.category_id || 0,
+      sex: payload.sex === 'm' ? 'm' : 'w',
+      payload
+    })
+    ElMessage.success('已用当前穿戴覆盖「' + o.name + '」')
+    await loadCategories()
+    loadOutfits(1)
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function submitSave() {
+  const name = (saveDlg.name || '').trim()
+  if (!name) {
+    ElMessage.warning('请填写造型名称')
+    return
+  }
+  let payload = null
+  if (saveDlg.id && saveDlg.original) {
+    // 修改：只改名称/分类/备注，穿戴参数沿用原造型
+    payload = saveDlg.original.payload
+  } else if (window.EQUIP_OUTFIT) {
+    payload = window.EQUIP_OUTFIT.get()
+  }
+  if (!payload) {
+    ElMessage.error('3D 预览尚未就绪，请稍后再试')
+    return
+  }
+  saveDlg.saving = true
+  try {
+    await callPost('/user/wardrobe_save', {
+      outfit_id: saveDlg.id || 0,
+      server: WARDROBE_SERVER,
+      name,
+      remark: saveDlg.remark || '',
+      category_id: saveDlg.categoryId || 0,
+      sex: payload.sex === 'm' ? 'm' : 'w',
+      payload
+    })
+    saveDlg.open = false
+    ElMessage.success(saveDlg.id ? '造型已更新' : '造型已保存')
+    if (wardrobeOpen.value) {
+      await loadCategories()
+      loadOutfits(1)
+    }
+  } catch (e) {
+    notifyError(e)
+  } finally {
+    saveDlg.saving = false
+  }
+}
+
+async function refreshCategories() {
+  const d = await callGet('/user/wardrobe_categories')
+  catDlg.list = d.categories || []
+  categories.value = catDlg.list
+  return catDlg.list
+}
+
+async function openCatDialog() {
+  catDlg.name = ''
+  catDlg.open = true
+  try {
+    await refreshCategories()
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function createCategory() {
+  const name = (catDlg.name || '').trim()
+  if (!name) {
+    ElMessage.warning('请填写分类名称')
+    return
+  }
+  try {
+    await callPost('/user/wardrobe_category_save', { name })
+    catDlg.name = ''
+    await refreshCategories()
+    ElMessage.success('分类已创建')
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function renameCategory(c) {
+  try {
+    const { value } = await ElMessageBox.prompt('分类名称', '重命名分类', {
+      inputValue: c.name,
+      confirmButtonText: '保存',
+      cancelButtonText: '取消',
+      inputValidator: (v) => (v && v.trim() ? true : '名称不能为空')
+    })
+    await callPost('/user/wardrobe_category_save', { category_id: c.category_id, name: value.trim() })
+    await refreshCategories()
+    if (wardrobeOpen.value) loadOutfits(wd.page)
+    ElMessage.success('已重命名')
+  } catch (e) {
+    if (e === 'cancel' || e === 'close') return
+    notifyError(e)
+  }
+}
+
+async function deleteCategory(c) {
+  try {
+    await callPost('/user/wardrobe_category_delete', { category_id: c.category_id })
+    ElMessage.success('分类已删除')
+  } catch (e) {
+    if (e && e.code === 1003) {
+      const count = e.data && e.data.outfit_count ? e.data.outfit_count : 0
+      try {
+        await ElMessageBox.confirm(
+          `该分类下还有 ${count} 个造型，删除分类会一并删除这些造型，确定继续？`,
+          '提示',
+          { type: 'warning', confirmButtonText: '一并删除', cancelButtonText: '取消' }
+        )
+      } catch (err) {
+        return
+      }
+      try {
+        await callPost('/user/wardrobe_category_delete', { category_id: c.category_id, force: 1 })
+        ElMessage.success('分类已删除')
+      } catch (err) {
+        notifyError(err)
+        return
+      }
+    } else {
+      notifyError(e)
+      return
+    }
+  }
+  try {
+    await refreshCategories()
+    if (wardrobeOpen.value) loadOutfits(1)
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function applyOutfitPayload(payload) {
+  const api = window.EQUIP_OUTFIT
+  if (!api || !payload) {
+    ElMessage.error('3D 预览尚未就绪，请稍后再试')
+    return false
+  }
+  return await api.apply(payload)
+}
+
+// 快速连续切换造型时复用同一条提示，避免堆叠出一排「已穿上造型」
+let useOutfitToast = null
+function toastUseOutfit(name) {
+  if (useOutfitToast) useOutfitToast.close()
+  useOutfitToast = ElMessage({ type: 'success', message: '已穿上造型「' + name + '」', duration: 1200 })
+}
+
+async function useOutfit(o) {
+  if (!o) return
+  try {
+    const d = await callGet('/user/wardrobe_outfit', { outfit_id: o.outfit_id })
+    if (await applyOutfitPayload(d.outfit.payload)) {
+      activeOutfitId.value = o.outfit_id
+      toastUseOutfit(d.outfit.name)
+    }
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function setDefault(outfitId) {
+  if (!outfitId) return
+  try {
+    await callPost('/user/wardrobe_default', { outfit_id: outfitId })
+    ElMessage.success('已设为默认造型')
+    saveDlg.isDefault = true
+    if (detail.data && detail.data.outfit_id === outfitId) detail.data.is_default = 1
+    loadOutfits(wd.page)
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function removeOutfit(o) {
+  if (!o) return
+  try {
+    await ElMessageBox.confirm(`确定删除造型「${o.name}」吗？`, '删除造型', {
+      type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消'
+    })
+  } catch (e) {
+    return
+  }
+  try {
+    await callPost('/user/wardrobe_delete', { outfit_id: o.outfit_id })
+    ElMessage.success('已删除')
+    if (detail.data && detail.data.outfit_id === o.outfit_id) detail.open = false
+    loadOutfits(wd.page)
+    if (wardrobeOpen.value) loadCategories().catch(() => {})
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+async function shareOutfit(o) {
+  if (!o) return
+  try {
+    const d = await callPost('/user/wardrobe_share', { outfit_id: o.outfit_id })
+    const url = location.origin + (IS_JP ? '/equip_preview_jp' : '/equip_preview') + '?outfit=' + d.share_code
+    let copied = false
+    try {
+      await navigator.clipboard.writeText(url)
+      copied = true
+    } catch (e) {
+      copied = false
+    }
+    if (copied) {
+      ElMessage.success('分享链接已复制，好友打开会自动穿上这套造型')
+    } else {
+      await ElMessageBox.alert(url, '分享链接（请手动复制）')
+    }
+  } catch (e) {
+    if (e === 'cancel' || e === 'close') return
+    notifyError(e)
+  }
+}
+
+async function openDetail(o) {
+  if (!o) return
+  try {
+    const d = await callGet('/user/wardrobe_outfit', { outfit_id: o.outfit_id })
+    detail.data = d.outfit
+    detail.open = true
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
+// 分享链接 ?outfit=分享码：等 3D 脚本就绪后自动穿戴
+async function applySharedOutfit() {
+  const code = new URLSearchParams(location.search).get('outfit')
+  if (!code) return
+  let waited = 0
+  while (!window.EQUIP_OUTFIT && waited < 15000) {
+    await new Promise((r) => setTimeout(r, 200))
+    waited += 200
+  }
+  if (!window.EQUIP_OUTFIT) return
+  try {
+    const d = await callGet('/user/wardrobe_shared', { share_code: code })
+    if (await applyOutfitPayload(d.outfit.payload)) {
+      ElMessage.success('已自动穿上分享的造型「' + d.outfit.name + '」')
+    }
+  } catch (e) {
+    notifyError(e)
+  }
+}
+
 onMounted(async () => {
   window.__equipBusy = (t) => {
     busyText.value = t || ''
@@ -140,6 +830,8 @@ onMounted(async () => {
     await loading
     if (disposed) return
     cleanup = window.mountEquipPreview ? window.mountEquipPreview() : null
+    // 分享链接：?outfit=分享码，脚本就绪后自动穿上对应装备
+    applySharedOutfit()
   } catch (e) {
     // 资源加载失败时不阻塞页面其它功能
   }
@@ -147,6 +839,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   disposed = true
+  clearTimeout(wdTimer)
   delete window.__equipBusy
   delete window.__equipDecrypt
   if (cleanup) cleanup()
@@ -294,16 +987,25 @@ onBeforeUnmount(() => {
 			background: var(--card);
 			color: var(--fg);
 			font: inherit;
-			cursor: pointer
+			cursor: pointer;
+			transition: background-color .18s ease, color .18s ease
 		}
 
 		.seg button+button {
 			border-left: 1px solid var(--line)
 		}
 
+		.seg button:hover {
+			background: color-mix(in srgb, var(--acc) 12%, var(--card))
+		}
+
 		.seg button.on {
 			background: var(--acc);
 			color: #fff
+		}
+
+		.seg button.on:hover {
+			background: color-mix(in srgb, var(--acc) 88%, #fff)
 		}
 
 		.btn {
@@ -313,12 +1015,36 @@ onBeforeUnmount(() => {
 			background: none;
 			color: var(--acc);
 			font: inherit;
-			cursor: pointer
+			cursor: pointer;
+			transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease
+		}
+
+		.btn:hover {
+			background: color-mix(in srgb, var(--acc) 14%, transparent);
+			box-shadow: 0 4px 10px color-mix(in srgb, var(--acc) 28%, transparent)
+		}
+
+		.btn:active {
+			box-shadow: none
+		}
+
+		.btn:disabled {
+			box-shadow: none
 		}
 
 		.btn.fill {
 			background: var(--acc);
 			color: #fff
+		}
+
+		.btn.fill:hover {
+			background: color-mix(in srgb, var(--acc) 84%, #fff);
+			border-color: color-mix(in srgb, var(--acc) 84%, #fff);
+			box-shadow: 0 4px 12px color-mix(in srgb, var(--acc) 38%, transparent)
+		}
+
+		.btn.fill:active {
+			background: color-mix(in srgb, var(--acc) 92%, #000)
 		}
 
 		.btn.sm {
@@ -371,14 +1097,16 @@ onBeforeUnmount(() => {
 			border-radius: 6px;
 			background: var(--card);
 			color: var(--fg);
-			cursor: pointer
+			cursor: pointer;
+			transition: background-color .18s ease, border-color .18s ease
 		}
 
 		.chev svg {
 			width: 14px;
 			height: 14px;
 			display: block;
-			transform: rotate(180deg)
+			transform: rotate(180deg);
+			transition: transform .25s ease
 		}
 
 		.chev:hover {
@@ -619,7 +1347,18 @@ onBeforeUnmount(() => {
 			padding: 4px 9px;
 			font: inherit;
 			font-size: 12px;
-			cursor: pointer
+			cursor: pointer;
+			transition: background-color .18s ease, border-color .18s ease, box-shadow .18s ease
+		}
+
+		#tools button:hover {
+			background: rgba(0, 0, 0, .68);
+			border-color: rgba(255, 255, 255, .8);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, .35)
+		}
+
+		#tools button:active {
+			box-shadow: none
 		}
 
 		.sw {
@@ -687,9 +1426,30 @@ onBeforeUnmount(() => {
 		}
 
 		.it {
-			padding: 7px 10px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 6px 10px;
 			border-bottom: 1px solid var(--line);
 			cursor: pointer
+		}
+
+		/* 装备小图标：由本地客户端 Icon 目录解码而来，缺图标时不占位 */
+		.it .ico {
+			flex: 0 0 auto;
+			width: 26px;
+			height: 52px;
+			border-radius: 4px;
+			background-color: rgba(128, 138, 152, .12);
+			background-repeat: no-repeat;
+			background-position: center;
+			background-size: contain;
+			image-rendering: pixelated
+		}
+
+		.it .txt {
+			flex: 1;
+			min-width: 0
 		}
 
 		.it:hover {
@@ -727,7 +1487,7 @@ onBeforeUnmount(() => {
 
 		.it .b .btn.sm {
 			margin-left: 8px;
-			transition: background .15s ease, color .15s ease, border-color .15s ease
+			transition: background .15s ease, color .15s ease, border-color .15s ease, box-shadow .18s ease
 		}
 
 		.it .b .btn.sm:hover {
@@ -751,6 +1511,448 @@ onBeforeUnmount(() => {
 			color: var(--mut);
 			margin-top: 10px;
 			line-height: 1.6
+		}
+
+		/* ---------- 保存造型 / 我的衣橱 ---------- */
+		.eq-wd-acts {
+			display: flex;
+			gap: 8px;
+			padding: 10px 10px 0
+		}
+
+		.eq-wd-acts .btn {
+			flex: 1;
+			text-align: center
+		}
+
+		.btn.danger {
+			border-color: var(--acc2);
+			color: var(--acc2)
+		}
+
+		.btn.danger:hover {
+			background: color-mix(in srgb, var(--acc2) 14%, transparent);
+			box-shadow: 0 4px 10px color-mix(in srgb, var(--acc2) 28%, transparent)
+		}
+
+		.wd-overlay {
+			position: absolute;
+			inset: 0;
+			z-index: 40;
+			display: flex;
+			flex-direction: column;
+			background: var(--bg);
+			color: var(--fg)
+		}
+
+		.wd-head {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 10px;
+			padding: 10px 14px;
+			border-bottom: 1px solid var(--line)
+		}
+
+		.wd-title {
+			font-size: 16px;
+			font-weight: 600
+		}
+
+		.wd-title .wd-sub {
+			font-size: 12px;
+			font-weight: 400;
+			color: var(--mut);
+			margin-left: 6px
+		}
+
+		.wd-head-ops {
+			display: flex;
+			gap: 8px
+		}
+
+		.wd-body {
+			flex: 1;
+			min-height: 0;
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 400px
+		}
+
+		.wd-stage {
+			position: relative;
+			min-width: 0;
+			min-height: 0;
+			overflow: hidden;
+			background: var(--stage)
+		}
+
+		.wd-stage #stagewrap {
+			width: 100%;
+			height: 100%
+		}
+
+		.wd-side {
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+			border-left: 1px solid var(--line)
+		}
+
+		.wd-search {
+			padding: 10px;
+			border-bottom: 1px solid var(--line)
+		}
+
+		.wd-search input {
+			width: 100%;
+			padding: 7px 9px;
+			border: 1px solid var(--line);
+			border-radius: 8px;
+			background: var(--card);
+			color: var(--fg);
+			font: inherit
+		}
+
+		.wd-filters {
+			display: flex;
+			gap: 8px;
+			margin-top: 6px
+		}
+
+		.wd-filters select {
+			flex: 1;
+			min-width: 0
+		}
+
+		.wd-cnt {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			padding: 6px 12px;
+			font-size: 12px;
+			color: var(--mut)
+		}
+
+		.wd-list {
+			flex: 1;
+			min-height: 0;
+			overflow: auto
+		}
+
+		/* 简易列表：一行两列 */
+		.wd-list.wd-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-content: start;
+			gap: 6px;
+			padding: 0 10px 10px
+		}
+
+		.wd-cell {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			min-width: 0;
+			padding: 7px 9px;
+			border: 1px solid var(--line);
+			border-radius: 7px;
+			background: var(--card);
+			font-size: 12.5px;
+			white-space: nowrap;
+			overflow: hidden;
+			cursor: pointer;
+			transition: background-color .18s ease, border-color .18s ease
+		}
+
+		/* 名称居左、分类居右，各自限宽，超出各自省略 */
+		.wd-cell .nm {
+			flex: 1 1 auto;
+			min-width: 0;
+			max-width: 64%;
+			text-align: left;
+			overflow: hidden;
+			text-overflow: ellipsis
+		}
+
+		.wd-cell .cat {
+			flex: 0 1 auto;
+			min-width: 0;
+			max-width: 36%;
+			margin-left: auto;
+			text-align: right;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			color: var(--mut)
+		}
+
+		.wd-cell:hover {
+			background: color-mix(in srgb, var(--acc) 10%, var(--card));
+			border-color: var(--acc)
+		}
+
+		/* 当前正在穿着的造型 */
+		.wd-cell.active {
+			background: color-mix(in srgb, var(--acc) 20%, var(--card));
+			border-color: var(--acc);
+			box-shadow: inset 0 0 0 1px var(--acc)
+		}
+
+		.wd-cell.active .nm {
+			color: var(--acc)
+		}
+
+		/* 简易列表右键操作窗口 */
+		.wd-ops-mask {
+			position: fixed;
+			inset: 0;
+			z-index: 60
+		}
+
+		.wd-ops-pop {
+			position: fixed;
+			z-index: 61;
+			width: 160px;
+			padding: 8px;
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			background: var(--card);
+			border: 1px solid var(--line);
+			border-radius: 8px;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, .18)
+		}
+
+		.wd-ops-pop .t {
+			font-size: 12px;
+			color: var(--mut);
+			padding: 0 2px 2px;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis
+		}
+
+		.wd-ops-pop .btn {
+			text-align: center
+		}
+
+		.wd-item {
+			padding: 10px 12px;
+			border-bottom: 1px solid var(--line);
+			cursor: pointer
+		}
+
+		.wd-item:hover {
+			background: var(--card)
+		}
+
+		/* 当前正在穿着的造型 */
+		.wd-item.active {
+			background: color-mix(in srgb, var(--acc) 12%, transparent);
+			box-shadow: inset 3px 0 0 var(--acc)
+		}
+
+		.wd-item.active:hover {
+			background: color-mix(in srgb, var(--acc) 16%, transparent)
+		}
+
+		.wd-item.active .nm {
+			color: var(--acc)
+		}
+
+		.wd-item-head {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-weight: 600
+		}
+
+		.wd-item-head .nm {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap
+		}
+
+		.wd-item-head .badge {
+			flex: 0 0 auto;
+			font-size: 11px;
+			font-weight: 400;
+			color: #fff;
+			background: var(--acc);
+			border-radius: 4px;
+			padding: 0 4px
+		}
+
+		.wd-item-head .cat {
+			margin-left: auto;
+			flex: 0 0 auto;
+			font-size: 11px;
+			font-weight: 400;
+			color: var(--mut)
+		}
+
+		.wd-item-sub {
+			font-size: 12px;
+			color: var(--mut);
+			margin-top: 2px
+		}
+
+		/* 备注过长时最多显示两行，超出省略，完整内容在详情/修改弹窗查看 */
+		.wd-item-remark {
+			font-size: 12px;
+			color: var(--mut);
+			margin-top: 2px;
+			display: -webkit-box;
+			-webkit-box-orient: vertical;
+			-webkit-line-clamp: 2;
+			overflow: hidden;
+			max-height: 2.9em
+		}
+
+		.wd-item-eq {
+			font-size: 12px;
+			color: var(--mut);
+			margin-top: 2px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap
+		}
+
+		.wd-item-ops {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			margin-top: 8px
+		}
+
+		.wd-item-ops .btn:disabled {
+			opacity: .45;
+			cursor: default
+		}
+
+		.wd-empty {
+			padding: 30px 14px;
+			text-align: center;
+			font-size: 12.5px;
+			color: var(--mut)
+		}
+
+		/* ---------- 衣橱弹窗内容（el-dialog 渲染在本页容器内） ---------- */
+		.wd-form>label:not(.el-checkbox) {
+			display: block;
+			font-size: 12.5px;
+			color: var(--mut);
+			margin: 10px 0 4px
+		}
+
+		.wd-form>label:first-child {
+			margin-top: 0
+		}
+
+		.wd-form-tip {
+			font-size: 11.5px;
+			color: var(--mut);
+			margin-top: 10px;
+			line-height: 1.6
+		}
+
+		.wd-tip {
+			font-size: 13px;
+			line-height: 1.8;
+			margin-bottom: 14px
+		}
+
+		.wd-tip b {
+			color: var(--acc)
+		}
+
+		.wd-cat-new {
+			display: flex;
+			gap: 8px;
+			margin-bottom: 10px
+		}
+
+		.wd-cat-list {
+			max-height: 320px;
+			overflow: auto;
+			border: 1px solid var(--line);
+			border-radius: 8px
+		}
+
+		.wd-cat-row {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px 10px;
+			border-bottom: 1px solid var(--line)
+		}
+
+		.wd-cat-row:last-child {
+			border-bottom: none
+		}
+
+		.wd-cat-row .nm {
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap
+		}
+
+		.wd-cat-row .cnt {
+			font-size: 12px;
+			color: var(--mut)
+		}
+
+		.wd-detail .row {
+			display: flex;
+			gap: 10px;
+			padding: 6px 0;
+			font-size: 13px;
+			border-bottom: 1px dashed var(--line)
+		}
+
+		.wd-detail .row>span:first-child {
+			flex: 0 0 76px;
+			color: var(--mut)
+		}
+
+		.wd-detail .tags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px
+		}
+
+		/* 基础设置强制一行显示 */
+		.wd-detail .tags.nowrap {
+			flex-wrap: nowrap;
+			overflow-x: auto;
+			scrollbar-width: none
+		}
+
+		.wd-detail .tags.nowrap::-webkit-scrollbar {
+			display: none
+		}
+
+		.wd-detail .tags.nowrap .tag {
+			white-space: nowrap;
+			flex: none
+		}
+
+		/* 详情弹窗不超出浏览器窗口 */
+		.el-dialog.wd-detail-dlg {
+			max-width: calc(100vw - 24px)
+		}
+
+		.wd-detail .tag {
+			font-size: 12px;
+			padding: 0 6px;
+			border: 1px solid var(--line);
+			border-radius: 4px
+		}
+
+		.wd-detail .empty {
+			color: var(--mut)
 		}
 
 		@media (max-width:980px) {
@@ -811,6 +2013,17 @@ onBeforeUnmount(() => {
 
 	.equip_preview_page #search input[type="search"] {
 		font-size: 13px
+	}
+
+	/* 衣橱：窄屏改为上下排列（上模型，下列表） */
+	.equip_preview_page .wd-body {
+		grid-template-columns: 1fr;
+		grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.1fr)
+	}
+
+	.equip_preview_page .wd-side {
+		border-left: none;
+		border-top: 1px solid var(--line)
 	}
 }
 </style>

@@ -7,21 +7,26 @@
     <div class="content_div">
       <div class="content_tip">地图信息&视频链接 （持续更新中... 2023/2/10）</div>
       <div class="table_content">
-        <table border="1" cellpadding="0" cellspacing="1" bordercolor="#fff8f2" bgcolor="#fe9a41" align="center">
-          <tbody>
-            <tr align="center">
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">地图名称</td>
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">视频链接</td>
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">更新时间</td>
+        <table class="jump_table">
+          <thead>
+            <tr>
+              <th class="col_map">地图名称</th>
+              <th>视频链接</th>
+              <th class="col_time">更新时间</th>
             </tr>
-            <tr v-for="(item, idx) in battlefieldJumpInfo" :key="idx" align="center">
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">{{ item.map_name }}</td>
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">
-                <a :href="item.video_link" target="_blank" :title="item.video_link">
-                  {{ item.video_link }}
+          </thead>
+          <tbody>
+            <tr v-for="(item, idx) in battlefieldJumpInfo" :key="idx">
+              <td class="col_map">{{ item.map_name }}</td>
+              <td>
+                <a class="video_link" :href="item.video_link" target="_blank" rel="noopener" :title="item.video_link">
+                  <svg class="video_ico" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                  <span>观看视频</span>
                 </a>
               </td>
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">{{ item.update_time }}</td>
+              <td class="col_time">{{ item.update_time }}</td>
             </tr>
           </tbody>
         </table>

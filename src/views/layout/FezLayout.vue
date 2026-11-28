@@ -1,15 +1,16 @@
 <template>
   <div
     class="fez-layout"
-    :style="{ '--fez-nav-width': navCollapsed && !navHovering ? '64px' : '200px' }"
+    :style="{ '--fez-nav-width': navWidth }"
   >
     <div class="top_nav_bar">
-      <AppHeader />
+      <AppHeader :is-mobile="isMobile" @open-mobile="mobileMenuVisible = true" />
     </div>
-    <div class="left_nav_bar" :class="{ 'nav-hovering': navCollapsed && navHovering }">
+    <MobileMenu v-model="mobileMenuVisible" />
+    <div v-if="!isMobile" class="left_nav_bar" :class="{ 'nav-hovering': navCollapsed && navHovering }">
       <FezLeftNav />
     </div>
-    <AppRightBar />
+    <AppRightBar v-if="!isMobile" />
     <div v-if="!authBlocked" class="fez-content">
       <slot />
     </div>
@@ -17,11 +18,12 @@
 </template>
 
 <script setup>
-import { provide, ref, watch } from 'vue'
+import { computed, provide, ref, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppRightBar from '@/components/layout/AppRightBar.vue'
 import FezLeftNav from '@/components/layout/FezLeftNav.vue'
+import MobileMenu from '@/components/layout/MobileMenu.vue'
 import { useUserStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
 
@@ -30,6 +32,20 @@ const navCollapsed = ref(false)
 const navHovering = ref(false)
 provide('fezNavCollapsed', navCollapsed)
 provide('fezNavHovering', navHovering)
+
+// 移动端（≤800px）：隐藏左侧导航，改为顶部栏右侧的菜单按钮 + 抽屉菜单
+const isMobile = ref(false)
+const mobileMenuVisible = ref(false)
+const checkMobile = () => {
+  isMobile.value = window.innerWidth <= 800
+  if (!isMobile.value) mobileMenuVisible.value = false
+}
+
+// 导航栏宽度：移动端为 0，PC 端收起且未悬停时为 64px，悬停临时展开时恢复到 200px
+const navWidth = computed(() => {
+  if (isMobile.value) return '0px'
+  return navCollapsed.value && !navHovering.value ? '64px' : '200px'
+})
 
 // 需要登录的页面（物品图鉴板块）：未登录时挡住内容并弹出登录小窗
 const route = useRoute()
@@ -73,6 +89,15 @@ watch(
   () => checkAuth(),
   { immediate: true }
 )
+
+onMounted(() => {
+  checkMobile()
+  window.addEventListener('resize', checkMobile)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', checkMobile)
+})
 </script>
 
 <style lang="scss" scoped>
@@ -130,5 +155,24 @@ watch(
   bottom: auto;
   margin: 15px 15px 30px calc(var(--fez-nav-width, 200px) + 15px);
   transition: margin-left 0.3s ease;
+}
+
+/* 移动端：顶部栏高 3rem，tab 与内容跟着上移，左右留白收窄 */
+@media (max-width: 800px) {
+  .fez-content :deep(.main_content_div) {
+    padding-top: 48px;
+  }
+
+  .fez-content :deep(.top_tab_div) {
+    top: 48px;
+  }
+
+  .fez-content :deep(.search_top_tab_div) {
+    top: 96px;
+  }
+
+  .fez-content :deep(.content_div) {
+    margin: 15px 10px 30px;
+  }
 }
 </style>

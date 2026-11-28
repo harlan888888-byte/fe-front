@@ -88,7 +88,7 @@
       </li>
 
       <li class="site_message" :class="{ active: isNavActive(['/messages']) }">
-        <router-link to="/messages">站内信息</router-link>
+        <router-link to="/messages">站内消息</router-link>
         <span class="message_badge" v-if="chatStore.unreadTotal > 0">{{ chatStore.unreadTotal > 99 ? '99+' : chatStore.unreadTotal }}</span>
       </li>
 

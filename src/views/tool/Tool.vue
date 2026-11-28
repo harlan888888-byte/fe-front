@@ -195,7 +195,7 @@
           >
             <div class="mb_swipe_panel">
               <div class="mb_recommend_box mb_box">
-                <div class="mb_rotation_div" v-if="rotationList.length">
+                <div class="mb_rotation_div" v-if="rotationList.length" @click="onMbRotationAreaClick">
                   <van-swipe
                     class="mb-rotation-swipe"
                     :autoplay="rotationList.length > 1 ? 4000 : 0"
@@ -204,8 +204,8 @@
                     :loop="rotationList.length >= 3"
                     @change="onMbRotationChange"
                   >
-                    <van-swipe-item v-for="(item, idx) in rotationList" :key="idx">
-                      <img :src="'/static/img/rotation/' + item.img" :alt="item.desc" @click="openRotation(item)" @error="handleRotationError(item)">
+                    <van-swipe-item v-for="(item, idx) in rotationList" :key="idx" @click="openRotation(item)">
+                      <img :src="'/static/img/rotation/' + item.img" :alt="item.desc" @error="handleRotationError(item)">
                       <div class="swiper_text_nav">
                         <div class="swiper_text">{{ item.desc }}</div>
                       </div>
@@ -482,8 +482,16 @@ const navTabs = ['常用功能区', 'FE专题区', '技能模拟器区']
 
 const currentRotation = computed(() => rotationList.value[rotationIndex.value] || {})
 
-const onMbRotationChange = () => {
+const mbRotationIndex = ref(0)
+const onMbRotationChange = (index) => {
   // 移动端 van-swipe 自己管理索引，不影响 PC 端
+  mbRotationIndex.value = index
+}
+
+// 点击指示器等非轮播项区域时，按当前轮播项跳转
+const onMbRotationAreaClick = (e) => {
+  if (e.target.closest('.van-swipe-item')) return
+  openRotation(rotationList.value[mbRotationIndex.value])
 }
 
 const openRotation = (item) => {
@@ -881,11 +889,12 @@ onBeforeUnmount(() => {
 }
 
 .headswiper_right {
-  width: 420px;
+  width: 550px;
   margin-left: 105px;
 }
 
 .headswiper_top {
+  margin-bottom: 16px;
   height: 24px;
 }
 
@@ -899,12 +908,23 @@ onBeforeUnmount(() => {
 }
 
 .headswiper_content {
-  width: 320px;
+  width: 100%;
+  margin-left: 0;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  padding: 16px 22px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .headswiper_item {
-  margin-top: 15px;
-  margin-bottom: 25px;
+  min-width: 0;
 }
 
 .headswiper_item_head {

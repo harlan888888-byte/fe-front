@@ -19,6 +19,10 @@
       @close="handleGroupClose"
       router
     >
+      <el-menu-item index="/feztheme" class="fez-home-item">
+        <el-icon><HomeFilled /></el-icon>
+        <template #title><span class="fez-home-label">专题区首页</span></template>
+      </el-menu-item>
       <el-sub-menu v-for="group in navGroups" :key="group.title" :index="group.title">
         <template #title>
           <el-icon><component :is="group.icon" /></el-icon>
@@ -69,7 +73,8 @@ import {
   Headset,
   Trophy,
   ArrowLeft,
-  ArrowRight
+  ArrowRight,
+  HomeFilled
 } from '@element-plus/icons-vue'
 import ClothesIcon from '@/components/icons/ClothesIcon.vue'
 import PetsIcon from '@/components/icons/PetsIcon.vue'
@@ -134,7 +139,7 @@ const navGroups = [
     icon: markRaw(Suitcase),
     children: [
       { path: '/equip', label: '防具图鉴', icon: markRaw(ClothesIcon) },
-      { path: '/equip_preview', label: '装备预览', icon: markRaw(Box) },
+      { path: '/equip_preview', label: '装备预览(国服)', icon: markRaw(Box) },
       { path: '/equip_preview_jp', label: '装备预览(日服)', icon: markRaw(Box) },
       { path: '/pet_preview', label: '宠物预览', icon: markRaw(PetsIcon) }
     ]
@@ -337,6 +342,24 @@ watch(menuCollapsed, async (collapsed) => {
   justify-content: flex-start;
   text-align: left;
   padding-left: 40px !important;
+}
+
+/* 一级菜单（专题区首页）：排版与父菜单（el-sub-menu__title）完全一致 */
+.fez-left-menu :deep(.fez-home-item) {
+  height: 56px;
+  line-height: 56px;
+  font-size: 14px;
+  font-weight: 400;
+  background-color: #263445;
+  padding-left: 20px !important;
+}
+
+.fez-left-menu :deep(.fez-home-label) {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 56px;
+  position: relative;
+  top: 1px;
 }
 
 /* 展开箭头与 Element Plus / ERP 默认一致 */

@@ -74,7 +74,7 @@ const menuList = [
   { label: '技能模拟器', path: '/index' },
   { label: '小镇公告', path: '/notice' },
   { label: '游戏公告', path: '/game_notice' },
-  { label: '站内信息', path: '/messages' },
+  { label: '站内消息', path: '/messages' },
   { label: '小镇日志', path: '/log' },
   { label: '小镇活动', path: '/town_activities' },
   { label: '直播间', path: '/live' },
@@ -172,7 +172,8 @@ const handleLogout = async () => {
   border-bottom: 1px solid #f0f0f0;
 
   a {
-    display: block;
+    display: flex;
+    align-items: center;
     padding: 12px 8px;
     color: #333;
     text-decoration: none;
@@ -205,9 +206,11 @@ const handleLogout = async () => {
   }
 }
 
-/* 站内信息未读角标 */
+/* 站内信息未读角标：flex 居中，数字在圆心、整体与文字居中对齐 */
 .mobile_message_badge {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 16px;
   height: 16px;
   margin-left: 6px;
@@ -216,9 +219,8 @@ const handleLogout = async () => {
   background: #fb7299;
   color: #fff;
   font-size: 11px;
-  line-height: 16px;
+  line-height: 1;
   text-align: center;
-  vertical-align: middle;
   box-sizing: border-box;
 }
 

@@ -5,11 +5,10 @@
  * - 认证、自动重连、心跳由连接层负责；重连成功回调 onReady，由业务层补齐消息
  */
 
+// 开发与线上都走同源 /ws：开发由 vite 代理、线上由 nginx 代理到本机 ws 服务
 const buildUrl = () =>
   import.meta.env.VITE_WS_URL ||
-  (import.meta.env.DEV
-    ? 'ws://127.0.0.1:9502/ws'
-    : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws`)
+  `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}/ws`
 
 function createDirectSocket(url, { getToken, onMessage, onReady, onStatus }) {
   let ws = null

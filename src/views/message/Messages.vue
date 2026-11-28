@@ -4,17 +4,41 @@
       <!-- 左侧：联系人 -->
       <aside class="chat-list">
         <header class="chat-list-head">
-          <div class="chat-list-title">{{ isAdmin ? '站内信息 · 管理' : '站内信息' }}</div>
-          <input
-            v-if="isAdmin"
-            v-model="keyword"
-            class="chat-search"
-            type="text"
-            :placeholder="isSuper ? '搜索注册用户' : '搜索咨询用户'"
-          />
+          <div class="chat-list-title-row">
+            <div class="chat-list-title">{{ isAdmin ? '站内消息 · 管理' : '站内消息' }}</div>
+            <button
+              v-if="isAdmin"
+              class="chat-profile-btn"
+              type="button"
+              aria-label="设置聊天昵称"
+              title="设置聊天昵称"
+              @click="openProfile"
+            >
+              <el-icon><EditPen /></el-icon>
+            </button>
+          </div>
+          <div v-if="isAdmin" class="chat-search-wrap">
+            <input
+              v-model="keyword"
+              class="chat-search"
+              type="text"
+              placeholder="搜索用户或管理员"
+            />
+            <button
+              v-if="keyword"
+              class="chat-search-clear"
+              type="button"
+              aria-label="清除搜索"
+              @click="clearKeyword"
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
         </header>
 
-        <div class="chat-contacts">
+        <div class="chat-contacts" ref="listRef" @scroll.passive="onListScroll">
           <div
             v-for="item in contacts"
             :key="item.peer_id"
@@ -36,14 +60,70 @@
           </div>
 
           <div class="chat-empty-list" v-if="!contacts.length && !loadingContacts">
-            {{ isAdmin ? '暂无用户咨询' : '暂无可联系的管理员' }}
+            {{ hasKeyword ? '找不到相关用户' : (isAdmin ? '暂无用户咨询' : '暂无可联系的管理员') }}
           </div>
+
+          <LoadMoreTip
+            v-if="contacts.length"
+            class="chat-list-more"
+            :loading="chatStore.loadingMore"
+            :has-more="chatStore.hasMore"
+            loading-text="正在加载联系人..."
+            end-text="已经到底啦"
+          />
         </div>
 
         <div class="chat-list-tip">
-          {{ isAdmin ? (isSuper ? '可查看并回复全部用户会话' : '仅显示与您沟通过的用户') : '站内信息仅用于与管理员沟通' }}
+          <span>{{ isAdmin ? '显示与您沟通过的用户，以及其他有站内消息权限的管理员' : '站内消息仅用于与管理员沟通' }}</span>
+          <a class="chat-list-tip-link" @click="noticeVisible = true">《站内消息须知》</a>
         </div>
       </aside>
+
+      <!-- 站内消息须知 -->
+      <el-dialog
+        v-model="noticeVisible"
+        title="站内消息须知"
+        width="min(420px, 92vw)"
+        append-to-body
+        class="chat-notice-dialog"
+      >
+        <div class="chat-notice-list">
+          <div class="chat-notice-item"><span class="chat-notice-no">1.</span><span>站内消息仅用于用户与管理员沟通，请文明交流。</span></div>
+          <div class="chat-notice-item"><span class="chat-notice-no">2.</span><span>禁止发布广告、刷屏或重复发言。</span></div>
+          <div class="chat-notice-item"><span class="chat-notice-no">3.</span><span>禁止辱骂、人身攻击、色情低俗、违法违规内容，禁止冒充管理员或他人。</span></div>
+          <div class="chat-notice-item"><span class="chat-notice-no">4.</span><span>请勿点击陌生人发来的可疑链接，谨防账号被盗。</span></div>
+          <div class="chat-notice-item"><span class="chat-notice-no">5.</span><span>包含但不限于以上违规行为，将会受到聊天封禁处理。</span></div>
+          <div class="chat-notice-item"><span class="chat-notice-no">6.</span><span>如有疑问，请联系校长或管理员。</span></div>
+        </div>
+        <template #footer>
+          <el-button type="primary" @click="noticeVisible = false">我知道了</el-button>
+        </template>
+      </el-dialog>
+
+      <!-- 聊天管理员：设置对外展示昵称 -->
+      <el-dialog
+        v-model="profileVisible"
+        title="设置聊天昵称"
+        width="min(380px, 92vw)"
+        append-to-body
+        class="chat-profile-dialog"
+      >
+        <div class="chat-profile-tip">
+          设置后，其他人在联系人列表和会话里看到的都是这个昵称。
+          <template v-if="defaultChatName">默认昵称为「{{ defaultChatName }}」。</template>
+        </div>
+        <el-input
+          v-model="profileInput"
+          maxlength="20"
+          show-word-limit
+          clearable
+          :placeholder="defaultChatName ? `留空则使用默认昵称 ${defaultChatName}` : '留空则使用默认昵称'"
+        />
+        <template #footer>
+          <el-button @click="profileVisible = false">取 消</el-button>
+          <el-button type="primary" :loading="profileSaving" @click="saveProfile">保 存</el-button>
+        </template>
+      </el-dialog>
 
       <!-- 右侧：聊天窗口 -->
       <section class="chat-main">
@@ -86,7 +166,7 @@
                 maxlength="2000"
                 placeholder="发消息"
                 @input="autoGrow"
-                @keydown.enter.exact.prevent="sendMessage"
+                @keydown.enter="handleEnter"
               ></textarea>
               <button
                 v-show="inputText.trim()"
@@ -112,14 +192,44 @@
         </div>
       </section>
     </div>
+
+    <!-- 封禁告知：进入站内信息时弹出，显示原因与解封时间 -->
+    <el-dialog
+      v-model="banVisible"
+      class="chat-ban-dialog"
+      title="账号已被封禁"
+      width="min(420px, 90vw)"
+      align-center
+      :show-close="false"
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+    >
+      <div class="chat-ban-body">
+        <p class="chat-ban-row">
+          <span>封禁原因</span>
+          <em>{{ banInfo && banInfo.reason }}</em>
+        </p>
+        <p class="chat-ban-row">
+          <span>解封时间</span>
+          <em>{{ banInfo && banInfo.until ? formatFull(banInfo.until) : '永久封禁' }}</em>
+        </p>
+        <p class="chat-ban-tip">如有疑问，请联系校长。</p>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="banVisible = false">我知道了</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import { EditPen } from '@element-plus/icons-vue'
 import { get, post } from '@/utils/request'
 import { useChatStore } from '@/stores'
+import LoadMoreTip from '@/components/common/LoadMoreTip.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -128,7 +238,6 @@ const chatStore = useChatStore()
 const contacts = computed(() => chatStore.contacts)
 const identity = computed(() => chatStore.identity)
 const isAdmin = computed(() => identity.value.role === 'admin')
-const isSuper = computed(() => !!identity.value.is_super)
 
 const activePeer = ref(null)
 const messages = ref([])
@@ -137,15 +246,40 @@ const loadingContacts = ref(false)
 const sending = ref(false)
 const inputText = ref('')
 const keyword = ref('')
+// 是否有搜索关键词（区分空列表文案：搜索无结果 vs 暂无会话）
+const hasKeyword = computed(() => keyword.value.trim() !== '')
+// 封禁告知弹窗
+const banInfo = ref(null)
+const banVisible = ref(false)
+const applyBan = (ban) => {
+  if (!ban || !ban.reason) return
+  banInfo.value = ban
+  banVisible.value = true
+}
+const listRef = ref(null)
+// 联系人列表滚动到底部附近时加载下一页
+const onListScroll = () => {
+  const el = listRef.value
+  if (!el || loadingContacts.value) return
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
+    chatStore.loadMoreContacts()
+  }
+}
 const chatBody = ref(null)
 const textareaRef = ref(null)
 const isMultiLine = ref(false)
 const isMobile = ref(window.innerWidth <= 800)
+// 触屏设备（手机/平板）：回车只换行，发送交给按钮
+const isTouch = window.matchMedia('(pointer: coarse)').matches
 const chatOpen = ref(!isMobile.value)
 
 let unsubscribe = null
 let searchTimer = null
 let loadSeq = 0
+// 首次挂载时先按 URL 恢复会话，避免联系人先到达时抢选第一个
+let mounting = true
+// 进入页面时 URL 上的会话标识，之后路由被替换也不影响恢复
+const initialPeerId = String(route.query.peer || '')
 
 const avatarText = (item) => {
   const name = (item && item.name) || ''
@@ -154,28 +288,101 @@ const avatarText = (item) => {
 
 const emptyPreview = (item) => (item.peer_type === 'user' ? '暂无消息' : '有问题可以给管理员留言')
 
-const isActive = (item) =>
-  !!activePeer.value && Number(activePeer.value.peer_id) === Number(item.peer_id)
+// 联系人底部《站内消息须知》
+const noticeVisible = ref(false)
 
-const isMine = (item) =>
-  isAdmin.value ? item.sender_type === 'admin' : item.sender_type === 'user'
+// 聊天管理员：设置自己的对外展示昵称
+const profileVisible = ref(false)
+const profileInput = ref('')
+const profileSaving = ref(false)
+// 默认昵称（管理员N），由后端按设权时间分配
+const defaultChatName = computed(() => chatStore.identity.chat_default_name || '')
+
+const openProfile = () => {
+  profileInput.value = chatStore.identity.chat_nickname || ''
+  profileVisible.value = true
+}
+
+const saveProfile = async () => {
+  if (profileSaving.value) return
+  profileSaving.value = true
+  try {
+    const res = await post('/user/chat_profile', { chat_nickname: profileInput.value.trim() })
+    const body = res.data || {}
+    if (body.code === 0) {
+      const data = body.data || {}
+      chatStore.identity.chat_nickname = data.chat_nickname || ''
+      chatStore.identity.nickname = data.nickname || chatStore.identity.nickname
+      if (data.chat_default_name) chatStore.identity.chat_default_name = data.chat_default_name
+      ElMessage.success('聊天昵称已保存')
+      profileVisible.value = false
+    } else {
+      ElMessage.error(body.message || '保存失败')
+    }
+  } catch (e) {
+    ElMessage.error('保存失败，请稍后重试')
+  } finally {
+    profileSaving.value = false
+  }
+}
+
+const isActive = (item) =>
+  !!activePeer.value && String(activePeer.value.peer_id) === String(item.peer_id)
+
+const isMine = (item) => {
+  const peer = activePeer.value
+  // side 由接口按会话位置下发（管理员互聊时自己是 user 侧）
+  const mySide = (peer && peer.side) || (isAdmin.value ? 'admin' : 'user')
+  return item.sender_type === mySide
+}
 
 const isChatVisible = () => !isMobile.value || chatOpen.value
 
-const shortTime = (time) => {
-  const text = String(time || '')
-  return text.replace(/^\d{4}-/, '').slice(0, 11) || text
-}
-
-const formatTime = (time) => String(time || '').slice(0, 16)
+const pad2 = (n) => String(n).padStart(2, '0')
 
 const parseTime = (time) => new Date(String(time || '').replace(/-/g, '/')).getTime()
 
+// 时间显示规则：当天只显示时分；当年非当天显示月-日 时分；跨年显示完整年月日 时分
+const formatSmart = (time) => {
+  const ts = parseTime(time)
+  if (!ts) return String(time || '')
+  const d = new Date(ts)
+  if (Number.isNaN(d.getTime())) return String(time || '')
+  const now = new Date()
+  const hm = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+  if (d.getFullYear() !== now.getFullYear()) {
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${hm}`
+  }
+  if (d.getMonth() !== now.getMonth() || d.getDate() !== now.getDate()) {
+    return `${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${hm}`
+  }
+  return hm
+}
+
+const shortTime = (time) => formatSmart(time)
+
+const formatTime = (time) => formatSmart(time)
+
+// 解封时间用完整年月日时分，避免误解
+const formatFull = (time) => {
+  const ts = parseTime(time)
+  if (!ts) return String(time || '')
+  const d = new Date(ts)
+  if (Number.isNaN(d.getTime())) return String(time || '')
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`
+}
+
+const isSameDay = (a, b) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+
+// 消息间隔超过 5 分钟或跨天时，插入一条居中的时间分隔
 const showTime = (index) => {
   if (index === 0) return true
   const prev = parseTime(messages.value[index - 1].created_at)
   const cur = parseTime(messages.value[index].created_at)
-  return !prev || !cur || cur - prev > 5 * 60 * 1000
+  if (!prev || !cur) return true
+  if (cur - prev > 5 * 60 * 1000) return true
+  return !isSameDay(new Date(prev), new Date(cur))
 }
 
 const scrollToBottom = () => {
@@ -253,12 +460,14 @@ const selectPeer = (item, options = {}) => {
   loadSeq += 1
   chatOpen.value = true
   loadMessages(0)
-  // 移动端：进入聊天窗口时压入一条路由，系统返回键可回到联系人列表
-  if (!options.skipRoute && isMobile.value) {
-    const peerId = Number(item.peer_id)
-    if (Number(route.query.peer) !== peerId) {
+  // 路由同步当前会话：移动端 push（系统返回键可回到联系人列表），PC 用 replace 不产生历史记录
+  if (!options.skipRoute) {
+    const peerId = String(item.peer_id)
+    if (String(route.query.peer || '') !== peerId) {
       const target = { path: '/messages', query: { peer: peerId } }
-      if (route.query.peer) {
+      if (!isMobile.value) {
+        router.replace(target)
+      } else if (route.query.peer) {
         router.replace(target)
       } else {
         router.push(target)
@@ -268,7 +477,7 @@ const selectPeer = (item, options = {}) => {
 }
 
 const openPeerById = (peerId) => {
-  const peer = contacts.value.find((item) => Number(item.peer_id) === Number(peerId))
+  const peer = contacts.value.find((item) => String(item.peer_id) === String(peerId))
   if (peer) {
     selectPeer(peer, { skipRoute: true })
   }
@@ -285,7 +494,7 @@ const goBack = () => {
 const handleSocketMessage = (data) => {
   const peer = activePeer.value
   if (!peer || !data || !data.message) return
-  if (Number(data.peer_id) !== Number(peer.peer_id)) return
+  if (String(data.peer_id || '') !== String(peer.peer_id)) return
   if (!appendMessages([data.message])) return
   scrollToBottom()
   markRead()
@@ -319,20 +528,43 @@ const sendMessage = async () => {
     const body = res.data
     if (body && body.code === 0 && body.data && body.data.message) {
       const message = body.data.message
+      const convId = Number(body.data.conversation_id) || 0
+      // 超管在他人会话里发言时，后端会落到自己的独立会话，这里跟随切换并重新加载
+      const switched = convId > 0 && Number(peer.conversation_id) !== convId
+      if (switched) peer.conversation_id = convId
       appendMessages([message])
       chatStore.noteSent(peer.peer_id, message)
       peer.last_message = message.content
       peer.last_message_at = message.created_at
       inputText.value = ''
       resetInputHeight()
-      markRead()
-      scrollToBottom()
+      if (switched) {
+        loadMessages(0)
+      } else {
+        markRead()
+        scrollToBottom()
+      }
+    } else if (body && body.message) {
+      // 被封禁等业务错误：提示原因，不静默失败
+      ElMessage.error(body.message)
     }
   } catch (e) {
     // 拦截器已提示
   } finally {
     sending.value = false
   }
+}
+
+// 清除搜索：watch 会自动重新拉取联系人
+const clearKeyword = () => {
+  keyword.value = ''
+}
+
+// PC：回车发送、Shift+回车换行；触屏设备：回车换行，由发送按钮发送
+const handleEnter = (e) => {
+  if (e.isComposing || isTouch || e.shiftKey) return
+  e.preventDefault()
+  sendMessage()
 }
 
 watch(keyword, (value) => {
@@ -342,6 +574,7 @@ watch(keyword, (value) => {
     loadingContacts.value = true
     const text = value.trim()
     await chatStore.fetchContacts(text ? { keyword: text } : {})
+    if (listRef.value) listRef.value.scrollTop = 0
     loadingContacts.value = false
   }, 300)
 })
@@ -356,29 +589,30 @@ const maybeSelectFirst = () => {
 
 watch(contacts, (list) => {
   if (activePeer.value) {
-    const fresh = list.find((item) => Number(item.peer_id) === Number(activePeer.value.peer_id))
+    const fresh = list.find((item) => String(item.peer_id) === String(activePeer.value.peer_id))
     if (fresh) {
       activePeer.value = fresh
     } else if (!list.length) {
       activePeer.value = null
     }
   }
+  // 挂载完成前不主动选中，交给 onMounted 按 URL 恢复
+  if (mounting) return
   if (!activePeer.value && list.length) {
     maybeSelectFirst()
   }
 })
 
-// 移动端路由联动：系统返回键/浏览器后退时退出聊天窗回到联系人列表
+// 路由联动：URL 里的 peer 变化（浏览器前进/后退、手动改地址）时切换到对应会话
 watch(
   () => route.query.peer,
   (peerId) => {
-    if (!isMobile.value) return
     if (peerId) {
-      if (!activePeer.value || Number(activePeer.value.peer_id) !== Number(peerId)) {
+      if (!activePeer.value || String(activePeer.value.peer_id) !== String(peerId)) {
         openPeerById(peerId)
       }
-      chatOpen.value = true
-    } else {
+      if (isMobile.value) chatOpen.value = true
+    } else if (isMobile.value) {
       chatOpen.value = false
     }
   }
@@ -388,14 +622,19 @@ onMounted(async () => {
   checkMobile()
   window.addEventListener('resize', checkMobile)
   unsubscribe = chatStore.onMessage(handleSocketMessage)
-  if (!contacts.value.length) {
+  if (!contacts.value.length || chatStore.identity.ban === undefined) {
     loadingContacts.value = true
     await chatStore.fetchContacts()
     loadingContacts.value = false
   }
-  if (isMobile.value && route.query.peer) {
-    openPeerById(route.query.peer)
-  } else {
+  // 联系人接口带回当前用户的封禁信息，有则弹窗告知
+  applyBan(chatStore.identity.ban)
+  // URL 带 peer 时优先恢复该会话（刷新/分享链接），找不到再退回默认选中
+  if (initialPeerId) {
+    openPeerById(initialPeerId)
+  }
+  mounting = false
+  if (!activePeer.value) {
     maybeSelectFirst()
   }
 })
@@ -410,6 +649,8 @@ onUnmounted(() => {
 <style scoped>
 .chat-page {
   height: 100vh;
+  /* 移动端地址栏会占掉一部分可视高度，100vh 会超出窗口把输入框顶到屏幕外，dvh 跟随真实可视高度 */
+  height: 100dvh;
   padding-top: 60px;
   box-sizing: border-box;
   background: #f6f7f8;
@@ -440,16 +681,43 @@ onUnmounted(() => {
   border-bottom: 1px solid #f1f2f3;
 }
 
+.chat-list-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .chat-list-title {
   font-size: 18px;
   font-weight: 600;
   color: #18191c;
 }
 
+/* 聊天管理员：设置聊天昵称 */
+.chat-profile-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #9499a0;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.chat-profile-btn:hover {
+  background: #f1f2f3;
+  color: #4c8bf5;
+}
+
 .chat-search {
   width: 100%;
-  margin-top: 10px;
-  padding: 7px 10px;
+  padding: 7px 30px 7px 10px;
   border: 1px solid #e7e9eb;
   border-radius: 8px;
   background: #f6f7f8;
@@ -457,6 +725,43 @@ onUnmounted(() => {
   color: #18191c;
   outline: none;
   box-sizing: border-box;
+}
+
+.chat-search-wrap {
+  position: relative;
+  margin-top: 10px;
+}
+
+/* 搜索框有内容时的清除按钮 */
+.chat-search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #c3c7cc;
+  color: #fff;
+  cursor: pointer;
+  transform: translateY(-50%);
+  overflow: hidden;
+}
+
+.chat-search-clear:hover {
+  background: #a9aeb4;
+}
+
+/* 用绝对定位居中图标，避免按钮内部的匿名盒 / 基线对齐带来偏移 */
+.chat-search-clear svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  display: block;
+  transform: translate(-50%, -50%);
 }
 
 .chat-search:focus {
@@ -468,6 +773,36 @@ onUnmounted(() => {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* 自定义滚动条：只保留滑块，去掉两端箭头和轨道底色 */
+.chat-contacts::-webkit-scrollbar,
+.chat-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.chat-contacts::-webkit-scrollbar-button,
+.chat-body::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.chat-contacts::-webkit-scrollbar-track,
+.chat-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-contacts::-webkit-scrollbar-thumb,
+.chat-body::-webkit-scrollbar-thumb {
+  background: #cdd1d5;
+  border-radius: 4px;
+}
+
+.chat-contacts::-webkit-scrollbar-thumb:hover,
+.chat-body::-webkit-scrollbar-thumb:hover {
+  background: #b3b8bd;
 }
 
 .chat-contact {
@@ -488,6 +823,7 @@ onUnmounted(() => {
 }
 
 .chat-contact-avatar {
+  position: relative;
   flex-shrink: 0;
 }
 
@@ -561,16 +897,17 @@ onUnmounted(() => {
 
 .chat-badge {
   position: absolute;
-  top: 14px;
-  right: 12px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
+  top: -5px;
+  right: -6px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid #fff;
   border-radius: 9px;
   background: #fb7299;
   color: #fff;
-  font-size: 11px;
-  line-height: 18px;
+  font-size: 10px;
+  line-height: 13px;
   text-align: center;
   box-sizing: border-box;
 }
@@ -588,6 +925,39 @@ onUnmounted(() => {
   border-top: 1px solid #f1f2f3;
   font-size: 12px;
   color: #b0b3b8;
+}
+
+.chat-list-tip-link {
+  margin-left: 4px;
+  color: #4c8bf5;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chat-list-tip-link:hover {
+  text-decoration: underline;
+}
+
+/* 站内消息须知弹窗 */
+.chat-notice-list {
+  font-size: 14px;
+  line-height: 1.9;
+  color: #303133;
+}
+
+.chat-notice-item {
+  display: flex;
+  gap: 6px;
+}
+
+.chat-notice-no {
+  flex: 0 0 auto;
+}
+
+.chat-profile-tip {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #909399;
 }
 
 /* ===== 右侧聊天窗 ===== */
@@ -665,12 +1035,11 @@ onUnmounted(() => {
   flex-direction: row-reverse;
 }
 
+/* 气泡顶部与头像顶部对齐，上下 10px 内边距让首行文字中心正好落在 42px 头像的垂直中线上；
+   多行时按 line-height 1.6 逐行向下排列 */
 .chat-bubble {
-  display: flex;
-  align-items: center;
   max-width: 68%;
-  min-height: 42px;
-  padding: 8px 14px;
+  padding: 10px 14px;
   box-sizing: border-box;
   border-radius: 8px;
   background: #fff;
@@ -717,7 +1086,8 @@ onUnmounted(() => {
 
 .chat-foot {
   flex-shrink: 0;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  /* 底部留白与左右一致（12px），并让开 iPhone 底部安全区 */
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom, 0px));
 }
 
 .chat-input-wrap {
@@ -810,7 +1180,13 @@ onUnmounted(() => {
 /* ===== 移动端：先联系人，点进聊天窗 ===== */
 @media screen and (max-width: 800px) {
   .chat-page {
-    height: calc(100vh - 3rem);
+    /* 固定定位贴住可视区底部：地址栏伸缩、浏览器工具栏显隐都不会把输入框顶出去 */
+    position: fixed;
+    top: 3rem;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: auto;
     padding-top: 0;
   }
 
@@ -847,22 +1223,40 @@ onUnmounted(() => {
   .chat-app.chatting .chat-main {
     transform: translateX(0);
   }
+}
 
-  /* 未读小红点贴到联系人头像右上角 */
-  .chat-contact-avatar {
-    position: relative;
-  }
+/* ===== 封禁告知弹窗 ===== */
+.chat-ban-body {
+  font-size: 14px;
+  color: #303133;
+}
 
-  .chat-badge {
-    top: -5px;
-    right: -6px;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 4px;
-    border: 2px solid #fff;
-    border-radius: 9px;
-    font-size: 10px;
-    line-height: 13px;
-  }
+.chat-ban-row {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.chat-ban-row span {
+  flex-shrink: 0;
+  width: 70px;
+  color: #909399;
+}
+
+.chat-ban-row em {
+  flex: 1;
+  min-width: 0;
+  font-style: normal;
+  color: #303133;
+  word-break: break-word;
+}
+
+.chat-ban-tip {
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #f1f2f3;
+  color: #e6a23c;
+  font-size: 13px;
 }
 </style>

@@ -19,7 +19,7 @@ const PAGE_NAMES = {
   Player: '角色数据',
   Community: '游戏圈',
   Log: '小镇日志',
-  FezTheme: 'FE专题',
+  FezTheme: '专题区首页',
   Country: '国家介绍',
   Conf: '配置说明',
   NpcLocation: 'NPC位置',

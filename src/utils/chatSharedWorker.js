@@ -2,11 +2,10 @@
  * 站内信息 SharedWorker
  * 同一浏览器（同源）所有标签共享唯一一条 WebSocket，避免多开时重复连接
  */
+// 与主线程一致：同源 /ws（开发由 vite 代理、线上由 nginx 代理）
 const WS_URL =
   import.meta.env.VITE_WS_URL ||
-  (import.meta.env.DEV
-    ? 'ws://127.0.0.1:9502/ws'
-    : `${self.location.protocol === 'https:' ? 'wss' : 'ws'}://${self.location.host}/ws`)
+  `${self.location.protocol === 'https:' ? 'wss' : 'ws'}://${self.location.host}/ws`
 
 const ports = new Set()
 let token = ''
