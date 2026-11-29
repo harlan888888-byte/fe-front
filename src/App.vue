@@ -7,8 +7,8 @@
     </component>
     <!-- 全局登录弹窗单例 —— 任意页面都能触发 -->
     <LoginModal />
-    <!-- 全局 AI 助手（登录后使用） -->
-    <AiChatWidget />
+    <!-- 全局 AI 助手（登录后使用；404 页面不显示入口） -->
+    <AiChatWidget v-if="route.name !== 'NotFound'" />
   </el-config-provider>
 </template>
 

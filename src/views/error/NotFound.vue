@@ -10,7 +10,7 @@
         <router-link class="nf-btn nf-btn-primary" to="/tool">返回首页</router-link>
         <router-link class="nf-btn nf-btn-ghost" to="/notice">看看公告</router-link>
       </div>
-      <div class="nf-foot">FE 小镇 · 幻想的日常</div>
+      <div class="nf-foot">樱花小镇·幻想大陆</div>
     </div>
   </div>
 </template>
