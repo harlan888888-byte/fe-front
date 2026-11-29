@@ -19,17 +19,19 @@
     <span class="ai-fab-text">AI</span>
   </div>
 
-  <!-- 长按隐藏确认 -->
-  <div v-if="fabHideConfirm" class="ai-confirm-mask" @click.self="fabHideConfirm = false">
-    <div class="ai-confirm-box">
-      <div class="ai-confirm-title">隐藏 AI 助手</div>
-      <div class="ai-confirm-text">隐藏后可从侧边菜单栏的「AI 助手」重新找回。</div>
-      <div class="ai-confirm-btns">
-        <button class="ai-confirm-btn" @click="fabHideConfirm = false">取消</button>
-        <button class="ai-confirm-btn ai-confirm-ok" @click="hideFab">隐藏</button>
+  <!-- 长按隐藏确认：挂到 body，fixed 全屏遮罩 -->
+  <Teleport to="body">
+    <div v-if="fabHideConfirm" class="ai-confirm-mask" @click.self="fabHideConfirm = false">
+      <div class="ai-confirm-box">
+        <div class="ai-confirm-title">隐藏 AI 助手</div>
+        <div class="ai-confirm-text">隐藏后可从侧边菜单栏的「AI 助手」重新找回。</div>
+        <div class="ai-confirm-btns">
+          <button class="ai-confirm-btn" @click="fabHideConfirm = false">取消</button>
+          <button class="ai-confirm-btn ai-confirm-ok" @click="hideFab">隐藏</button>
+        </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 
   <!-- 对话窗口（移动端从右侧抽屉式滑入滑出，PC 端无动画） -->
   <Transition name="ai-slide" :css="isMobile">
@@ -45,7 +47,14 @@
         <span>小尼 · AI 助手（内测中）</span>
       </div>
       <div class="ai-chat-actions">
-        <el-icon class="ai-icon-btn" title="返回" @click.stop="closeChat"><ArrowRightBold /></el-icon>
+        <el-icon
+          class="ai-icon-btn"
+          :title="isMobile ? '返回' : '最小化'"
+          @click.stop="closeChat"
+        >
+          <ArrowRightBold v-if="isMobile" />
+          <Minus v-else />
+        </el-icon>
       </div>
     </div>
 
@@ -212,8 +221,9 @@
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowRightBold, CopyDocument } from '@element-plus/icons-vue'
+import { ArrowRightBold, CopyDocument, Minus } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
 import { getAiHistory, getAiQuota, sendAiFeedback } from '@/api/ai'
@@ -221,6 +231,7 @@ import { refreshSession } from '@/utils/request'
 
 const userStore = useUserStore()
 const loginModal = useLoginModal()
+const router = useRouter()
 
 const visible = ref(false)
 const messages = ref([])
@@ -755,6 +766,54 @@ const ensureToken = async () => {
   return userStore.accessToken
 }
 
+// ===== 消息渲染：把链接变成可点击 =====
+const escapeHtml = (str) => String(str)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+
+const trimUrlTail = (url) => url.replace(/[.,;:!?、。，；：）」』】·•「『【…]+$/g, '')
+
+// 模型偶尔会写出本机/内网地址（端口常被写错），统一换成当前站点域名
+const fixLocalUrl = (url) => {
+  try {
+    const u = new URL(url)
+    const h = u.hostname.toLowerCase()
+    const isLocal = h === 'localhost' || h === '127.0.0.1' ||
+      /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h)
+    if (!isLocal) return url
+    return window.location.origin + u.pathname + u.search + u.hash
+  } catch (err) {
+    return url
+  }
+}
+
+const renderContent = (text) => {
+  const safe = escapeHtml(text || '').replace(/\bhhttps?:\/\//g, (m) => m.slice(1))
+  return safe.replace(/(https?:\/\/[^\s<>"'`）)，。；、·•「」『』【】（：？！《》…]+)/g, (raw) => {
+    const url = fixLocalUrl(trimUrlTail(raw))
+    const tail = raw.slice(trimUrlTail(raw).length)
+    return `<a href="${url}" class="ai-msg-link" target="_blank" rel="noopener noreferrer">${url}</a>${tail}`
+  })
+}
+
+// 站内链接走前端路由，站外链接保持新窗口打开
+const onContentClick = (e) => {
+  const link = e.target.closest('a.ai-msg-link')
+  if (!link) return
+  const href = link.getAttribute('href') || ''
+  try {
+    const url = new URL(href, window.location.origin)
+    if (url.origin !== window.location.origin) return
+    e.preventDefault()
+    router.push(url.pathname + url.search + url.hash)
+    closeChat()
+  } catch (err) {
+    // 解析失败时交给浏览器默认行为
+  }
+}
+
 // ===== 消息操作（复制 / 点赞 / 踩） =====
 const msgKey = (msg, idx) => msg.key || 'm-' + idx
 
@@ -944,6 +1003,7 @@ const requestChat = async (token) =>
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      'X-Site-Origin': window.location.origin,
       Authorization: 'Bearer ' + token
     },
     credentials: 'include',
@@ -1336,6 +1396,18 @@ onBeforeUnmount(() => {
     font-size: 14px;
     line-height: 1.6;
     white-space: pre-wrap;
+
+    :deep(.ai-msg-link) {
+      color: var(--el-color-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      word-break: break-all;
+      cursor: pointer;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
   }
 }
 
@@ -1715,14 +1787,13 @@ onBeforeUnmount(() => {
 }
 
 .ai-confirm-mask {
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 100;
-  border-radius: 12px;
+  z-index: 99999;
 }
 
 .ai-confirm-box {

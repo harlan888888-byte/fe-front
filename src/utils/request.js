@@ -20,6 +20,13 @@ const instance = axios.create({
 // 旧版 PHP 接口全部读取 php://input 中的 JSON
 export const post = (url, data = {}) => instance.post(url, data)
 export const get = (url, params) => instance.get(url, { params })
+// multipart 上传（头像等）
+// 注意：实例默认头是 application/json，axios 1.x 遇到「FormData + JSON 头」会把 FormData 序列化成 JSON，
+// 导致后端 $_FILES 为空，所以这里必须显式覆盖成 multipart/form-data（浏览器环境 axios 会再移除该头并自动补 boundary）
+export const upload = (url, formData) =>
+  instance.post(url, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  })
 
 // 刷新 access token：并发 401 时复用同一个刷新请求，避免重复刷新/轮换
 let refreshPromise = null

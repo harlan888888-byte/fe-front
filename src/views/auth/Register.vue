@@ -182,7 +182,7 @@ const verifyCode = async () => {
     const currentTimeStr = getTime(send_time, 5).replace(/[^0-9]/g, '')
     const lastSendTimeStr = lastSendTime?.replace(/[^0-9]/g, '') || ''
     if (lastSendTimeStr > currentTimeStr) {
-      const vRes = await ifVerification(email.value, verificationIpt.value)
+      const vRes = await ifVerification(email.value, verificationIpt.value, 'register')
       if (vRes.data === 'true') {
         step2.value = true
         ElMessage.success('注册成功，请继续完善信息！')

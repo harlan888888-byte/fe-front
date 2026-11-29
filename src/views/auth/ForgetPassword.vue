@@ -58,7 +58,7 @@ import {
   ifVerificationTime,
   sendEmail,
   deleteVerification,
-  ifVerification,
+  verifyResetCode,
   updatePassword
 } from '@/api/auth'
 
@@ -68,6 +68,7 @@ const verificationIpt = ref('')
 const step2 = ref(false)
 const password = ref('')
 const nextPassword = ref('')
+const resetToken = ref('')
 
 const countdown = ref(0)
 const timer = ref(null)
@@ -146,12 +147,13 @@ const verifyCode = async () => {
     const currentTimeStr = getTime(send_time, 5).replace(/[^0-9]/g, '')
     const lastSendTimeStr = lastSendTime?.replace(/[^0-9]/g, '') || ''
     if (lastSendTimeStr > currentTimeStr) {
-      const vRes = await ifVerification(email.value, verificationIpt.value)
-      if (vRes.data === 'true') {
+      const vRes = await verifyResetCode(email.value, verificationIpt.value)
+      if (vRes.data?.code === 0) {
+        resetToken.value = vRes.data.data?.reset_token || ''
         step2.value = true
         ElMessage.success('验证成功，请修改新的密码！')
       } else {
-        ElMessage.error('验证码有误，请输入正确的验证码！')
+        ElMessage.error(vRes.data?.message || '验证码有误，请输入正确的验证码！')
       }
     } else {
       ElMessage.error('验证码有误或超时，请留意邮箱地址、验证码是否正确或重新获取验证码！')
@@ -171,7 +173,7 @@ const updatePwd = async () => {
     return
   }
   try {
-    const res = await updatePassword(email.value, password.value)
+    const res = await updatePassword(email.value, password.value, resetToken.value)
     if (res.data === 'true') {
       ElMessage.success('密码修改成功！2秒后自动返回登录界面')
       setTimeout(() => router.push('/login'), 2000)

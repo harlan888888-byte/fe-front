@@ -22,10 +22,11 @@
         <ul class="ml_list_item">
           <li
             v-for="item in menuList"
-            :key="item.path"
+            :key="item.ai ? '__ai' : item.path"
             class="ml_li"
           >
-            <router-link :to="item.path" @click="handleClose">
+            <a v-if="item.ai" href="javascript:;" @click.prevent="restoreAiFab">AI 助手</a>
+            <router-link v-else :to="item.path" @click="handleClose">
               {{ item.label }}
               <span
                 v-if="item.path === '/messages' && chatStore.unreadTotal > 0"
@@ -38,14 +39,11 @@
               ></span>
             </router-link>
           </li>
-          <li class="ml_li">
-            <a href="javascript:;" @click.prevent="restoreAiFab">AI 助手</a>
-          </li>
         </ul>
 
         <div class="ml_login">
           <a v-if="!userStore.isLogin" href="javascript:;" class="ml_login_a" @click.prevent="openLogin">登录</a>
-          <button v-else class="ml_logout_btn" @click="handleLogout">退出登录</button>
+          <router-link v-else class="ml_profile_btn" to="/profile" @click="handleClose">个人中心</router-link>
         </div>
       </div>
     </div>
@@ -56,7 +54,7 @@
 import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore, useChatStore } from '@/stores'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 import { useLoginModal } from '@/composables/useLoginModal'
 import { useLogNotification } from '@/composables/useLogNotification'
 
@@ -73,6 +71,7 @@ const { logUpdate, checkLogUpdate } = useLogNotification()
 
 const menuList = [
   { label: '首页', path: '/tool' },
+  { label: 'AI 助手', ai: true },
   { label: 'fe专题区', path: '/feztheme' },
   { label: '技能模拟器', path: '/index' },
   { label: '小镇公告', path: '/notice' },
@@ -121,22 +120,6 @@ watch(
     if (open) checkLogUpdate()
   }
 )
-
-const handleLogout = async () => {
-  try {
-    await ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-      confirmButtonText: '退出',
-      cancelButtonText: '取消',
-      type: 'warning'
-    })
-  } catch (e) {
-    // 取消则不处理
-    return
-  }
-  handleClose()
-  await userStore.logout()
-  ElMessage.success('已退出登录')
-}
 </script>
 
 <style lang="scss" scoped>
@@ -263,21 +246,21 @@ const handleLogout = async () => {
     text-decoration: none;
   }
 
-  .ml_logout_btn {
+  .ml_profile_btn {
     display: block;
     width: 100%;
     box-sizing: border-box;
     padding: 8px 24px;
     font-size: 14px;
-    color: var(--primary-color);
-    background: #fff;
-    border: 1px solid var(--primary-color);
+    color: #fff;
+    background: var(--primary-color);
     border-radius: 20px;
-    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
   }
 
-  .ml_logout_btn:active {
-    background: #fff0f5;
+  .ml_profile_btn:active {
+    background: var(--primary-dark);
   }
 }
 </style>

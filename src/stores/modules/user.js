@@ -14,6 +14,8 @@ export const useUserStore = defineStore(
     const username = ref('')
     const userId = ref('')
     const nickname = ref('')
+    // 头像相对路径（img/avatar/xxx.png），空表示未设置
+    const headImage = ref('')
     const isLogin = ref(false)
     // access token 仅保存在内存，不写入 localStorage
     const accessToken = ref('')
@@ -25,6 +27,9 @@ export const useUserStore = defineStore(
       if (user.username) username.value = user.username
       if (user.user_id) userId.value = String(user.user_id)
       if (user.nickname || user.username) nickname.value = user.nickname || user.username
+      if (Object.prototype.hasOwnProperty.call(user, 'head_image')) {
+        headImage.value = user.head_image || ''
+      }
       isLogin.value = true
       if (username.value && userId.value) {
         storage.setLogin(username.value, userId.value)
@@ -104,15 +109,27 @@ export const useUserStore = defineStore(
       username.value = ''
       userId.value = ''
       nickname.value = ''
+      headImage.value = ''
       accessToken.value = ''
       isLogin.value = false
       storage.clearLogin()
+    }
+
+    // 个人中心保存后同步本地展示信息
+    const setProfile = (profile = {}) => {
+      if (typeof profile.nickname === 'string' && profile.nickname !== '') {
+        nickname.value = profile.nickname
+      }
+      if (typeof profile.head_image === 'string') {
+        headImage.value = profile.head_image
+      }
     }
 
     return {
       username,
       userId,
       nickname,
+      headImage,
       isLogin,
       accessToken,
       applySession,
@@ -120,6 +137,7 @@ export const useUserStore = defineStore(
       login,
       loadNickname,
       logout,
+      setProfile,
       clearUser: resetLocal
     }
   },
@@ -127,7 +145,7 @@ export const useUserStore = defineStore(
     persist: {
       // 只缓存展示信息，绝不持久化 token
       key: 'fe-user',
-      paths: ['username', 'userId', 'nickname', 'isLogin']
+      paths: ['username', 'userId', 'nickname', 'headImage', 'isLogin']
     }
   }
 )

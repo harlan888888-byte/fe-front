@@ -96,6 +96,13 @@ const routes = [
     component: () => import('@/views/message/Messages.vue'),
     meta: { layout: 'default', bodyClass: 'index_body', requiresAuth: true }
   },
+  // 个人中心（需登录）
+  {
+    path: '/profile',
+    name: 'Profile',
+    component: () => import('@/views/account/Profile.vue'),
+    meta: { title: '个人中心', layout: 'default', bodyClass: 'index_body', requiresAuth: true }
+  },
   // 游戏圈
   {
     path: '/live',

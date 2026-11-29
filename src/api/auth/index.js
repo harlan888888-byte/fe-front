@@ -24,9 +24,13 @@ export const sendEmail = (data) =>
 export const deleteVerification = (email) =>
   request.post('/verification/delete_verification', { email })
 
-// 校验验证码
-export const ifVerification = (email, verificationIpt) =>
-  request.post('/verification/if_verification', { email, verificationIpt })
+// 校验验证码（sendType：register / forget_password / forget_username）
+export const ifVerification = (email, verificationIpt, sendType = 'register') =>
+  request.post('/verification/if_verification', { email, verificationIpt, send_type: sendType })
+
+// 找回密码：校验验证码并换取一次性重置令牌
+export const verifyResetCode = (email, verificationIpt) =>
+  request.post('/account/verify_reset_code', { email, verificationIpt })
 
 // 登录图形验证码（失败多次后需要）
 export const getCaptcha = () =>
@@ -44,6 +48,6 @@ export const createUser = (params) =>
 export const getUsername = (email) =>
   request.post('/account/get_username', { email })
 
-// 更新密码
-export const updatePassword = (email, password) =>
-  request.post('/account/update_password', { email, password })
+// 更新密码（必须携带重置令牌）
+export const updatePassword = (email, password, resetToken) =>
+  request.post('/account/update_password', { email, password, reset_token: resetToken })

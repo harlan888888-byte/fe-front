@@ -4,8 +4,18 @@
     <div class="logo_nav" @click="goHome">
       <img src="/static/img/tool/index/logo.png" alt="">
     </div>
-    <div class="menu_logo_nav" @click="emit('open-mobile')">
-      <img src="/static/img/common/menu.svg" alt="">
+    <div class="m_top_right">
+      <div class="m_avatar" :class="{ has_image: !!userStore.headImage }" title="个人中心" @click="goProfile">
+        <img v-if="userStore.headImage" :src="'/static/' + userStore.headImage" alt="个人中心">
+        <span v-else-if="userStore.isLogin" class="m_avatar_text">{{ avatarInitial }}</span>
+        <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="8.5" r="3.6" />
+          <path d="M4.5 20c0-3.6 3.4-5.8 7.5-5.8s7.5 2.2 7.5 5.8" />
+        </svg>
+      </div>
+      <div class="menu_logo_nav" @click="emit('open-mobile')">
+        <img src="/static/img/common/menu.svg" alt="">
+      </div>
     </div>
   </div>
 
@@ -15,22 +25,37 @@
       <img src="/static/img/tool/index/logo.png" alt="">
     </div>
     <ul class="top_menu">
-      <li class="tool" :class="{ active: isNavActive(['/tool']) }">
-        <router-link to="/tool">首页</router-link>
-      </li>
-
       <li class="login" @mouseenter="showLoginMenu = true" @mouseleave="showLoginMenu = false">
         <a v-if="!userStore.isLogin" href="javascript:;" class="login_a" @click.prevent="openLogin">登录</a>
-        <a v-else href="javascript:;" class="login_a islogin">{{ userStore.nickname || userStore.username }}</a>
-        <img class="login_arrow" v-if="userStore.isLogin" src="/static/img/tool/index/navicon.png">
-        <div class="login_nav" v-show="showLoginMenu && userStore.isLogin">
-          <img class="login_nav_head" src="/static/img/index/username.png">
-          <div class="login_nav_a open_box">
-            <a class="user_manage" @click="ElMessage('账号管理模块正在开发ing，请持续关注~')">账号管理</a>
-            <div class="nav_split"></div>
-            <a class="user_exit" @click="handleLogout">退出</a>
+        <template v-else>
+          <div class="login_avatar" :class="{ has_image: !!userStore.headImage }" title="个人中心" @click="goProfile(); showLoginMenu = false">
+            <img v-if="userStore.headImage" :src="'/static/' + userStore.headImage" alt="头像">
+            <span v-else class="login_avatar_text">{{ avatarInitial }}</span>
           </div>
-        </div>
+          <!-- 面板内任意点击都收起 -->
+          <div class="login_nav" v-show="showLoginMenu" @click="showLoginMenu = false">
+            <img
+              v-if="userStore.headImage"
+              class="login_menu_head"
+              :src="'/static/' + userStore.headImage"
+              alt="头像"
+              @click="goProfile"
+            >
+            <span v-else class="login_menu_head login_menu_head_text" @click="goProfile">{{ avatarInitial }}</span>
+            <div class="login_menu_name" @click="goProfile">
+              {{ userStore.nickname || userStore.username }}
+            </div>
+            <div class="login_menu_links">
+              <router-link class="login_menu_link" to="/profile">个人中心</router-link>
+              <span class="login_menu_split"></span>
+              <a class="login_menu_link" @click="handleLogout">退出</a>
+            </div>
+          </div>
+        </template>
+      </li>
+
+      <li class="tool" :class="{ active: isNavActive(['/tool']) }">
+        <router-link to="/tool">首页</router-link>
       </li>
 
       <li class="feztheme" :class="{ active: isFezTheme }">
@@ -141,6 +166,16 @@ const goHome = () => {
   router.push('/tool')
 }
 
+// 移动端右上角头像：点击进入个人中心
+const goProfile = () => {
+  router.push('/profile')
+}
+
+const avatarInitial = computed(() => {
+  const name = userStore.nickname || userStore.username || ''
+  return name ? name.charAt(0).toUpperCase() : '?'
+})
+
 const handleLogout = async () => {
   await userStore.logout()
   ElMessage.success('已退出登录')
@@ -150,3 +185,183 @@ onMounted(() => {
   checkLogUpdate()
 })
 </script>
+
+<style scoped lang="scss">
+.m_top_right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 容器高度跟随内部图标，避免行内图片产生基线空隙 */
+.menu_logo_nav {
+  display: flex;
+  align-items: center;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
+.m_avatar {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-dark);
+  background: var(--primary-light);
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &.has_image {
+    background: #fff;
+  }
+}
+
+.m_avatar_text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* PC端导航：登录后以头像作为账号入口 */
+.login {
+  display: flex;
+  align-items: center;
+}
+
+/* 下拉面板固定在导航项正下方（li 变 flex 后静态位置会跑到中间），并水平居中于按钮 */
+.login_nav {
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: auto;
+  padding: 16px 0 14px;
+  line-height: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  border-radius: 0 0 12px 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.login_avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+  border-radius: 50%;
+  overflow: hidden;
+  color: #fff;
+  background: var(--bg-gradient);
+  box-shadow: 0 4px 10px rgba(212, 122, 168, 0.35);
+  transition: box-shadow 0.2s ease;
+
+  &:hover {
+    box-shadow: 0 6px 14px rgba(212, 122, 168, 0.5);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* 有头像时底色改白，避免透明 png/webp 透出粉色渐变 */
+  &.has_image {
+    background: #fff;
+  }
+}
+
+.login_avatar_text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* 面板顶部头像（无头像时显示昵称首字母） */
+.login_menu_head {
+  position: static;
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  cursor: pointer;
+}
+
+.login_menu_head_text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--bg-gradient);
+}
+
+.login_menu_name {
+  max-width: 160px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--primary);
+  }
+}
+
+/* 个人中心 | 退出 左右并排 */
+.login_menu_links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.login_menu_link {
+  font-size: 13px;
+  color: #666 !important;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--primary) !important;
+  }
+}
+
+.login_menu_split {
+  width: 1px;
+  height: 12px;
+  background: #dcdcdc;
+}
+</style>

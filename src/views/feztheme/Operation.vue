@@ -1,4 +1,4 @@
-﻿﻿<template>
+﻿﻿﻿﻿<template>
   <div class="main_content_div">
     <ul class="top_tab_div">
       <li class="this_li">按键说明</li>
