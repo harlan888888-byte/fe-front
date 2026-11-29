@@ -7,24 +7,28 @@
     <div class="content_div">
       <div class="content_tip">道具合成表 （数据更新于：2024年3月13日）</div>
 
-      <table border="1" cellspacing="1" bordercolor="black" cellpadding="2" width="1100" bgcolor="#ffeddf" align="center">
-        <tbody>
-          <tr align="center">
-            <th width="60" class="t_type">类别</th>
-            <th min-width="100" class="t_before">所需道具</th>
-            <th min-width="100" class="t_after">产出道具</th>
-            <th min-width="100" class="t_notes">道具说明</th>
-            <th min-width="100" class="t_npc">NPC</th>
-          </tr>
-          <tr v-for="(item, idx) in synthesisList" :key="idx">
-            <td class="t_type">{{ item.type }}</td>
-            <td class="t_before">{{ item.before }}</td>
-            <td class="t_after">{{ item.after }}</td>
-            <td class="t_notes">{{ item.notes }}</td>
-            <td class="t_npc">{{ item.npc }}</td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="table_card">
+        <table class="synthesis_table">
+          <thead>
+            <tr>
+              <th class="t_type">类别</th>
+              <th class="t_before">所需道具</th>
+              <th class="t_after">产出道具</th>
+              <th class="t_notes">道具说明</th>
+              <th class="t_npc">NPC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, idx) in synthesisList" :key="idx">
+              <td class="t_type">{{ item.type }}</td>
+              <td class="t_before">{{ item.before }}</td>
+              <td class="t_after">{{ item.after }}</td>
+              <td class="t_notes">{{ item.notes }}</td>
+              <td class="t_npc">{{ item.npc }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <div class="table_notes">"莫尔塔的银剪"、"诺娜的银线"、"卡沛拉的水"以及各种"强化石"均可在首都道具店购买。</div>
 

@@ -913,8 +913,8 @@ onBeforeUnmount(() => {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px 16px;
-  padding: 16px 22px;
+  gap: 22px 20px;
+  padding: 18px 24px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.35);

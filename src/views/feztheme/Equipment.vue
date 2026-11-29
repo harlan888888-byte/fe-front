@@ -1,4 +1,4 @@
-﻿<template>
+﻿﻿<template>
   <div class="main_content_div">
     <ul class="top_tab_div">
       <li
@@ -16,21 +16,15 @@
       <template v-for="cat in visibleCategories" :key="cat.key">
         <div class="title_text">{{ cat.label }}装备</div>
         <div class="table">
-          <table
-            width="400"
-            border="1"
-            cellpadding="0"
-            cellspacing="1"
-            bordercolor="rgb(254, 154, 65)"
-            bgcolor="#ffeddf"
-            style="border-color: rgb(254, 154, 65)"
-          >
-            <tbody>
+          <table class="equipment_table">
+            <thead>
               <tr>
                 <th>装备名称</th>
                 <th>可穿戴等级</th>
                 <th>可掉落装备的怪物</th>
               </tr>
+            </thead>
+            <tbody>
               <tr v-for="(item, i) in cat.items" :key="i">
                 <td>{{ item.name }}</td>
                 <td>{{ item.level }}</td>

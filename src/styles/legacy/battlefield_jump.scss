@@ -1,11 +1,17 @@
+/* 提示条：与道具合成页一致（背景 + 文字色） */
+.content_tip {
+    background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
+    color: #b23a68;
+}
+
 .table_content {
     display: block;
-    width: fit-content;
+    width: 100%;
     max-width: 100%;
     margin: 0 auto;
     background: #fff;
     border-radius: 12px;
-    padding: 8px;
+    padding: 14px;
     box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
     border: 1px solid #f2eef1;
     overflow-x: auto;
@@ -16,46 +22,43 @@
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: 12px;
+    font-size: 14px;
     color: #4a4f57;
 
     th,
     td {
         &:nth-child(1) {
-            min-width: 150px;
+            min-width: 260px;
         }
 
         &:nth-child(2) {
-            min-width: 140px;
+            min-width: 240px;
         }
 
         &:nth-child(3) {
-            min-width: 110px;
+            min-width: 160px;
         }
+    }
+
+    /* 渐变放在整行上，避免每个 th 各自渐变导致颜色断层（与基本操作表格一致） */
+    thead tr {
+        background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
     }
 
     th {
-        padding: 9px 20px;
-        background: linear-gradient(180deg, #fde7f0, #fad2e2);
+        padding: 14px 24px;
+        background: transparent;
         color: #b23a68;
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 600;
         text-align: left;
         white-space: nowrap;
-        border-bottom: 1px solid #f6c9dc;
-
-        &:first-child {
-            border-radius: 8px 0 0 0;
-        }
-
-        &:last-child {
-            border-radius: 0 8px 0 0;
-        }
+        border-bottom: 1px solid #eab9cf;
     }
 
     td {
-        padding: 10px 20px;
-        border-bottom: 1px solid #f3f4f6;
+        padding: 16px 24px;
+        border-bottom: 1px solid #e2e6ec;
         vertical-align: middle;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -106,20 +109,20 @@
 .video_link {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
+    gap: 6px;
+    padding: 7px 16px;
     border-radius: 999px;
     background: #fdeef5;
     border: 1px solid #f8d3e3;
     color: #d6336c;
-    font-size: 11px;
+    font-size: 13px;
     line-height: 1;
     text-decoration: none;
     transition: all .2s;
 
     .video_ico {
-        width: 10px;
-        height: 10px;
+        width: 14px;
+        height: 14px;
         flex: none;
         fill: currentColor;
     }
@@ -139,11 +142,11 @@
     }
 
     .jump_table {
-        font-size: 11px;
+        font-size: 12px;
 
         th,
         td {
-            padding: 8px 10px;
+            padding: 10px 12px;
         }
 
         /* 窄屏去掉列最小宽度，交给横向滚动 */

@@ -7,6 +7,79 @@
     text-align: center;
 }
 
+/* 提示条：只加背景色，其他属性保持原样 */
+.synthesis_page .content_tip {
+    background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
+    color: #b23a68;
+}
+
+/* 道具合成表：白色卡片 + 整行渐变表头，与基本操作 / 战场跳点表格保持一致 */
+.synthesis_page .table_card {
+    max-width: 1300px;
+    margin: 0 auto 30px;
+    padding: 10px;
+    background: #fff;
+    border: 1px solid #f2eef1;
+    border-radius: 12px;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+    overflow-x: auto;
+}
+
+.synthesis_page .synthesis_table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    color: #4a4f57;
+
+    thead tr {
+        background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
+    }
+
+    th {
+        padding: 12px 18px;
+        background: transparent;
+        color: #b23a68;
+        font-weight: 600;
+        border-bottom: 1px solid #eab9cf;
+    }
+
+    td {
+        padding: 12px 18px;
+        border-bottom: 1px solid #e2e6ec;
+        vertical-align: middle;
+    }
+
+    tbody tr {
+        transition: background-color .18s;
+
+        &:nth-child(even) td {
+            background: #fcfcfd;
+        }
+
+        &:hover td {
+            background: #fff5f9;
+        }
+
+        &:last-child td {
+            border-bottom: none;
+        }
+    }
+
+    .t_type {
+        min-width: 90px;
+        font-weight: 600;
+        color: #2f3338;
+    }
+
+    .t_before,
+    .t_after,
+    .t_notes,
+    .t_npc {
+        min-width: 150px;
+    }
+}
+
 .synthesis_page table {
     font-size: 14px;
     margin-bottom: 30px;

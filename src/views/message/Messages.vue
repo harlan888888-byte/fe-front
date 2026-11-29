@@ -93,7 +93,8 @@
           <div class="chat-notice-item"><span class="chat-notice-no">3.</span><span>禁止辱骂、人身攻击、色情低俗、违法违规内容，禁止冒充管理员或他人。</span></div>
           <div class="chat-notice-item"><span class="chat-notice-no">4.</span><span>请勿点击陌生人发来的可疑链接，谨防账号被盗。</span></div>
           <div class="chat-notice-item"><span class="chat-notice-no">5.</span><span>包含但不限于以上违规行为，将会受到聊天封禁处理。</span></div>
-          <div class="chat-notice-item"><span class="chat-notice-no">6.</span><span>如有疑问，请联系校长或管理员。</span></div>
+          <div class="chat-notice-item"><span class="chat-notice-no">6.</span><span>管理员不会向你索要账号、密码等个人信息，请谨防冒充管理员的诈骗。</span></div>
+          <div class="chat-notice-item"><span class="chat-notice-no">7.</span><span>如有疑问，请联系校长或管理员。</span></div>
         </div>
         <template #footer>
           <el-button type="primary" @click="noticeVisible = false">我知道了</el-button>

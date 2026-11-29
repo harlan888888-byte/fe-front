@@ -19,6 +19,7 @@ import AppRightBar from '@/components/layout/AppRightBar.vue'
 import MobileMenu from '@/components/layout/MobileMenu.vue'
 import { useUserStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
+import { isPageNeedLogin, loadPageNameMap, syncPageNeedLogin } from '@/utils/pageVisit'
 
 const mobileMenuVisible = ref(false)
 const isMobile = ref(false)
@@ -36,13 +37,17 @@ const authBlocked = ref(false)
 let prompting = false
 
 const checkAuth = async () => {
-  if (!route.meta.requiresAuth || userStore.isLogin) {
+  if (route.meta.requiresAuth) authBlocked.value = true
+  // 登录要求以后台「前台页面」配置为准
+  await loadPageNameMap()
+  await syncPageNeedLogin()
+  if (!isPageNeedLogin(route) || userStore.isLogin) {
     authBlocked.value = false
     return
   }
   authBlocked.value = true
   await userStore.bootstrap()
-  if (userStore.isLogin || !route.meta.requiresAuth) {
+  if (userStore.isLogin || !isPageNeedLogin(route)) {
     authBlocked.value = false
     return
   }

@@ -7,6 +7,8 @@
     </component>
     <!-- 全局登录弹窗单例 —— 任意页面都能触发 -->
     <LoginModal />
+    <!-- 全局 AI 助手（登录后使用） -->
+    <AiChatWidget />
   </el-config-provider>
 </template>
 
@@ -20,6 +22,7 @@ import FezLayout from '@/views/layout/FezLayout.vue'
 import SkillLayout from '@/views/layout/SkillLayout.vue'
 import BlankLayout from '@/views/layout/BlankLayout.vue'
 import LoginModal from '@/components/auth/LoginModal.vue'
+import AiChatWidget from '@/components/ai/AiChatWidget.vue'
 import { useUserStore, useChatStore } from '@/stores'
 import { recordAccessInfo } from '@/api/common'
 import { getToday, getTodayStr, getCurrentTime, storage } from '@/utils/legacy'

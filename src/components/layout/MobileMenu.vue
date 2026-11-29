@@ -38,6 +38,9 @@
               ></span>
             </router-link>
           </li>
+          <li class="ml_li">
+            <a href="javascript:;" @click.prevent="restoreAiFab">AI 助手</a>
+          </li>
         </ul>
 
         <div class="ml_login">
@@ -99,6 +102,18 @@ const greeting = computed(() => {
 
 const handleClose = () => emit('update:modelValue', false)
 
+// 找回被长按隐藏的 AI 悬浮按钮
+const restoreAiFab = () => {
+  try {
+    window.localStorage.removeItem('ai_fab_hidden')
+  } catch (e) {
+    // 忽略存储异常
+  }
+  window.dispatchEvent(new Event('ai-fab-restore'))
+  handleClose()
+  ElMessage.success('AI 助手图标已重新显示')
+}
+
 // 每次打开移动端菜单时刷新一次日志红点状态
 watch(
   () => props.modelValue,
@@ -131,8 +146,8 @@ const handleLogout = async () => {
   display: flex;
   flex-direction: column;
 }
-
 .ml_top {
+  flex-shrink: 0;
   padding: 16px;
   background: var(--primary-color);
   color: #fff;
@@ -158,13 +173,19 @@ const handleLogout = async () => {
 
 .ml_list_box {
   flex: 1;
-  overflow-y: auto;
-  padding: 12px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
 
+/* 列表单独滚动，登录/退出固定在底部 */
 .ml_list_item {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   list-style: none;
-  padding: 0;
+  padding: 0 12px 12px;
   margin: 0;
 }
 
@@ -225,8 +246,10 @@ const handleLogout = async () => {
 }
 
 .ml_login {
-  margin-top: 20px;
+  flex-shrink: 0;
   padding: 12px;
+  border-top: 1px solid #f0f0f0;
+  background: #fff;
   text-align: center;
 
   .ml_login_a {

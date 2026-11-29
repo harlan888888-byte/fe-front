@@ -193,6 +193,10 @@ body {
 .el-overlay {
   z-index: 99999998 !important;
 }
+/* 图片预览浮层：默认 z-index 只有 2000，会被固定导航栏（9999）挡住 */
+.el-image-viewer__wrapper {
+  z-index: 99999999 !important;
+}
 
 /* 移动端适配：覆盖旧 CSS 中的 min-width */
 @media screen and (max-width: 800px) {

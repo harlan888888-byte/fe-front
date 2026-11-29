@@ -26,6 +26,7 @@ import FezLeftNav from '@/components/layout/FezLeftNav.vue'
 import MobileMenu from '@/components/layout/MobileMenu.vue'
 import { useUserStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
+import { isPageNeedLogin, loadPageNameMap, syncPageNeedLogin } from '@/utils/pageVisit'
 
 // 收起状态由收起按钮切换；收起后鼠标移入时临时展开
 const navCollapsed = ref(false)
@@ -56,14 +57,18 @@ const authBlocked = ref(false)
 let prompting = false
 
 const checkAuth = async () => {
-  if (!route.meta.requiresAuth || userStore.isLogin) {
+  if (route.meta.requiresAuth) authBlocked.value = true
+  // 登录要求以后台「前台页面」配置为准
+  await loadPageNameMap()
+  await syncPageNeedLogin()
+  if (!isPageNeedLogin(route) || userStore.isLogin) {
     authBlocked.value = false
     return
   }
   // 先挡住内容，等登录态恢复结果，避免未登录访客看到页面内容
   authBlocked.value = true
   await userStore.bootstrap()
-  if (userStore.isLogin || !route.meta.requiresAuth) {
+  if (userStore.isLogin || !isPageNeedLogin(route)) {
     authBlocked.value = false
     return
   }

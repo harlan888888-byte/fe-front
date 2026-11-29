@@ -44,7 +44,14 @@
           <template v-if="mapList.length">
             <div v-for="(item, idx) in mapList" :key="idx" class="map_div">
               <div class="map_img">
-                <img :src="`/static/img/map/${item.map_name}.png`" alt="" @click="enlargeImg(item.map_name)">
+                <el-image
+                  :src="`/static/img/map/${item.map_name}.png`"
+                  :preview-src-list="[`/static/img/map/${item.map_name}.png`]"
+                  :initial-index="0"
+                  fit="contain"
+                  preview-teleported
+                  hide-on-click-modal
+                />
               </div>
               <div class="map_name">{{ item.map_name }}</div>
               <div class="continent_name">{{ item.continent }}</div>
@@ -155,10 +162,6 @@ const onClear = () => {
   liveSearch.reset()
 }
 
-const enlargeImg = (mapName) => {
-  window.open(`/static/img/map/${mapName}.png`)
-}
-
 const onScroll = () => {
   if (loading.value || !hasMore.value) return
   const scrollTop = window.scrollY
@@ -183,4 +186,17 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 @import '@/styles/legacy/map.scss';
+
+/* el-image 预览容器：占满 map_img，保持原图片尺寸与放大光标 */
+.map_img :deep(.el-image) {
+  width: 100%;
+  height: 100%;
+  cursor: zoom-in;
+}
+
+.map_img :deep(.el-image__inner) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 </style>

@@ -209,7 +209,7 @@ const BASE = import.meta.env.BASE_URL
 const ASSET_VER = '20261126e'
 // viewer 单独版本号：避免改动它时让用户重新下载 5MB 的 jp_index.js
 const VIEWER_VER = '20261129c'
-const VIEWER_VER_CN = '20261129c'
+const VIEWER_VER_CN = '20261129d'
 const SCRIPTS = IS_JP
   ? [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,

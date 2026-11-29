@@ -172,7 +172,6 @@
                   <button
                     class="cv_play_btn"
                     :class="{ on: playingKey === clip.f }"
-                    :title="clip.f"
                     @click="playClip(clip)"
                   >
                     {{ playingKey === clip.f ? '❚❚' : '▶' }}
@@ -478,6 +477,7 @@ onMounted(() => {
 .cv_play_btn {
   width: 28px;
   height: 28px;
+  padding: 0;
   border: 1px solid #fb7299;
   border-radius: 50%;
   background: #fff;
@@ -485,10 +485,13 @@ onMounted(() => {
   cursor: pointer;
   font-size: 12px;
   line-height: 1;
+  // ▶ 字形视觉重心偏左，整体往右挪一点；❚❚ 本身居中，不偏移
+  text-indent: 2px;
 
   &.on {
     background: #fb7299;
     color: #fff;
+    text-indent: 0;
   }
 }
 
@@ -574,6 +577,7 @@ onMounted(() => {
 
     &.on {
       background: #4a7fc1;
+      color: #fff;
     }
   }
 

@@ -1,4 +1,4 @@
-﻿<template>
+﻿﻿<template>
   <div class="main_content_div">
     <ul class="top_tab_div">
       <li class="this_li">按键说明</li>
@@ -6,23 +6,21 @@
 
     <div class="content_div">
       <div class="content_tip">
-        按键位置(默认)，如需修改键位请点击<a href="/key" style="color: yellow;">键位修改</a>
+        按键位置(默认)，如需修改键位请点击<a href="/key" style="color: blue;">键位修改</a>
       </div>
 
       <div class="table">
-        <table
-          width="750"
-          border="1"
-          cellpadding="0"
-          cellspacing="1"
-          bordercolor="#fff8f2"
-          bgcolor="#fe9a41"
-          align="center"
-        >
+        <table class="operation_table">
+          <thead>
+            <tr>
+              <th class="col_action">功能</th>
+              <th class="col_key">按键</th>
+            </tr>
+          </thead>
           <tbody>
-            <tr v-for="row in keyList" :key="row.action" align="center">
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">{{ row.action }}</td>
-              <td bordercolor="#ffeddf" bgcolor="#ffeddf">{{ row.key }}</td>
+            <tr v-for="row in keyList" :key="row.action">
+              <td class="col_action">{{ row.action }}</td>
+              <td class="col_key">{{ row.key }}</td>
             </tr>
           </tbody>
         </table>
@@ -92,4 +90,93 @@ const keyList = [
 
 <style scoped lang="scss">
 @import '@/styles/legacy/country.scss';
+
+/* 提示条：与道具合成页一致（背景 + 文字色） */
+.content_tip {
+  background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
+  color: #b23a68;
+}
+
+/* 按键说明表格：卡片 + 粉色表头，与专题区其他列表保持同一套视觉 */
+.table {
+  max-width: 550px;
+  margin: 0 auto;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #f2eef1;
+  border-radius: 12px;
+  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.operation_table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 14px;
+  color: #4a4f57;
+
+  /* 渐变放在整行上，避免每个 th 各自渐变导致颜色断层 */
+  thead tr {
+    background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
+  }
+
+  th {
+    padding: 12px 20px;
+    background: transparent;
+    color: #b23a68;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #eab9cf;
+  }
+
+  td {
+    padding: 10px 20px;
+    border-bottom: 1px solid #e2e6ec;
+    vertical-align: middle;
+  }
+
+  tbody tr {
+    transition: background-color 0.18s;
+
+    &:nth-child(even) td {
+      background: #fcfcfd;
+    }
+
+    &:hover td {
+      background: #fff5f9;
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  .col_action {
+    width: 42%;
+    font-weight: 600;
+    color: #2f3338;
+  }
+
+  .col_key {
+    color: #d6336c;
+  }
+}
+
+@media (max-width: 768px) {
+  .table {
+    padding: 6px;
+    border-radius: 10px;
+  }
+
+  .operation_table {
+    font-size: 12px;
+
+    th,
+    td {
+      padding: 8px 12px;
+    }
+  }
+}
 </style>

@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { loadPageNameMap, syncPageNeedLogin, isPageDisabledName } from '@/utils/pageVisit'
 
 const routes = [
   {
@@ -359,10 +360,16 @@ const routes = [
     path: '/:pathMatch(.*)\\.html',
     redirect: (to) => '/' + to.params.pathMatch
   },
-  // 404
+  // 404（含后台停用的页面）
+  {
+    path: '/404',
+    name: 'NotFound',
+    component: () => import('@/views/error/NotFound.vue'),
+    meta: { layout: 'blank' }
+  },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/tool'
+    redirect: '/404'
   }
 ]
 
@@ -372,6 +379,17 @@ const router = createRouter({
   scrollBehavior() {
     return { top: 0 }
   }
+})
+
+// 后台停用的前台页面：站内跳转也走 404（直接访问/刷新由服务端 spa_entry.php 返回真 404）
+router.beforeEach(async (to) => {
+  if (to.path === '/404') return true
+  await loadPageNameMap()
+  await syncPageNeedLogin()
+  if (isPageDisabledName(to.name)) {
+    return { path: '/404', replace: true }
+  }
+  return true
 })
 
 export default router

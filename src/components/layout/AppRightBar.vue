@@ -39,12 +39,18 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { View, Hide } from '@element-plus/icons-vue'
 
 const route = useRoute()
+const router = useRouter()
+// 首屏路由尚未解析时 route.path 还是 '/'，先不显示，避免非首页刷新时闪一下
+const routeReady = ref(false)
+router.isReady().then(() => {
+  routeReady.value = true
+})
 // 樱花开关仅在首页显示
-const showSakura = computed(() => route.path === '/tool' || route.path === '/')
+const showSakura = computed(() => routeReady.value && (route.path === '/tool' || route.path === '/'))
 
 // 樱花特效开关（localStorage 记忆 + 自定义事件通知首页 Tool.vue）
 const sakuraOn = ref(localStorage.getItem('sakura_enabled') !== '0')
@@ -145,7 +151,7 @@ onUnmounted(() => {
 .rb-sakura-btn {
   position: fixed;
   right: 20px;
-  bottom: 176px;
+  bottom: 232px;
   width: 44px;
   height: 44px;
   background: #fff;

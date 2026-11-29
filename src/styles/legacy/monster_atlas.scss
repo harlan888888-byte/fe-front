@@ -1,9 +1,114 @@
-td img {
-    width: 300px;
-    height: 350px;
+/* 怪物图鉴：白色卡片 + 左侧渐变标签列，图片可点击放大预览 */
+.monster_card {
+    width: min(760px, 100%);
+    margin: 0 auto 24px;
+    background: linear-gradient(160deg, #fde7ef 0%, #f3e8ff 60%, #e6f4ff 100%) top left / 130px 100% no-repeat, #fff;
+    border: 1px solid #f2eef1;
+    border-radius: 12px;
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.06);
+    overflow: hidden;
 }
 
-td {
-    letter-spacing: 2px;
-    line-height: 24px;
+.monster_row {
+    display: flex;
+    align-items: stretch;
+    border-bottom: 1px solid #e2e6ec;
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.monster_label {
+    flex: 0 0 130px;
+    width: 130px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 10px;
+    background: transparent;
+    color: #b23a68;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 22px;
+    letter-spacing: 1px;
+    text-align: center;
+}
+
+.monster_value {
+    flex: 1;
+    min-width: 0;
+    padding: 14px 18px;
+    color: #4a4f57;
+    font-size: 14px;
+    line-height: 26px;
+    letter-spacing: 1px;
+    word-break: break-word;
+}
+
+.monster_media {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-start;
+    padding: 10px;
+}
+
+.monster_img {
+    height: 350px;
+    cursor: zoom-in;
+
+    :deep(.el-image__inner) {
+        width: auto;
+        height: 100%;
+    }
+}
+
+.boss_hint {
+    margin-bottom: 18px;
+    color: #8a8f99;
+    font-size: 14px;
+    text-align: center;
+}
+
+.boss_card {
+    width: min(980px, 100%);
+    background: #fff;
+}
+
+.boss_title {
+    padding: 12px 18px;
+    background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
+    color: #b23a68;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    border-bottom: 1px solid #eab9cf;
+}
+
+.boss_media {
+    display: flex;
+    justify-content: flex-start;
+    padding: 14px;
+    border-bottom: 1px solid #e2e6ec;
+}
+
+.boss_img {
+    height: 350px;
+    cursor: zoom-in;
+
+    :deep(.el-image__inner) {
+        width: auto;
+        height: 100%;
+    }
+}
+
+.boss_text {
+    padding: 16px 20px;
+    color: #4a4f57;
+    font-size: 14px;
+    line-height: 26px;
+    letter-spacing: 1px;
+    word-break: break-word;
 }

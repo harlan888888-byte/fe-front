@@ -25,8 +25,11 @@ td {
     padding-bottom: 50px;
 }
 
+/* 键位页沿用深色底，文字保持白色（不跟随全局 .content_tip 的浅色文字） */
 .content_tip {
-    margin-bottom: 10px
+    margin-bottom: 10px;
+    background: linear-gradient(160deg, rgba(56, 75, 99, 0.92), rgba(38, 52, 69, 0.9) 60%, rgba(31, 45, 61, 0.9));
+    color: #fff;
 }
 
 .region_title {
@@ -378,7 +381,7 @@ td {
     height: 450px;
     left: 400px;
     top: 140px;
-    background: rgba(18, 22, 30, 0.78);
+    background: rgb(0 0 0 / 78%);
     backdrop-filter: blur(14px) saturate(160%);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.22);

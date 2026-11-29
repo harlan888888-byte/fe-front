@@ -14,66 +14,51 @@
       <div class="content_tip">怪物图鉴 - {{ currentMonster.tabName }}</div>
 
       <template v-if="currentMonster.type === 'normal'">
-        <table border="1" cellpadding="0" cellspacing="1" bordercolor="#fff8f2" bgcolor="#fe9a41" align="center">
-          <tbody>
-            <tr align="center" bordercolor="#ffeddf" bgcolor="#ffeddf">
-              <td bgcolor="#ffc79b" width="20">{{ currentMonster.name }}</td>
-              <td width="300"><img align="right" :src="currentMonster.img"></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table border="1" cellpadding="0" cellspacing="1" bordercolor="#fff8f2" bgcolor="#fe9a41" align="center">
-          <tbody>
-            <tr align="center" bordercolor="#ffeddf" bgcolor="#ffeddf">
-              <td bgcolor="#ffc79b" width="20">掉落品</td>
-              <td width="300">{{ currentMonster.drops }}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <table border="1" cellpadding="0" cellspacing="1" bordercolor="#fff8f2" bgcolor="#fe9a41" align="center">
-          <tbody>
-            <tr align="center" bordercolor="#ffeddf" bgcolor="#ffeddf">
-              <td bgcolor="#ffc79b" width="20">系列怪物</td>
-              <td width="300">
-                <span v-for="(line, idx) in currentMonster.series" :key="idx">
-                  {{ line }}<br v-if="idx < currentMonster.series.length - 1">
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="monster_card">
+          <div class="monster_row">
+            <div class="monster_label">{{ currentMonster.name }}</div>
+            <div class="monster_media">
+              <el-image
+                class="monster_img"
+                :src="currentMonster.img"
+                :preview-src-list="[currentMonster.img]"
+                preview-teleported
+                hide-on-click-modal
+                fit="contain"
+              />
+            </div>
+          </div>
+          <div class="monster_row">
+            <div class="monster_label">掉落品</div>
+            <div class="monster_value">{{ currentMonster.drops }}</div>
+          </div>
+          <div class="monster_row">
+            <div class="monster_label">系列怪物</div>
+            <div class="monster_value">{{ currentMonster.series.filter(Boolean).join(' / ') }}</div>
+          </div>
+        </div>
       </template>
 
       <template v-else>
-        <div style="text-align: center;margin-bottom: 18px;">BOSS数据持续更新ing...</div>
-        <table
-          v-for="(boss, idx) in currentMonster.bosses"
-          :key="idx"
-          border="1"
-          cellpadding="0"
-          cellspacing="1"
-          bordercolor="#fff8f2"
-          bgcolor="#fe9a41"
-          align="center"
-          style="margin-bottom: 50px"
-        >
-          <tbody>
-            <tr align="center" bordercolor="#ffeddf" bgcolor="#ffeddf">
-              <td bgcolor="#ffc79b" width="20">{{ boss.name }}</td>
-              <td width="300"><img align="right" :src="boss.img" style="width: 500px;height:auto"></td>
-            </tr>
-            <tr align="center" bordercolor="#ffeddf" bgcolor="#ffeddf">
-              <td bgcolor="#ffc79b" width="18">关于怪物</td>
-              <td width="300">
-                <span v-for="(line, lineIdx) in boss.lines" :key="lineIdx">
-                  {{ line }}<br v-if="lineIdx < boss.lines.length - 1">
-                </span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="boss_hint">BOSS数据持续更新ing...</div>
+        <div v-for="(boss, idx) in currentMonster.bosses" :key="idx" class="monster_card boss_card">
+          <div class="boss_title">{{ boss.name }}</div>
+          <div class="boss_media">
+            <el-image
+              class="boss_img"
+              :src="boss.img"
+              :preview-src-list="[boss.img]"
+              preview-teleported
+              hide-on-click-modal
+              fit="contain"
+            />
+          </div>
+          <div class="boss_text">
+            <span v-for="(line, lineIdx) in boss.lines" :key="lineIdx">
+              {{ line }}<br v-if="lineIdx < boss.lines.length - 1">
+            </span>
+          </div>
+        </div>
       </template>
 
       <div class="content_bottom"></div>
@@ -100,7 +85,7 @@ const monsters = [
     id: 'dijing',
     tabName: '地精/侏儒',
     type: 'normal',
-    name: '地精<br>/侏儒',
+    name: '地精/侏儒',
     img: '/static/img/monster_atlas/dijing.png',
     drops: '肉片/炼金的秘法/面包/低效精力剂/地精之书',
     series: ['地精新兵', '地精盗贼', '地精守卫', '地精法师', '地精首领', '', '侏儒', '侏儒游侠', '侏儒战士', '侏儒法师', '侏儒领主']

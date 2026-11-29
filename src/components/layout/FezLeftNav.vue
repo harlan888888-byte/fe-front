@@ -117,13 +117,10 @@ const navGroups = [
     children: [
       { path: '/operation', label: '基本操作', icon: markRaw(Mouse) },
       { path: '/key', label: '键位修改', icon: markRaw(Operation) },
-      { path: '/map', label: '地图图鉴', icon: markRaw(MapLocation) },
       { path: '/npclocation', label: 'NPC分布', icon: markRaw(Location) },
       { path: '/synthesis', label: '道具合成', icon: markRaw(Connection) },
       { path: '/equipment', label: '装备掉落', icon: markRaw(Box) },
-      { path: '/monster', label: '野怪分布', icon: markRaw(Aim) },
-      { path: '/monster_atlas', label: '怪物图鉴', icon: markRaw(Collection) },
-      { path: '/special_exchange', label: '特殊交换', icon: markRaw(Switch) }
+      { path: '/monster', label: '野怪分布', icon: markRaw(Aim) }
     ]
   },
   {
@@ -135,13 +132,16 @@ const navGroups = [
     ]
   },
   {
-    title: '物品图鉴',
+    title: '图鉴大全',
     icon: markRaw(Suitcase),
     children: [
       { path: '/equip', label: '防具图鉴', icon: markRaw(ClothesIcon) },
       { path: '/equip_preview', label: '装备预览(国服)', icon: markRaw(Box) },
       { path: '/equip_preview_jp', label: '装备预览(日服)', icon: markRaw(Box) },
-      { path: '/pet_preview', label: '宠物预览', icon: markRaw(PetsIcon) }
+      { path: '/pet_preview', label: '宠物预览', icon: markRaw(PetsIcon) },
+      { path: '/map', label: '地图图鉴', icon: markRaw(MapLocation) },
+      { path: '/monster_atlas', label: '怪物图鉴', icon: markRaw(Collection) },
+      { path: '/special_exchange', label: '特殊交换', icon: markRaw(Switch) }
     ]
   },
   {
