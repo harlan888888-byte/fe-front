@@ -74,7 +74,12 @@
               <span class="ai-thinking-text">正在思考</span>
             </span>
           </div>
-          <div v-else class="ai-msg-content">{{ msg.content }}</div>
+          <div
+            v-else
+            class="ai-msg-content"
+            v-html="renderContent(msg.content)"
+            @click="onContentClick"
+          ></div>
         </div>
 
         <div
