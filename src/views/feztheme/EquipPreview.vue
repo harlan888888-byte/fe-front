@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
 <div class="equip_preview_page">
 	<div class="equip_preview">
 		<div class="pane" id="left">
@@ -35,7 +35,7 @@
 				<button class="btn" type="button" @click="openWardrobe">我的衣橱</button>
 			</div>
 			<div id="search"><input type="search" id="q" placeholder="搜索装备名">
-				<div class="frow"><select id="slotF"></select><label class="chk"><input type="checkbox" id="sexOnly" checked>当前性别</label></div>
+				<div class="frow"><select id="slotF"></select><label class="chk"><input type="checkbox" id="sexOnly" checked>当前性别</label><label class="chk"><input type="checkbox" id="setOnly">只看套装</label></div>
 			</div>
 			<div class="cnt" id="cnt"></div>
 			<div id="res"></div>
@@ -48,6 +48,7 @@
 			<div class="wd-head-ops">
 				<button class="btn sm" type="button" @click="openCatDialog">编辑分类</button>
 				<button class="btn sm" type="button" @click="openSaveDialog()">保存造型</button>
+				<button class="btn sm" type="button" @click="copyWardrobe">复制衣橱到{{ IS_JP ? '国服' : '日服' }}</button>
 				<button class="btn sm fill" type="button" @click="closeWardrobe">关闭</button>
 			</div>
 		</div>
@@ -57,25 +58,40 @@
 				<div class="wd-search">
 					<input v-model="wd.keyword" type="search" placeholder="搜索造型名 / 备注 / 装备名" @input="onWdKeyword">
 					<div class="wd-filters">
-						<select v-model="wd.sex" @change="loadOutfits(1)">
+						<select v-model="wd.categoryId" @change="loadOutfits(1)">
+							<option value="">分类：全部</option>
+							<option v-for="c in categories" :key="c.category_id" :value="c.category_id">{{ c.name }}</option>
+						</select>
+						<select v-model="wd.sex" class="wd-sex" @change="loadOutfits(1)">
 							<option value="">性别：全部</option>
 							<option value="w">女性</option>
 							<option value="m">男性</option>
 						</select>
-						<select v-model="wd.categoryId" @change="loadOutfits(1)">
-							<option value="">分类：全部</option>
-							<option v-for="c in categories" :key="c.category_id" :value="c.category_id">{{ c.name }}</option>
+						<select v-model="wd.sort" class="wd-sort" @change="loadOutfits(1)">
+							<option value="">默认排序</option>
+							<option value="created_asc">创建时间：正序</option>
+							<option value="created_desc">创建时间：倒序</option>
+							<option value="name_asc">名称：正序</option>
+							<option value="name_desc">名称：倒序</option>
 						</select>
 					</div>
 				</div>
 				<div class="wd-cnt">
 					<span>共 {{ outfitsTotal }} 个造型</span>
-					<button class="btn sm" type="button" @click="toggleWdView">{{ wdView === 'detail' ? '简易列表' : '详细列表' }}</button>
+					<div class="wd-cnt-ops">
+						<template v-if="wdSelecting && outfits.length">
+							<button v-if="wdSelected.length" class="btn sm danger" type="button" @click="removeSelectedOutfits">删除 ({{ wdSelected.length }})</button>
+							<button class="btn sm" type="button" @click="toggleWdSelectAll">{{ wdAllSelected ? '取消全选' : '全选' }}</button>
+						</template>
+						<button class="btn sm" :class="{ fill: wdSelecting }" type="button" @click="toggleWdSelecting">{{ wdSelecting ? '取消操作' : '操作' }}</button>
+						<button class="btn sm" type="button" @click="toggleWdView">{{ wdView === 'detail' ? '简易列表' : '详细列表' }}</button>
+					</div>
 				</div>
 				<div class="wd-list" :class="{ 'wd-grid': wdView === 'simple' }">
 					<template v-if="wdView === 'detail'">
-						<div v-for="o in outfits" :key="o.outfit_id" class="wd-item" :class="{ active: activeOutfitId === o.outfit_id }" @click="useOutfit(o)">
+						<div v-for="o in outfits" :key="o.outfit_id" class="wd-item" :class="{ active: !wdSelecting && activeOutfitId === o.outfit_id, sel: wdSelected.includes(o.outfit_id) }" @click="onWdCellClick(o)">
 							<div class="wd-item-head">
+								<input v-if="wdSelecting" class="ck" type="checkbox" :checked="wdSelected.includes(o.outfit_id)" tabindex="-1">
 								<span class="nm">{{ o.name }}</span>
 								<span v-if="o.is_default" class="badge">默认</span>
 								<span class="cat">{{ o.category_name || '未分类' }}</span>
@@ -83,7 +99,7 @@
 							<div class="wd-item-sub">{{ o.sex === 'm' ? '男性' : '女性' }}</div>
 							<div class="wd-item-eq">{{ o.equip_names || '（空造型）' }}</div>
 							<div v-if="o.remark" class="wd-item-remark">{{ o.remark }}</div>
-							<div class="wd-item-ops" @click.stop>
+							<div v-if="!wdSelecting" class="wd-item-ops" @click.stop>
 								<button class="btn sm" type="button" @click="openDetail(o)">详情信息</button>
 								<button class="btn sm" type="button" @click="openSaveDialog(o)">修改</button>
 								<button class="btn sm" type="button" @click="overwriteOutfit(o)">覆盖造型</button>
@@ -93,8 +109,9 @@
 						</div>
 					</template>
 					<template v-else>
-						<!-- 简易列表：只显示 造型名 分类，左键直接使用造型，右键弹出全部操作 -->
-						<div v-for="o in outfits" :key="'s' + o.outfit_id" class="wd-cell" :class="{ active: activeOutfitId === o.outfit_id }" @click="useOutfit(o)" @contextmenu.prevent="openOpsMenu($event, o)">
+						<!-- 简易列表：只显示 造型名 分类，左键直接使用造型，右键弹出全部操作；进入操作模式后左键改为勾选 -->
+						<div v-for="o in outfits" :key="'s' + o.outfit_id" class="wd-cell" :class="{ active: !wdSelecting && activeOutfitId === o.outfit_id, sel: wdSelected.includes(o.outfit_id) }" @click="onWdCellClick(o)" @contextmenu.prevent="openOpsMenu($event, o)">
+							<input v-if="wdSelecting" class="ck" type="checkbox" :checked="wdSelected.includes(o.outfit_id)" tabindex="-1">
 							<span class="nm">{{ o.name }}</span><span class="cat">{{ o.category_name || '未分类' }}</span>
 						</div>
 					</template>
@@ -208,8 +225,8 @@ const BASE = import.meta.env.BASE_URL
 // 3D 脚本版本号：/static 下资源默认强缓存 30 天，改动 equip.*.js 后需同步修改此值
 const ASSET_VER = '20261126e'
 // viewer 单独版本号：避免改动它时让用户重新下载 5MB 的 jp_index.js
-const VIEWER_VER = '20261129c'
-const VIEWER_VER_CN = '20261129d'
+const VIEWER_VER = '20261202b'
+const VIEWER_VER_CN = '20261202b'
 const SCRIPTS = IS_JP
   ? [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,
@@ -270,16 +287,63 @@ const categories = ref([])
 const outfits = ref([])
 const outfitsTotal = ref(0)
 const outfitsLoading = ref(false)
-const wd = reactive({ keyword: '', sex: '', categoryId: '', page: 1 })
+const wd = reactive({ keyword: '', sex: '', categoryId: '', sort: '', page: 1 })
 // 列表展示方式：detail 详细列表 / simple 简易列表（只显示造型名-分类，右键出操作窗口）
 const wdView = ref('detail')
+// 简易列表批量操作：点「操作」进入勾选模式，勾选后可批量删除
+const wdSelecting = ref(false)
+const wdSelected = ref([])
 try {
   if (localStorage.getItem('fez3d_wd_view') === 'simple') wdView.value = 'simple'
 } catch (e) { }
 function toggleWdView() {
   wdView.value = wdView.value === 'detail' ? 'simple' : 'detail'
   try { localStorage.setItem('fez3d_wd_view', wdView.value) } catch (e) { }
+  // 切换列表样式时退出批量操作模式
+  wdSelecting.value = false
+  wdSelected.value = []
   if (wdView.value === 'simple') checkSimpleTip()
+}
+
+function toggleWdSelecting() {
+  wdSelecting.value = !wdSelecting.value
+  wdSelected.value = []
+}
+// 全选 / 取消全选（只作用于当前页列表）
+const wdAllSelected = computed(() => outfits.value.length > 0 && wdSelected.value.length === outfits.value.length)
+function toggleWdSelectAll() {
+  wdSelected.value = wdAllSelected.value ? [] : outfits.value.map((o) => o.outfit_id)
+}
+function onWdCellClick(o) {
+  if (!wdSelecting.value) {
+    useOutfit(o)
+    return
+  }
+  const i = wdSelected.value.indexOf(o.outfit_id)
+  if (i >= 0) wdSelected.value.splice(i, 1)
+  else wdSelected.value.push(o.outfit_id)
+}
+async function removeSelectedOutfits() {
+  const ids = wdSelected.value.slice()
+  if (!ids.length) return
+  try {
+    await ElMessageBox.confirm(`确定删除选中的 ${ids.length} 个造型吗？删除后无法恢复。`, '批量删除造型', {
+      type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消'
+    })
+  } catch (e) {
+    return
+  }
+  try {
+    const d = await callPost('/user/wardrobe_delete', { outfit_ids: ids })
+    ElMessage.success(`已删除 ${d.deleted || ids.length} 个造型`)
+    wdSelected.value = []
+    wdSelecting.value = false
+    if (detail.data && ids.includes(detail.data.outfit_id)) detail.open = false
+    loadOutfits(wd.page)
+    if (wardrobeOpen.value) loadCategories().catch(() => {})
+  } catch (e) {
+    notifyError(e)
+  }
 }
 
 // 首次切换到简易列表：提示右键操作，勾选「下次不再弹出」并确定后写入数据库
@@ -313,6 +377,7 @@ const opsMenu = reactive({ open: false, x: 0, y: 0, outfit: null })
 // 当前正在穿着的造型（衣橱内高亮标记）
 const activeOutfitId = ref(0)
 function openOpsMenu(e, o) {
+  if (wdSelecting.value) return
   const W = 160, H = 280
   opsMenu.outfit = o
   opsMenu.x = Math.min(e.clientX + 4, window.innerWidth - W - 8)
@@ -420,7 +485,7 @@ const callPost = async (url, data) => {
 }
 
 async function loadCategories() {
-  const d = await callGet('/user/wardrobe_categories')
+  const d = await callGet('/user/wardrobe_categories', { server: WARDROBE_SERVER })
   categories.value = d.categories || []
   if (!saveDlg.categoryId && d.default_category_id) saveDlg.categoryId = d.default_category_id
   return categories.value
@@ -440,12 +505,15 @@ async function loadOutfits(page = 1) {
       keyword: wd.keyword,
       sex: wd.sex,
       category_id: wd.categoryId || '',
+      sort: wd.sort,
       page,
       page_size: PAGE_SIZE
     })
     outfits.value = d.items || []
     outfitsTotal.value = d.total || 0
     wd.page = page
+    // 翻页或筛选变化后清空勾选，避免误删当前不可见的造型
+    wdSelected.value = []
   } catch (e) {
     notifyError(e)
   } finally {
@@ -478,6 +546,7 @@ async function openWardrobe() {
   wd.keyword = ''
   wd.sex = ''
   wd.categoryId = ''
+  wd.sort = ''
   try {
     await loadCategories()
   } catch (e) {
@@ -601,7 +670,7 @@ async function submitSave() {
 }
 
 async function refreshCategories() {
-  const d = await callGet('/user/wardrobe_categories')
+  const d = await callGet('/user/wardrobe_categories', { server: WARDROBE_SERVER })
   catDlg.list = d.categories || []
   categories.value = catDlg.list
   return catDlg.list
@@ -624,7 +693,7 @@ async function createCategory() {
     return
   }
   try {
-    await callPost('/user/wardrobe_category_save', { name })
+    await callPost('/user/wardrobe_category_save', { server: WARDROBE_SERVER, name })
     catDlg.name = ''
     await refreshCategories()
     ElMessage.success('分类已创建')
@@ -641,7 +710,7 @@ async function renameCategory(c) {
       cancelButtonText: '取消',
       inputValidator: (v) => (v && v.trim() ? true : '名称不能为空')
     })
-    await callPost('/user/wardrobe_category_save', { category_id: c.category_id, name: value.trim() })
+    await callPost('/user/wardrobe_category_save', { server: WARDROBE_SERVER, category_id: c.category_id, name: value.trim() })
     await refreshCategories()
     if (wardrobeOpen.value) loadOutfits(wd.page)
     ElMessage.success('已重命名')
@@ -653,7 +722,7 @@ async function renameCategory(c) {
 
 async function deleteCategory(c) {
   try {
-    await callPost('/user/wardrobe_category_delete', { category_id: c.category_id })
+    await callPost('/user/wardrobe_category_delete', { server: WARDROBE_SERVER, category_id: c.category_id })
     ElMessage.success('分类已删除')
   } catch (e) {
     if (e && e.code === 1003) {
@@ -668,7 +737,7 @@ async function deleteCategory(c) {
         return
       }
       try {
-        await callPost('/user/wardrobe_category_delete', { category_id: c.category_id, force: 1 })
+        await callPost('/user/wardrobe_category_delete', { server: WARDROBE_SERVER, category_id: c.category_id, force: 1 })
         ElMessage.success('分类已删除')
       } catch (err) {
         notifyError(err)
@@ -772,6 +841,62 @@ async function shareOutfit(o) {
   }
 }
 
+// 把整个衣橱复制到另一个服务器：目标衣橱独立新增全部造型，装备按目标服务器同款重新映射
+async function copyWardrobe() {
+  const target = IS_JP ? '国服' : '日服'
+  const source = IS_JP ? '日服' : '国服'
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+  if (!outfitsTotal.value) {
+    ElMessage.warning('当前衣橱还没有造型，无需复制')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(
+      `<div>
+        <p style="margin:0 0 6px">将把<b>${source}衣橱</b>里的<b>全部 ${outfitsTotal.value} 个造型</b>复制到<b>${target}衣橱</b>（不受当前搜索、筛选影响）。</p>
+        <p style="margin:0 0 6px">· 两个衣橱互相独立，复制会在${target}衣橱<b>新增</b>这些造型，${source}衣橱里的造型不受影响。</p>
+        <p style="margin:0 0 6px">· 造型里的装备会自动换成${target}的同款模型，${target}没有对应款式的装备会跳过并提示。</p>
+        <p style="margin:0">· 造型所属分类会一并复制：${target}没有同名分类时沿用原名，已有同名分类时新建为「原名（复制）」，造型名保持原样，不会覆盖已有造型。</p>
+      </div>`,
+      `复制衣橱到${target}`,
+      { confirmButtonText: '开始复制', cancelButtonText: '取消', type: 'warning', dangerouslyUseHTMLString: true }
+    )
+  } catch (e) {
+    return
+  }
+  const loading = ElMessage({ type: 'info', message: `正在复制到${target}衣橱…`, duration: 0 })
+  try {
+    const d = await callPost('/user/wardrobe_copy', { server: WARDROBE_SERVER })
+    loading.close()
+    if (!d.total) {
+      ElMessage.warning('当前衣橱还没有造型，无需复制')
+      return
+    }
+    const cats = d.categories || []
+    ElMessage.success(`已复制 ${d.copied}/${d.total} 个造型到${target}衣橱` + (cats.length ? `，并新建 ${cats.length} 个分类` : ''))
+    const renamedCats = cats.filter((c) => c.saved_name && c.saved_name !== c.name)
+    if (renamedCats.length) {
+      await ElMessageBox.alert(
+        `${target}衣橱里已有同名分类，以下分类复制时已自动改名：<br><b>${renamedCats.map((c) => `${esc(c.name)} → ${esc(c.saved_name)}`).join('<br>')}</b>`,
+        '同名分类已自动改名',
+        { dangerouslyUseHTMLString: true, confirmButtonText: '知道了' }
+      )
+    }
+    const skipped = d.skipped || []
+    if (skipped.length) {
+      await ElMessageBox.alert(
+        `以下装备在${target}没有找到对应款式，已跳过：<br><b>${skipped.map(esc).join('、')}</b>`,
+        '部分装备未能复制',
+        { dangerouslyUseHTMLString: true, confirmButtonText: '知道了' }
+      )
+    }
+    // 复制目标是另一个服务器的衣橱，当前列表无需刷新
+  } catch (e) {
+    loading.close()
+    notifyError(e)
+  }
+}
+
 async function openDetail(o) {
   if (!o) return
   try {
@@ -782,7 +907,6 @@ async function openDetail(o) {
     notifyError(e)
   }
 }
-
 // 分享链接 ?outfit=分享码：等 3D 脚本就绪后自动穿戴
 async function applySharedOutfit() {
   const code = new URLSearchParams(location.search).get('outfit')
@@ -1615,13 +1739,23 @@ onBeforeUnmount(() => {
 
 		.wd-filters {
 			display: flex;
-			gap: 8px;
+			flex-wrap: wrap;
+			gap: 6px;
 			margin-top: 6px
 		}
 
 		.wd-filters select {
-			flex: 1;
+			flex: 1 1 96px;
 			min-width: 0
+		}
+
+		/* 性别定宽 110px，排序在默认基础上略宽 */
+		.wd-filters select.wd-sex {
+			flex: 0 0 110px
+		}
+
+		.wd-filters select.wd-sort {
+			flex: 1.1 1 106px
 		}
 
 		.wd-cnt {
@@ -1632,6 +1766,12 @@ onBeforeUnmount(() => {
 			padding: 6px 12px;
 			font-size: 12px;
 			color: var(--mut)
+		}
+
+		.wd-cnt-ops {
+			display: flex;
+			align-items: center;
+			gap: 6px
 		}
 
 		.wd-list {
@@ -1700,6 +1840,28 @@ onBeforeUnmount(() => {
 
 		.wd-cell.active .nm {
 			color: var(--acc)
+		}
+
+		/* 列表批量操作：勾选框只做展示，点击整行切换勾选 */
+		.wd-cell .ck,
+		.wd-item .ck {
+			flex: 0 0 auto;
+			width: 13px;
+			height: 13px;
+			margin: 0;
+			accent-color: var(--acc);
+			pointer-events: none
+		}
+
+		.wd-cell.sel,
+		.wd-cell.sel:hover {
+			background: color-mix(in srgb, var(--acc) 14%, var(--card));
+			border-color: var(--acc)
+		}
+
+		.wd-item.sel,
+		.wd-item.sel:hover {
+			background: color-mix(in srgb, var(--acc) 14%, var(--card))
 		}
 
 		/* 简易列表右键操作窗口 */

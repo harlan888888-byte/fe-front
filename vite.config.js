@@ -26,6 +26,33 @@ const localVantIconFont = () => ({
   }
 })
 
+// 换装台独立入口：开发环境把 /swap_gear 映射到 swapgear.html（线上由 nginx 做同样映射并加鉴权）
+const swapGearEntry = () => ({
+  name: 'swap-gear-entry',
+  configureServer(server) {
+    server.middlewares.use((req, res, next) => {
+      const url = req.url || ''
+      if (url === '/swap_gear' || url.startsWith('/swap_gear/') || url.startsWith('/swap_gear?')) {
+        const query = url.includes('?') ? url.slice(url.indexOf('?')) : ''
+        req.url = '/swapgear.html' + query
+      }
+      next()
+    })
+  }
+})
+
+// 换装台专属 chunk 单独放 sg/ 目录，方便服务端只对该目录做鉴权
+const isSwapGearChunk = (info) => {
+  const name = info.name || ''
+  const id = info.facadeModuleId || ''
+  return (
+    name === 'swapgear' ||
+    name.toLowerCase().includes('swapgear') ||
+    id.includes('/src/swapgear/') ||
+    id.includes('/views/swapgear/')
+  )
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   css: {
@@ -40,6 +67,7 @@ export default defineConfig({
   },
   plugins: [
     localVantIconFont(),
+    swapGearEntry(),
     // 图片统一放在 data/img 由 nginx 提供，不参与打包
     vue({ template: { transformAssetUrls: false } }),
     AutoImport({
@@ -75,6 +103,11 @@ export default defineConfig({
     chunkSizeWarningLimit: 1500,
     reportCompressedSize: false,
     rollupOptions: {
+      // 主站与换装台两个入口，产物都在同一个 dist
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        swapgear: fileURLToPath(new URL('./swapgear.html', import.meta.url))
+      },
       // /static 下的资源由 nginx 提供（指向 fe/data），标记为外部依赖，构建时不再尝试解析
       external: [/^\/static\//],
       onwarn(warning, warn) {
@@ -93,8 +126,10 @@ export default defineConfig({
           }
           return 'others/[name]-[hash][extname]'
         },
-        chunkFileNames: 'js/[name]-[hash].js',
-        entryFileNames: 'js/[name]-[hash].js',
+        chunkFileNames: (info) =>
+          isSwapGearChunk(info) ? 'sg/[name]-[hash].js' : 'js/[name]-[hash].js',
+        entryFileNames: (info) =>
+          isSwapGearChunk(info) ? 'sg/[name]-[hash].js' : 'js/[name]-[hash].js',
         manualChunks: {
           vendor: ['vue', 'vue-router', 'pinia'],
           utils: ['axios'],

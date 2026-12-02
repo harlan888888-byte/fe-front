@@ -32,6 +32,20 @@ if ($path === '') {
     $path = '/';
 }
 
+// 换装台：独立入口，与主站 SPA 隔离（/swap_gear、/swap_gear/xxx 都返回 swapgear.html）
+if (preg_match('#^/swap_gear(/|$)#', $path)) {
+    $swapFile = $distDir ? $distDir . '/swapgear.html' : '';
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-cache');
+    if ($swapFile && is_file($swapFile)) {
+        readfile($swapFile);
+    } else {
+        http_response_code(500);
+        echo 'swapgear.html missing';
+    }
+    exit;
+}
+
 $isDisabled = false;
 $configFile = __DIR__ . '/../../api/public/config.php';
 if (is_file($configFile)) {

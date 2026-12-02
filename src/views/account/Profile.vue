@@ -337,7 +337,8 @@ const loadProfile = async () => {
     if (body.code === 0 && body.data) {
       Object.assign(profile, body.data)
       form.nickname = body.data.nickname || ''
-      form.sex = body.data.sex || ''
+      // 只认 m / w，空值与历史中文值统一按「保密」处理
+      form.sex = body.data.sex === 'm' || body.data.sex === 'w' ? body.data.sex : ''
       form.age = Number(body.data.age) || 0
       form.signature = body.data.signature || ''
       userStore.setProfile({

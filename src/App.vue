@@ -7,8 +7,8 @@
     </component>
     <!-- 全局登录弹窗单例 —— 任意页面都能触发 -->
     <LoginModal />
-    <!-- 全局 AI 助手（登录后使用；404 页面不显示入口） -->
-    <AiChatWidget v-if="route.name !== 'NotFound'" />
+    <!-- 全局 AI 助手（登录后使用；404 与换装台页面不显示入口） -->
+    <AiChatWidget v-if="showAiWidget" />
   </el-config-provider>
 </template>
 
@@ -41,6 +41,10 @@ const layoutMap = {
 const layoutComponent = computed(
   () => layoutMap[route.meta.layout || 'default'] || DefaultLayout
 )
+
+// 404 页面不显示 AI 助手入口（换装台已拆为独立入口，不经过主站 App）
+const AI_HIDDEN_ROUTES = ['NotFound']
+const showAiWidget = computed(() => !AI_HIDDEN_ROUTES.includes(route.name))
 
 const messageConfig = reactive({ offset: 80 })
 
