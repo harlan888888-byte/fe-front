@@ -27,9 +27,13 @@
                 <div class="l_notice_nav">
                   <div class="l_notice_title_box">
                     <div class="l_notice_title">往期公告（持续更新）</div>
-                    <div class="search_btn" title="搜索" @click="openSearch">
-                      <img src="/static/img/game_notice/search.svg" alt="搜索">
-                    </div>
+                    <el-button
+                      class="search_btn"
+                      text
+                      :icon="Search"
+                      title="搜索"
+                      @click="openSearch"
+                    />
                   </div>
                   <div
                     ref="noticeListRef"

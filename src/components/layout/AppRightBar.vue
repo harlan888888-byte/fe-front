@@ -3,11 +3,11 @@
   <div
     v-if="showSakura"
     class="rb-sakura-btn"
-    :title="sakuraOn ? '隐藏樱花特效' : '显示樱花特效'"
+    :title="sakuraOn ? (isDark ? '隐藏雪花特效' : '隐藏樱花特效') : (isDark ? '显示雪花特效' : '显示樱花特效')"
     @click="toggleSakura"
   >
     <el-icon class="rb-sakura-icon"><View v-if="sakuraOn" /><Hide v-else /></el-icon>
-    <span class="rb-text">樱花</span>
+    <span class="rb-text">{{ isDark ? '雪花' : '樱花' }}</span>
   </div>
 
   <!-- QQ 按钮（小容器，只有按钮本身触发 hover） -->
@@ -41,6 +41,9 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { View, Hide } from '@element-plus/icons-vue'
+import { useTheme } from '@/composables/useTheme'
+
+const { isDark } = useTheme()
 
 const route = useRoute()
 const router = useRouter()

@@ -15,6 +15,7 @@
         width="530"
         bgcolor="#ffeddf"
         align="center"
+        class="npc_dist_table"
       >
         <tbody>
           <tr align="center">

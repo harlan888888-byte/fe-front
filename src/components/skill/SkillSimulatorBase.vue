@@ -98,6 +98,7 @@
   <Teleport to="body">
     <el-dialog
       v-model="tipDialogVisible"
+      class="skill-tip-dialog"
       title="技能点取得规则"
       width="380px"
       :close-on-click-modal="true"

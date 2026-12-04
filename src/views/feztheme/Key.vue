@@ -173,6 +173,7 @@
               bordercolor="#fff8f2"
               bgcolor="#fe9a41"
               align="center"
+              class="key_code_table"
             >
               <tbody>
                 <tr align="center">

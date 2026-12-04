@@ -583,5 +583,51 @@ td {
     cursor: text;
 }
 
+/* 键位代码表：与基本操作页 operation_table 风格对齐（白天模式） */
+.key_code_table {
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+    color: #4a4f57;
 
+    thead tr,
+    tbody tr:first-child {
+        background: linear-gradient(120deg, #fde7ef 0%, #f3e8ff 55%, #e6f4ff 100%);
+    }
 
+    thead td,
+    tbody tr:first-child td {
+        padding: 12px 20px;
+        background: transparent !important;
+        border: none !important;
+        border-bottom: 1px solid #eab9cf !important;
+        color: #b23a68 !important;
+        font-weight: 600 !important;
+        text-align: center;
+    }
+
+    tbody td {
+        padding: 10px 20px;
+        border: none !important;
+        border-bottom: 1px solid #e2e6ec !important;
+        background: #fff !important;
+        color: #4a4f57;
+        vertical-align: middle;
+    }
+
+    tbody tr {
+        transition: background-color 0.18s;
+
+        &:nth-child(even) td {
+            background: #fcfcfd !important;
+        }
+
+        &:hover td {
+            background: #fff5f9 !important;
+        }
+
+        &:last-child td {
+            border-bottom: none !important;
+        }
+    }
+}
