@@ -31,3 +31,8 @@ th {
 .pizi_npc {
     background-color: #D1B4F5;
 }
+
+/* 非 NPC 列文字统一用深棕色，白天与夜间保持一致 */
+.npc_dist_table tbody tr td {
+    color: #3a2230;
+}

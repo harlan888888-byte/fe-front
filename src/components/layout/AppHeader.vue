@@ -90,7 +90,7 @@
       </li>
 
       <li class="web_service" :class="{ active: isNavActive(['/notice', '/question_answer', '/message']) }" @mouseenter="showServiceMenu = true" @mouseleave="showServiceMenu = false">
-        <router-link to="/question_answer">小镇管家</router-link>
+        <router-link to="/notice">小镇管家</router-link>
         <img class="login_arrow" src="/static/img/tool/index/navicon.png">
         <div class="web_service_nav open_box" v-show="showServiceMenu">
           <ul>
