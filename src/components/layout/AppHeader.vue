@@ -5,6 +5,7 @@
       <img src="/static/img/tool/index/logo.png" alt="">
     </div>
     <div class="m_top_right">
+      <ThemeToggle class="m_theme_toggle" />
       <div class="m_avatar" :class="{ has_image: !!userStore.headImage }" title="个人中心" @click="goProfile">
         <img v-if="userStore.headImage" :src="'/static/' + userStore.headImage" alt="个人中心">
         <span v-else-if="userStore.isLogin" class="m_avatar_text">{{ avatarInitial }}</span>
@@ -122,6 +123,9 @@
         <span class="log_notification" id="log_notification" v-show="logUpdate">●</span>
       </li>
     </ul>
+
+    <!-- 白天/黑夜切换：固定在标题栏最右侧 -->
+    <ThemeToggle class="theme_toggle_fixed" />
   </template>
 </template>
 
@@ -132,6 +136,7 @@ import { ElMessage } from 'element-plus'
 import { useUserStore, useChatStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
 import { useLogNotification } from '@/composables/useLogNotification'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 
 const props = defineProps({
   isMobile: {
@@ -363,5 +368,19 @@ onMounted(() => {
   width: 1px;
   height: 12px;
   background: #dcdcdc;
+}
+
+/* 白天/黑夜切换：PC 端固定在标题栏最右侧，移动端放在右上角 */
+.theme_toggle_fixed {
+  position: fixed;
+  top: 14px;
+  right: 24px;
+  z-index: 10000;
+  line-height: 1;
+}
+
+.m_theme_toggle {
+  transform: scale(0.78);
+  transform-origin: center;
 }
 </style>

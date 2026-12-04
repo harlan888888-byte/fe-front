@@ -283,6 +283,9 @@
             <button :disabled="!checked.size" @click="openCopyDlg">
               复制到
             </button>
+            <button class="danger" :disabled="!checked.size" @click="deleteChecked">
+              批量删除
+            </button>
             <button :disabled="!checkedRestorable" @click="restoreChecked">
               批量恢复
             </button>
@@ -319,14 +322,16 @@
             <div v-if="!entries.length" class="empty">还没有替换条目</div>
           </div>
         </div>
-        <div class="half">
-          <h2>消息台</h2>
-          <div ref="logBox" class="log">
-            <div v-for="(l, i) in logs" :key="i" :class="l.cls">
-              [{{ l.t }}] {{ l.text }}
-            </div>
-            <div v-if="progText" class="warn">
-              {{ progText }}… {{ progSecs }} 秒
+        <div class="half loghalf">
+          <div class="logwrap">
+            <button class="log-title" type="button" title="消息台">消息台</button>
+            <div ref="logBox" class="log">
+              <div v-for="(l, i) in logs" :key="i" :class="l.cls">
+                [{{ l.t }}] {{ l.text }}
+              </div>
+              <div v-if="progText" class="warn">
+                {{ progText }}… {{ progSecs }} 秒
+              </div>
             </div>
           </div>
         </div>
@@ -1123,7 +1128,8 @@ const saveUi = () => {
       JSON.stringify({
         left: { slot: left.slot, sex: left.sex },
         right: { slot: right.slot, sex: right.sex },
-        plan: planFilter.value
+        plan: planFilter.value,
+        addPlan: Number(savedUi.addPlan) || 0
       })
     )
   } catch (_) {}
@@ -1603,6 +1609,8 @@ async function runApply(raw) {
       log('>>> 完全重启客户端后生效！ <<<', 'ok')
     }
     busy.value = false
+    // 替换结束自动取消勾选
+    checked.value = new Set()
     await loadPlans()
     await loadEntries()
   }
@@ -1657,6 +1665,10 @@ async function applyPair() {
       sex: jp.sex
     })
     item.entry_id = d.entry ? d.entry.entry_id : 0
+    // 先写入方案再替换：立即刷新，让条目马上出现在当前方案列表里
+    await loadPlans()
+    await loadEntries()
+    log('已加入方案「' + (d.entry ? d.entry.plan_name : '默认方案') + '」', 'ok')
   } catch (e) {
     busy.value = false
     log('加入方案失败，已中止替换：' + (e.message || ''), 'err')
@@ -1878,12 +1890,18 @@ function openAddDlg() {
     log('再在右栏选一件日服外观', 'warn')
     return
   }
+  // 优先沿用上次选择的方案，方案已被删时回退到默认方案
+  const remembered = plans.value.find(
+    (p) => p.plan_id === Number(savedUi.addPlan)
+  )
   const def = plans.value.find((p) => p.is_default)
-  addDlg.planId = def
-    ? def.plan_id
-    : plans.value.length
-      ? plans.value[0].plan_id
-      : 0
+  addDlg.planId = remembered
+    ? remembered.plan_id
+    : def
+      ? def.plan_id
+      : plans.value.length
+        ? plans.value[0].plan_id
+        : 0
   addDlg.saving = false
   addDlg.open = true
 }
@@ -1927,6 +1945,9 @@ async function confirmAddEntry() {
       sex: jp.sex
     })
     addDlg.open = false
+    // 记住本次选择的方案，下次打开弹窗默认选中
+    savedUi.addPlan = addDlg.planId
+    saveUi()
     const planName = d.entry ? d.entry.plan_name : ''
     log(
       '已加入方案「' +
@@ -1944,6 +1965,53 @@ async function confirmAddEntry() {
     log('加入方案失败：' + (e.message || ''), 'err')
   } finally {
     addDlg.saving = false
+  }
+}
+
+async function deleteChecked() {
+  const ids = Array.from(checked.value)
+  if (!ids.length) {
+    log('先勾选要删除的条目', 'warn')
+    return
+  }
+  // 已替换的条目需要先恢复才能删除
+  const replacedCount = entries.value.filter(
+    (e) => checked.value.has(e.entry_id) && e.state === 1
+  ).length
+  if (replacedCount > 0) {
+    const tip = '选中的条目中含有“已替换”，需先恢复了才可删除'
+    log(tip, 'warn')
+    ElMessage.warning(tip)
+    return
+  }
+  try {
+    await ElMessageBox.confirm(
+      '将删除选中的 ' + ids.length + ' 条记录，删除后无法恢复，确定删除吗？',
+      '批量删除',
+      {
+        type: 'warning',
+        confirmButtonText: '删除',
+        cancelButtonText: '取消'
+      }
+    )
+  } catch (_) {
+    return
+  }
+  const names = entries.value
+    .filter((e) => checked.value.has(e.entry_id))
+    .map((e) => e.cn_name)
+  try {
+    const d = await apiPost('/swap_gear/entry_delete_batch', { entry_ids: ids })
+    checked.value = new Set()
+    let msg = '已删除 ' + (d.deleted || 0) + ' 条'
+    if (names.length) {
+      msg += '：' + names.slice(0, 10).join('、') + (names.length > 10 ? ' 等' : '')
+    }
+    log(msg, 'ok')
+    await loadPlans()
+    await loadEntries()
+  } catch (e) {
+    log('批量删除失败：' + (e.message || ''), 'err')
   }
 }
 
@@ -2476,6 +2544,38 @@ onBeforeUnmount(() => {
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
+  }
+
+  /* 消息台高度缩短一半，把空间让给替换方案列表 */
+  .col.logcol > .half.loghalf {
+    flex: 0 0 26%;
+    min-height: 84px;
+  }
+
+  .logwrap {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* 「消息台」标题以小按钮样式固定在黑色消息框右上角 */
+  .log-title {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 1;
+    padding: 2px 8px;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #cfd6e4;
+    cursor: default;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
   }
 
   .planops {

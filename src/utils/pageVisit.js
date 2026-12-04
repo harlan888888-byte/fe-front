@@ -50,8 +50,7 @@ const PAGE_NAMES = {
   Anniversary2024: '周年庆2024',
   Anniversary2025: '周年庆2025',
   Anniversary: '周年庆',
-  SkillSimulator: '技能模拟器',
-  Grouping: '分组'
+  SkillSimulator: '技能模拟器'
 }
 
 // 技能模拟器职业 id -> 中文名（页面访问记录为「技能模拟器-职业名」）

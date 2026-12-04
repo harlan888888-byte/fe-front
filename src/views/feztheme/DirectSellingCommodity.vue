@@ -49,7 +49,7 @@
       <div class="title_text">装备详情</div>
       <div class="table_content content_children">
         <p style="margin-bottom: 15px;display: block;">根据上图国家，从左到右，依次展示；根据装备图从左到右，从上到下依次展示装备信息</p>
-        <table border="1" cellpadding="0" cellspacing="1" bordercolor="#fff8f2" bgcolor="#fe9a41">
+        <table class="ds_table" border="1" cellpadding="0" cellspacing="1" bordercolor="#fff8f2" bgcolor="#fe9a41">
           <tbody>
             <tr align="center">
               <td bordercolor="#ffeddf" bgcolor="#ffeddf">装备名称</td>

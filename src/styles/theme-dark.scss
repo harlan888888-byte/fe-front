@@ -1,0 +1,609 @@
+/* 夜间模式：主框架 + 常用页面。
+   站点样式多为硬编码浅色，这里统一用 html[data-theme='dark'] 前缀提高优先级覆盖；
+   Element Plus 组件走 html.dark 的官方暗色变量（见 main.js 引入的 css-vars）。 */
+$page-bg: #101118;
+$surface: #191b24;
+$surface-2: #20232e;
+$surface-3: #262a36;
+$line: rgba(255, 255, 255, 0.08);
+$line-strong: rgba(255, 255, 255, 0.16);
+$text: #e6e8f0;
+$text-2: #a9afbd;
+$text-3: #8b91a0;
+$shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* 基础 */
+  body {
+    background-color: $page-bg;
+    color: $text;
+  }
+
+  /* 站点默认 a:hover 是深色，夜间改为白色系，避免文字看不见 */
+  a:hover {
+    color: #fff !important;
+  }
+
+  /* 首页轮播标题在夜间统一用白色 */
+  .headswiper_item_head,
+  .title_main_text {
+    color: #fff;
+  }
+
+  /* ---------- 页面底色 ---------- */
+  .tool_index_body,
+  .tool_index_body.no_bg,
+  .index_body,
+  .index_body.wish_wall_body {
+    background-color: $page-bg;
+    background-image: none;
+  }
+
+  /* 首页根容器：去掉樱花背景图，换成夜间渐变光晕背景 */
+  #tool_index_body_imp {
+    background-color: $page-bg;
+    background-image:
+      radial-gradient(1000px 520px at 12% -8%, rgba(244, 156, 195, 0.2), transparent 62%),
+      radial-gradient(900px 520px at 88% -4%, rgba(122, 152, 255, 0.16), transparent 64%),
+      radial-gradient(820px 520px at 50% 106%, rgba(116, 255, 214, 0.08), transparent 62%);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+  }
+
+  #tool_index_body_imp .child_body {
+    background-color: $surface;
+  }
+
+  .index_body.live_body,
+  .index_body.log_body,
+  .index_body.notice_body {
+    background: linear-gradient(180deg, #1b1420 0%, $page-bg 340px);
+    background-attachment: fixed;
+  }
+
+  @media screen and (max-width: 800px) {
+    .tool_index_body {
+      background-color: $page-bg;
+      background-image: none;
+    }
+  }
+
+  /* ---------- 顶部导航 ---------- */
+  .top_nav_bar,
+  .m_top_bar {
+    background-color: $surface;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .top_menu a,
+  .top_menu > li {
+    color: $text;
+  }
+
+  .top_menu li:hover {
+    background-color: $surface-2;
+  }
+
+  .web_service_nav,
+  .game_community_nav,
+  .activity_nav,
+  .notice_nav,
+  .login_nav,
+  .open_box {
+    background-color: $surface-2 !important;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+  }
+
+  .web_service_nav li,
+  .game_community_nav li,
+  .activity_nav li,
+  .notice_nav li {
+    border-bottom-color: $line;
+  }
+
+  .web_service_nav li a,
+  .game_community_nav li a,
+  .activity_nav li a,
+  .notice_nav li a {
+    color: $text;
+  }
+
+  .user_manage,
+  .user_exit {
+    color: $text !important;
+  }
+
+  .nav_split {
+    background: $line-strong;
+  }
+
+  .login_menu_name {
+    color: $text;
+  }
+
+  .login_menu_link {
+    color: $text-2 !important;
+  }
+
+  .login_menu_split {
+    background: $line-strong;
+  }
+
+  /* ---------- 右侧悬浮工具 ---------- */
+  .rb-qq-btn,
+  .rb-sakura-btn,
+  .rb-top,
+  .rb-qqcode {
+    background: $surface-2;
+    color: $text;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ---------- 移动端抽屉菜单 ---------- */
+  .menu_list_box,
+  .ml_login {
+    background: $surface;
+  }
+
+  .ml_li {
+    border-bottom-color: $line;
+
+    a {
+      color: $text;
+    }
+  }
+
+  .ml_login {
+    border-top-color: $line;
+  }
+
+  /* ---------- FE 专题区 ---------- */
+  .top_tab_div {
+    background: $surface;
+    border-top-color: $line;
+    border-bottom-color: $line;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+
+  .top_tab_div li {
+    color: $text;
+    border-bottom-color: transparent;
+  }
+
+  .search_top_tab_div,
+  .search_div,
+  .fez-search-bar-wrap {
+    background-color: $surface;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  /* 搜索框：底色统一放在 el-input 外壳上，内部原生 input 保持透明，避免两层颜色对不上 */
+  .search_div .el-input__wrapper,
+  .fez-search-bar .el-input__wrapper {
+    background-color: $surface-3 !important;
+    box-shadow: 0 0 0 1px $line-strong inset !important;
+  }
+
+  .search_div input,
+  .search_div .el-input__inner,
+  .fez-search-bar .el-input__inner {
+    background: transparent !important;
+    border-color: $line-strong;
+    color: $text;
+  }
+
+  .fez-search-bar .fez-search-label {
+    color: $text-2;
+  }
+
+  .table_content {
+    background: $surface;
+    border-color: $line;
+    box-shadow: $shadow;
+    color: $text;
+  }
+
+  .content_tip {
+    background: linear-gradient(120deg, #2a1c26 0%, #241d33 55%, #1b2531 100%);
+    color: #f0a8c4;
+  }
+
+  .title_text {
+    color: $text;
+    border-bottom-color: $line-strong;
+  }
+
+  /* ---------- 首页 ---------- */
+  .child_body,
+  .info_content_child.first .child_body {
+    background-color: $surface;
+  }
+
+  .info_content_child .child_body:hover {
+    background-color: $surface-2;
+  }
+
+  .nvg_box {
+    background: linear-gradient(135deg, #221a26 0%, #1a2130 52%, #16241f 100%);
+  }
+
+  .nvg_tab_child {
+    background: rgba(255, 255, 255, 0.08);
+    color: $text;
+  }
+
+  .nvg_tab_child:hover,
+  .nvg_child:hover {
+    background: $surface-2;
+    color: #fff !important;
+  }
+
+  .nvg_child {
+    background: rgba(255, 255, 255, 0.06);
+    color: $text;
+  }
+
+  .filter_child {
+    background-color: $surface-2;
+    color: $text;
+  }
+
+  .filter_child.active {
+    background: #5a3a4b;
+  }
+
+  .section_title,
+  .filter_title,
+  .top_title,
+  .top_right_text,
+  .title_tip_text,
+  .desc {
+    color: $text;
+  }
+
+  /* ---------- 个人中心 ---------- */
+  .profile_page {
+    background: linear-gradient(180deg, #1b1420 0%, $page-bg 340px);
+  }
+
+  .profile_guest,
+  .profile_card {
+    background: $surface;
+    border-color: $line;
+    box-shadow: $shadow;
+  }
+
+  /* 个人中心头卡保持浅色，昵称用深色 */
+  .profile_guest h2,
+  .card_head h3 {
+    color: $text;
+  }
+
+  /* 个人中心头卡改用夜间渐变，标题与签名随之用浅色 */
+  .profile_hero {
+    background: linear-gradient(120deg, #2a1c26 0%, #241d33 55%, #1b2531 100%) !important;
+    border-color: $line;
+  }
+
+  .hero_info h1 {
+    color: #fff;
+  }
+
+  .profile_guest p,
+  .card_head p,
+  .field_tip {
+    color: $text-3;
+  }
+
+  .hero_sign_text {
+    color: #d7c3cc;
+  }
+
+  .hero_sign_placeholder {
+    color: #9b8e95;
+  }
+
+  .hero_tag {
+    background: rgba(255, 255, 255, 0.12);
+    color: #e7c9d6;
+  }
+
+  .safe_tip {
+    background: #241d2a;
+    color: #d8a3b3;
+  }
+
+  /* 退出登录：夜间默认就用浅粉描边（原浅色模式的 hover 观感） */
+  .profile_page .btn_ghost {
+    color: #f6b3d2;
+    background: rgba(244, 156, 195, 0.14);
+    border-color: rgba(244, 156, 195, 0.5);
+  }
+
+  /* hover 改为实心粉底 + 深色字，和默认态区分开 */
+  .profile_page .btn_ghost:hover {
+    color: #2a1a22;
+    background: #f49cc3;
+    border-color: #f49cc3;
+    box-shadow: 0 6px 16px rgba(244, 156, 195, 0.28);
+  }
+
+  /* ---------- 导航下拉箭头与选项 ---------- */
+  .login_arrow {
+    filter: brightness(0) invert(1);
+  }
+
+  .open_box li,
+  .open_box li a {
+    border-radius: 4px;
+  }
+
+  .open_box li:hover,
+  .open_box li a:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #fff !important;
+  }
+
+  /* ---------- 游戏公告 ---------- */
+  .notice_box,
+  .m_notice_box {
+    background: $surface;
+    border: 1px solid $line;
+    color: $text;
+  }
+
+  .n_top,
+  .m_n_top {
+    color: $text;
+    border-bottom-color: $line-strong;
+  }
+
+  .l_notice_nav {
+    border-color: $line-strong;
+  }
+
+  .l_notice_title_box {
+    border-bottom-color: $line-strong;
+    color: $text;
+  }
+
+  .l_notice_item {
+    color: $text-2;
+  }
+
+  .l_notice_item.active {
+    color: #fff;
+  }
+
+  .l_notice_item:hover,
+  .l_notice_date {
+    color: #f0a8c4;
+  }
+
+  .notice_detail_modal_content {
+    background: $surface;
+    color: $text;
+  }
+
+  .notice_detail_modal_header {
+    border-bottom-color: $line-strong;
+  }
+
+  .notice_detail_title {
+    color: $text;
+  }
+
+  .notice_detail_date_title {
+    color: $text-3;
+  }
+
+  .notice_detail_close {
+    color: $text-2;
+  }
+
+  .notice_detail_modal_body,
+  .notice_detail_content {
+    color: $text;
+  }
+
+  .search_result_item {
+    background: $surface-2;
+    border-color: $line;
+    color: $text;
+  }
+
+  .search_result_item:hover {
+    background: $surface-3;
+    border-color: #f49cc3;
+  }
+
+  .search_result_left .notice_name {
+    color: $text;
+  }
+
+  .search_result_left .notice_date,
+  .search_result_right .notice_summary,
+  .search_empty_tip {
+    color: $text-3;
+  }
+
+  .search_empty_title {
+    color: $text;
+  }
+
+  /* ---------- FE 专题区板块 ---------- */
+  .content_div,
+  .main_content_div {
+    color: $text;
+  }
+
+  .content_div table,
+  .main_content_div table {
+    background: $surface !important;
+    color: $text !important;
+  }
+
+  /* 表格外层白色卡片（基本操作 / 装备掉落 / 道具合成等） */
+  .content_div .table,
+  .content_div .table_card,
+  .main_content_div .table,
+  .main_content_div .table_card {
+    background: $surface !important;
+    border-color: $line !important;
+    box-shadow: $shadow !important;
+  }
+
+  .content_div thead tr,
+  .main_content_div thead tr {
+    background: linear-gradient(120deg, #2a1c26 0%, #241d33 55%, #1b2531 100%) !important;
+  }
+
+  .content_div thead th,
+  .main_content_div thead th {
+    color: #f0a8c4 !important;
+    border-color: $line !important;
+  }
+
+  /* 专题区原生表格：所有数据行统一深色；必须落到 td，覆盖各页面 nth-child(even) 的 #fcfcfd */
+  .content_div .operation_table tbody td,
+  .content_div .synthesis_table tbody td,
+  .content_div .skill_table tbody td,
+  .content_div .jump_table tbody td,
+  .content_div .equipment_table tbody td,
+  .main_content_div .operation_table tbody td,
+  .main_content_div .synthesis_table tbody td,
+  .main_content_div .skill_table tbody td,
+  .main_content_div .jump_table tbody td,
+  .main_content_div .equipment_table tbody td,
+  .content_div .operation_table tbody tr:nth-child(even) td,
+  .content_div .synthesis_table tbody tr:nth-child(even) td,
+  .content_div .skill_table tbody tr:nth-child(even) td,
+  .content_div .jump_table tbody tr:nth-child(even) td,
+  .content_div .equipment_table tbody tr:nth-child(even) td {
+    background-color: $surface !important;
+    color: $text !important;
+    border-color: $line !important;
+  }
+
+  /* hover：与个人中心退出按钮默认态一致的淡粉半透明底，文字仍用浅色 */
+  .content_div .operation_table tbody tr:hover td,
+  .content_div .synthesis_table tbody tr:hover td,
+  .content_div .skill_table tbody tr:hover td,
+  .content_div .jump_table tbody tr:hover td,
+  .content_div .equipment_table tbody tr:hover td,
+  .main_content_div .operation_table tbody tr:hover td,
+  .main_content_div .synthesis_table tbody tr:hover td,
+  .main_content_div .skill_table tbody tr:hover td,
+  .main_content_div .jump_table tbody tr:hover td,
+  .main_content_div .equipment_table tbody tr:hover td,
+  .content_div .operation_table tbody tr:nth-child(even):hover td,
+  .content_div .synthesis_table tbody tr:nth-child(even):hover td,
+  .content_div .skill_table tbody tr:nth-child(even):hover td,
+  .content_div .jump_table tbody tr:nth-child(even):hover td,
+  .content_div .equipment_table tbody tr:nth-child(even):hover td {
+    background-color: rgba(244, 156, 195, 0.14) !important;
+    color: $text !important;
+  }
+
+  .content_tip,
+  .synthesis_page .content_tip {
+    background: linear-gradient(120deg, #2a1c26 0%, #241d33 55%, #1b2531 100%) !important;
+    color: #f0a8c4 !important;
+  }
+
+  .welcome-card {
+    background: linear-gradient(120deg, #2a1c26 0%, #241d33 55%, #1b2531 100%) !important;
+    border-color: $line;
+    color: $text;
+  }
+
+  .fh_card,
+  .fh_btn,
+  .monster_card,
+  .boss_card,
+  .table_content {
+    background: $surface !important;
+    border-color: $line;
+    color: $text;
+  }
+
+  .boss_title {
+    background: linear-gradient(120deg, #2a1c26 0%, #241d33 55%, #1b2531 100%) !important;
+    color: #f0a8c4;
+  }
+
+  .welcome-title,
+  .fh_head h3,
+  .fh_name,
+  .fh_text {
+    color: $text;
+  }
+
+  .welcome-sub,
+  .fh_desc,
+  .fh_count,
+  .fh_empty,
+  .fh_login_tip {
+    color: $text-3;
+  }
+
+  .welcome-role {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffb3cd;
+  }
+
+  .fh_btn:hover {
+    background: $surface-3;
+    border-color: #f49cc3;
+  }
+
+  .fh_icon {
+    background: rgba(64, 158, 255, 0.16);
+    color: #79bbff;
+  }
+
+  /* 直播间列表标题用主题粉色 */
+  .live_list_title {
+    color: #fb7299;
+  }
+
+  /* 直销商品表格：文字用紫色；所属国家列由单元格内的 font color 保证原配色 */
+  .content_div .ds_table td {
+    color: #7f258e !important;
+  }
+
+  /* 专题区饼图：圆心数字与说明用白色系 */
+  .fh_chart_total {
+    color: #fff;
+  }
+
+  .fh_chart_label {
+    color: $text-2;
+  }
+
+  /* CV 试听弹窗：台词/技能语音标题，男 CV 蓝色、女 CV 粉色 */
+  .cv_voice_subtitle {
+    color: #fb7299;
+  }
+
+  .cv_voice_male .cv_voice_subtitle {
+    color: #6cb2ff;
+  }
+
+  /* 技能模拟器：页面内容沿用白天样式，只让 Element Plus 控件保持浅色 */
+  .skill-layout .fez-content {
+    --el-bg-color: #fff;
+    --el-bg-color-overlay: #fff;
+    --el-text-color-primary: #303133;
+    --el-text-color-regular: #606266;
+    --el-border-color: #dcdfe6;
+    --el-border-color-light: #e4e7ed;
+    --el-fill-color-blank: #fff;
+    --el-fill-color-light: #f5f7fa;
+    --el-input-bg-color: #fff;
+    --el-input-text-color: #303133;
+    --el-input-border-color: #dcdfe6;
+  }
+}

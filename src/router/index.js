@@ -356,12 +356,6 @@ const routes = [
     path: '/boxer',
     redirect: '/skill?job=boxer'
   },
-  {
-    path: '/grouping',
-    name: 'Grouping',
-    component: () => import('@/views/skill/Grouping.vue'),
-    meta: { layout: 'blank' }
-  },
   // 兼容旧版 .html 链接（后端导航数据、外部收藏等）
   {
     path: '/:pathMatch(.*)\\.html',

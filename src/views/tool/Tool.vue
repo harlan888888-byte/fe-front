@@ -683,10 +683,38 @@ const initSakura = () => {
     ctx.restore()
   }
 
+  // 夜间模式：把樱花换成雪花
+  const isNightMode = () => document.documentElement.getAttribute('data-theme') === 'dark'
+
+  // 雪花：六角星形
+  const drawFlake = (p) => {
+    const r = p.size
+    ctx.save()
+    ctx.translate(p.x, p.y)
+    ctx.rotate(p.rot)
+    ctx.globalAlpha = p.alpha
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 1
+    ctx.lineCap = 'round'
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath()
+      ctx.moveTo(0, 0)
+      ctx.lineTo(0, -r)
+      ctx.moveTo(0, -r * 0.62)
+      ctx.lineTo(r * 0.24, -r * 0.8)
+      ctx.moveTo(0, -r * 0.62)
+      ctx.lineTo(-r * 0.24, -r * 0.8)
+      ctx.stroke()
+      ctx.rotate(Math.PI / 3)
+    }
+    ctx.restore()
+  }
+
   const loop = () => {
     ctx.clearRect(0, 0, W, H)
+    const night = isNightMode()
     for (const p of petals) {
-      p.y += p.speedY
+      p.y += p.speedY * (night ? 1.8 : 1)
       p.swing += p.swingSpeed
       p.x += p.speedX + Math.sin(p.swing) * 0.2
       p.rot += p.rotSpeed
@@ -696,7 +724,8 @@ const initSakura = () => {
       }
       if (p.x + p.size < 0) p.x = W + p.size
       if (p.x - p.size > W) p.x = -p.size
-      drawPetal(p)
+      if (night) drawFlake(p)
+      else drawPetal(p)
     }
     sakuraRAF = requestAnimationFrame(loop)
   }

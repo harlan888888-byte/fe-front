@@ -5,6 +5,8 @@ import 'element-plus/es/components/message/style/css'
 import 'element-plus/es/components/message-box/style/css'
 // PC 端图片预览（el-image-viewer）为模板组件，按需插件可能不注入样式，这里显式引入
 import 'element-plus/es/components/image-viewer/style/css'
+// Element Plus 暗色变量（html.dark 时生效），配合站点白天/黑夜切换
+import 'element-plus/theme-chalk/dark/css-vars.css'
 // Vant 全量样式：移动端图片预览(showImagePreview)等函数式组件 teleport 到 body，
 // 需全局样式才能生效（按需引入的 resolver 对函数调用不一定注入样式，这里直接引全量最稳妥）
 import 'vant/lib/index.css'
@@ -22,7 +24,13 @@ import './styles/legacy/swordsman.scss'
 import './styles/legacy/ranger.scss'
 import './styles/legacy/boxer.scss'
 import './styles/legacy/master.scss'
+// 夜间模式覆盖样式：必须放在所有站点样式之后，才能压过硬编码浅色
+import './styles/theme-dark.scss'
 import { trackPageVisit } from './utils/pageVisit'
+import { initTheme } from './composables/useTheme'
+
+// 挂载前先应用本地保存的主题，避免首屏闪烁
+initTheme()
 
 const app = createApp(App)
 

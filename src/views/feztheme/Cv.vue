@@ -80,7 +80,8 @@
               <span :title="row.voice_id ? '' : '暂无音频素材'">
                 <el-button
                   size="small"
-                  type="primary"
+                  class="cv_list_play_btn"
+                  :class="row.sex === '男' ? 'is-male' : row.sex === '女' ? 'is-female' : ''"
                   plain
                   :disabled="!row.voice_id"
                   @click="openVoice(row)"
@@ -371,6 +372,31 @@ onMounted(() => {
 
 .cv_unknown {
   color: #999;
+}
+
+/* 列表试听按钮：男蓝女粉（与弹窗内播放按钮一致） */
+.cv_list_play_btn {
+  &.is-male {
+    --el-button-text-color: #4a7fc1;
+    --el-button-border-color: #4a7fc1;
+    --el-button-hover-text-color: #fff;
+    --el-button-hover-bg-color: #4a7fc1;
+    --el-button-hover-border-color: #4a7fc1;
+    --el-button-active-text-color: #fff;
+    --el-button-active-bg-color: #3b6aa5;
+    --el-button-active-border-color: #3b6aa5;
+  }
+
+  &.is-female {
+    --el-button-text-color: #d76a95;
+    --el-button-border-color: #f0a8c4;
+    --el-button-hover-text-color: #fff;
+    --el-button-hover-bg-color: #fb7299;
+    --el-button-hover-border-color: #fb7299;
+    --el-button-active-text-color: #fff;
+    --el-button-active-bg-color: #e85d86;
+    --el-button-active-border-color: #e85d86;
+  }
 }
 </style>
 

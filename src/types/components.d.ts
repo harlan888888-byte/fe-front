@@ -50,6 +50,7 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SkillSimulatorBase: typeof import('./../components/skill/SkillSimulatorBase.vue')['default']
+    ThemeToggle: typeof import('./../components/layout/ThemeToggle.vue')['default']
     VanImagePreview: typeof import('vant/es')['ImagePreview']
     VanPopup: typeof import('vant/es')['Popup']
     VanSwipe: typeof import('vant/es')['Swipe']

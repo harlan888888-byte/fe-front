@@ -152,17 +152,23 @@ const chartItems = computed(() => {
   return items
 })
 
+const isDarkTheme = () => document.documentElement.getAttribute('data-theme') === 'dark'
+
 const renderChart = () => {
   if (!chartRef.value || !chartItems.value.length) return
   if (!chart) {
     chart = echarts.init(chartRef.value)
   }
   const total = hotTotal.value || chartItems.value.reduce((sum, item) => sum + item.value, 0)
+  const dark = isDarkTheme()
 
   chart.setOption({
     color: PIE_COLORS,
     tooltip: {
       trigger: 'item',
+      backgroundColor: dark ? '#20232e' : '#fff',
+      borderColor: dark ? '#2f3342' : '#e4e7ed',
+      textStyle: { color: dark ? '#e6e8f0' : '#303133' },
       formatter: (p) => `${p.name}<br/>${p.value} 次（${p.percent}%）`
     },
     legend: {
@@ -173,7 +179,7 @@ const renderChart = () => {
       itemWidth: 10,
       itemHeight: 10,
       itemGap: 12,
-      textStyle: { color: '#606266', fontSize: 13 },
+      textStyle: { color: dark ? '#c9ccd6' : '#606266', fontSize: 13 },
       formatter: (name) => {
         const item = chartItems.value.find((v) => v.name === name)
         if (!item) return name
@@ -187,7 +193,7 @@ const renderChart = () => {
         radius: ['52%', '76%'],
         center: ['32%', '50%'],
         avoidLabelOverlap: true,
-        itemStyle: { borderColor: '#fff', borderWidth: 2 },
+        itemStyle: { borderColor: dark ? '#191b24' : '#fff', borderWidth: 2 },
         label: { show: false },
         labelLine: { show: false },
         emphasis: { scale: true, scaleSize: 6 },
@@ -199,6 +205,11 @@ const renderChart = () => {
 
 const handleChartResize = () => {
   if (chart) chart.resize()
+}
+
+// 主题切换后重绘饼图（图例、描边颜色跟随白天/黑夜）
+const handleThemeChange = () => {
+  if (chart) renderChart()
 }
 
 async function loadHot() {
@@ -247,10 +258,12 @@ onMounted(() => {
   loadHot()
   loadMine()
   window.addEventListener('resize', handleChartResize)
+  window.addEventListener('fe-theme-change', handleThemeChange)
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', handleChartResize)
+  window.removeEventListener('fe-theme-change', handleThemeChange)
   if (chart) {
     chart.dispose()
     chart = null

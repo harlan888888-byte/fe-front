@@ -158,6 +158,8 @@ export default defineConfig({
       '/admin': { target: BACKEND, changeOrigin: true },
       '/ch': { target: BACKEND, changeOrigin: true },
       '/ny': { target: BACKEND, changeOrigin: true },
+      // 分组工具（旧版独立静态页，含 /grouping.html 与 /grouping/ 下的资源）
+      '/grouping': { target: BACKEND, changeOrigin: true },
       // 站内信息 WebSocket：转发到本机 ws 服务，局域网其他设备也能直连开发服务器
       '/ws': {
         target: 'ws://127.0.0.1:9502',
