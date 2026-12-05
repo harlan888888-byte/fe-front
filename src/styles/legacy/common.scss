@@ -33,6 +33,7 @@ input {
     outline: none;
 }
 
+/* 自动填充底色：默认刷白底（夜间登录页/弹窗在 theme-dark.scss 里按各自背景色覆盖） */
 input:-webkit-autofill {
     box-shadow: 0 0 0px 999px rgba(255, 255, 255, 1) inset !important;
 }

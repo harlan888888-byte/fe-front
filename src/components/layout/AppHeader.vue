@@ -173,6 +173,11 @@ const goHome = () => {
 
 // 移动端右上角头像：点击进入个人中心
 const goProfile = () => {
+  // 未登录时直接弹登录窗，不跳个人中心，避免关掉弹窗后被守卫带到登录页
+  if (!userStore.isLogin) {
+    openLogin()
+    return
+  }
   router.push('/profile')
 }
 

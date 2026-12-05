@@ -1,23 +1,35 @@
 <template>
-  <!-- 樱花特效开关（仅首页显示） -->
-  <div
-    v-if="showSakura"
-    class="rb-sakura-btn"
-    :title="sakuraOn ? (isDark ? '隐藏雪花特效' : '隐藏樱花特效') : (isDark ? '显示雪花特效' : '显示樱花特效')"
-    @click="toggleSakura"
-  >
-    <el-icon class="rb-sakura-icon"><View v-if="sakuraOn" /><Hide v-else /></el-icon>
-    <span class="rb-text">{{ isDark ? '雪花' : '樱花' }}</span>
-  </div>
+  <!-- 右下角按钮组：整组 fixed 定位，按钮之间用 flex + gap 控制间距 -->
+  <div class="rb-group">
+    <!-- 樱花特效开关（仅首页显示） -->
+    <div
+      v-if="showSakura"
+      class="rb-sakura-btn"
+      :title="sakuraOn ? (isDark ? '隐藏雪花特效' : '隐藏樱花特效') : (isDark ? '显示雪花特效' : '显示樱花特效')"
+      @click="toggleSakura"
+    >
+      <el-icon class="rb-sakura-icon"><View v-if="sakuraOn" /><Hide v-else /></el-icon>
+      <span class="rb-text">{{ isDark ? '雪花' : '樱花' }}</span>
+    </div>
 
-  <!-- QQ 按钮（小容器，只有按钮本身触发 hover） -->
-  <div
-    class="rb-qq-btn"
-    @mouseenter="onQQEnter"
-    @mouseleave="onQQLeave"
-  >
-    <img class="rb-qq-icon" src="/static/img/common/qq2.svg" alt="QQ">
-    <span class="rb-text">QQ</span>
+    <!-- AI 助手悬浮按钮占位（AiChatWidget 渲染，位置与本列对齐） -->
+    <div class="rb-ai-slot"></div>
+
+    <!-- QQ 按钮（小容器，只有按钮本身触发 hover） -->
+    <div
+      class="rb-qq-btn"
+      @mouseenter="onQQEnter"
+      @mouseleave="onQQLeave"
+    >
+      <img class="rb-qq-icon" src="/static/img/common/qq2.svg" alt="QQ">
+      <span class="rb-text">QQ</span>
+    </div>
+
+    <!-- 回顶部（未滚动时隐藏但保留占位，避免整组位置跳动） -->
+    <div class="rb-top" :class="{ 'is-hidden': !showTop }" @click="scrollTop">
+      <div class="rb-arrow"></div>
+      <span class="rb-text">顶部</span>
+    </div>
   </div>
 
   <!-- 二维码（独立 fixed，鼠标移上去保持显示） -->
@@ -28,12 +40,6 @@
     @mouseleave="onCodeLeave"
   >
     <img src="/static/img/common/qqcode.png" alt="">
-  </div>
-
-  <!-- 回顶部（独立定位） -->
-  <div class="rb-top" v-show="showTop" @click="scrollTop">
-    <div class="rb-arrow"></div>
-    <span class="rb-text">顶部</span>
   </div>
 </template>
 
@@ -101,10 +107,26 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
-.rb-qq-btn {
+/* 右下角按钮组：统一 fixed + flex 排布，间距只由 gap 控制 */
+.rb-group {
   position: fixed;
   right: 20px;
-  bottom: 120px;
+  bottom: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  z-index: 9999;
+}
+
+/* 给 AI 助手悬浮按钮预留的位置（它由 AiChatWidget 单独渲染） */
+.rb-ai-slot {
+  width: 44px;
+  height: 44px;
+  pointer-events: none;
+}
+
+.rb-qq-btn {
   width: 44px;
   height: 44px;
   background: #fff;
@@ -138,7 +160,7 @@ onUnmounted(() => {
 .rb-qqcode {
   position: fixed;
   right: 72px;   /* QQ 按钮 right:20 + 宽44 + gap8 = 72 */
-  bottom: 42px;  /* 与 QQ 按钮垂直居中 */
+  bottom: 44px;  /* 与 QQ 按钮垂直居中 */
   background: #fff;
   border-radius: 6px;
   padding: 10px;
@@ -152,9 +174,6 @@ onUnmounted(() => {
 }
 
 .rb-sakura-btn {
-  position: fixed;
-  right: 20px;
-  bottom: 220px;
   width: 44px;
   height: 44px;
   background: #fff;
@@ -181,9 +200,6 @@ onUnmounted(() => {
 }
 
 .rb-top {
-  position: fixed;
-  right: 20px;
-  bottom: 70px;
   width: 44px;
   height: 44px;
   background: #fff;
@@ -210,5 +226,10 @@ onUnmounted(() => {
   border-right: 6px solid transparent;
   border-bottom: 8px solid currentColor;
   margin-bottom: 5px;
+}
+
+.rb-top.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 </style>

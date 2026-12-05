@@ -236,8 +236,8 @@ const BASE = import.meta.env.BASE_URL
 // 3D 脚本版本号：/static 下资源默认强缓存 30 天，改动 equip.*.js 后需同步修改此值
 const ASSET_VER = '20261126e'
 // viewer 单独版本号：避免改动它时让用户重新下载 5MB 的 jp_index.js
-const VIEWER_VER = '20261205d'
-const VIEWER_VER_CN = '20261205d'
+const VIEWER_VER = '20261205e'
+const VIEWER_VER_CN = '20261205e'
 const SCRIPTS = IS_JP
   ? [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,
@@ -2445,10 +2445,11 @@ onBeforeUnmount(() => {
 		-webkit-overflow-scrolling: touch
 	}
 
-	.equip_preview {
+	/* 用 .equip_preview_page 提权，压过 980px 断点里带父级的 1fr 均分规则 */
+	.equip_preview_page .equip_preview {
 		grid-template-columns: 1fr;
 		/* 模型区 / 装备列表 / 当前穿戴：列表加高，整体超出视口后可下滑 */
-		grid-template-rows: 34vh 60vh auto;
+		grid-template-rows: 28vh 68vh auto;
 		height: auto;
 		min-height: 100%
 	}

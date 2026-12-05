@@ -4,7 +4,7 @@
     v-if="!fabHidden"
     class="ai-fab"
     :class="{ 'is-dragging': fabDragging }"
-    :style="{ bottom: fabBottom + 'px' }"
+    :style="isMobile ? { bottom: fabBottom + 'px' } : null"
     :title="isMobile ? 'AI 助手（可上下拖动，长按隐藏）' : 'AI 助手'"
     @pointerdown="onFabPointerDown"
     @pointermove="onFabPointerMove"
@@ -1207,7 +1207,7 @@ onBeforeUnmount(() => {
 .ai-fab {
   position: fixed;
   right: 20px;
-  bottom: 176px;
+  bottom: 174px;
   width: 44px;
   height: 44px;
   border-radius: 6px;
