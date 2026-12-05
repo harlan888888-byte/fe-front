@@ -21,11 +21,20 @@
 }
 
 .log_title h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     font-size: 2rem;
     color: #d6336c;
     margin-bottom: 0.625rem;
     text-shadow: 2px 2px 4px rgba(214, 51, 108, 0.2);
     font-weight: 600;
+}
+
+.log_title_icon {
+    font-size: 1.1em;
+    color: inherit;
 }
 
 .log_title p {

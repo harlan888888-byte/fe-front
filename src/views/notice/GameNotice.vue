@@ -1,4 +1,4 @@
-﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="main">
     <div class="home_content">
       <video width="100%" autoplay="autoplay" loop="loop" muted="muted">

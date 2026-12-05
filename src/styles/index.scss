@@ -257,16 +257,38 @@ body {
 }
 
 /* 黑夜 -> 白天：新画面从点击点向外扩散 */
+/* 拆成长写法，缓动可由 --vt-ease 覆盖：PC 用原曲线，移动端换成收尾更匀速的曲线 */
 html.vt-expand::view-transition-new(root) {
-  animation: theme-vt-expand 650ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation-name: theme-vt-expand;
+  animation-duration: 650ms;
+  animation-timing-function: var(--vt-ease, cubic-bezier(0.33, 1, 0.68, 1));
+  animation-fill-mode: both;
 }
 
 /* 白天 -> 黑夜：旧画面从外围收缩回圆心 */
 html.vt-shrink::view-transition-old(root) {
   z-index: 2;
-  animation: theme-vt-shrink 650ms cubic-bezier(0.33, 1, 0.68, 1) both;
+  animation-name: theme-vt-shrink;
+  animation-duration: 650ms;
+  animation-timing-function: var(--vt-ease, cubic-bezier(0.33, 1, 0.68, 1));
+  animation-fill-mode: both;
 }
 
 html.vt-shrink::view-transition-new(root) {
   z-index: 1;
+}
+
+/* 过渡期间锁住移动端滚动：快速滑动会让地址栏收起/展开、视口高度变化，
+   冻结的快照会被缩放，看起来就是主体元素“变小”了 */
+@media (max-width: 800px) {
+  html.vt-running,
+  html.vt-running body {
+    overflow: hidden !important;
+  }
+
+  html.vt-running .mb_swipe_container,
+  html.vt-running .mb_swipe_panel {
+    overflow: hidden !important;
+    touch-action: none;
+  }
 }

@@ -154,7 +154,7 @@ onUnmounted(() => {
 .rb-sakura-btn {
   position: fixed;
   right: 20px;
-  bottom: 232px;
+  bottom: 220px;
   width: 44px;
   height: 44px;
   background: #fff;
@@ -183,7 +183,7 @@ onUnmounted(() => {
 .rb-top {
   position: fixed;
   right: 20px;
-  bottom: 60px;
+  bottom: 70px;
   width: 44px;
   height: 44px;
   background: #fff;

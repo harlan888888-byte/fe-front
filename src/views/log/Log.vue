@@ -1,7 +1,10 @@
 <template>
   <div class="main log_main">
     <div class="log_title">
-      <h1>📝 小镇更新日志</h1>
+      <h1>
+        <el-icon class="log_title_icon"><Notebook /></el-icon>
+        <span>小镇更新日志</span>
+      </h1>
     </div>
 
     <div v-if="loading && logs.length === 0" class="loading">
@@ -49,6 +52,7 @@
 <script setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Notebook } from '@element-plus/icons-vue'
 import request from '@/utils/request'
 import LoadMoreTip from '@/components/common/LoadMoreTip.vue'
 import { useLogNotification } from '@/composables/useLogNotification'

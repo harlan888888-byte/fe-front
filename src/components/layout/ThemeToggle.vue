@@ -49,15 +49,26 @@ const { isDark, toggleTheme } = useTheme()
 
 let transitioning = false
 
+/* 移动端判定：触屏指针或窄屏 */
+const isMobile = () =>
+  window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768
+
+/* 移动端半径放大系数：提前盖满屏幕，避免收尾阶段「没有新内容可露」却还在跑动画 */
+const MOBILE_RADIUS_RATIO = 1.2
+
+/* 移动端收尾更匀速的缓动，避免扩散末尾出现「停一下」的观感 */
+const MOBILE_EASING = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
+
 /* 让页面容器以点击点为圆心做一次圆形展开（浏览器不支持快照过渡时的降级） */
 function spreadCircle(x, y) {
   const target = document.getElementById('app') || document.body
   if (!target) return
 
-  const radius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  )
+  const radius =
+    Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    ) * (isMobile() ? MOBILE_RADIUS_RATIO : 1)
 
   // clip-path 的圆心是相对容器自身坐标，需要把点击位置换算到容器坐标系
   const box = target.getBoundingClientRect()
@@ -65,16 +76,21 @@ function spreadCircle(x, y) {
   const cy = y - box.top
 
   transitioning = true
+  document.documentElement.classList.add('vt-running')
   const anim = target.animate(
     [
       { clipPath: `circle(0px at ${cx}px ${cy}px)` },
       { clipPath: `circle(${radius}px at ${cx}px ${cy}px)` }
     ],
-    { duration: 650, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' }
+    {
+      duration: 650,
+      easing: isMobile() ? MOBILE_EASING : 'cubic-bezier(0.33, 1, 0.68, 1)'
+    }
   )
 
   const done = () => {
     transitioning = false
+    document.documentElement.classList.remove('vt-running')
   }
   anim.finished.then(done, done)
 }
@@ -104,10 +120,12 @@ function handleToggle(event) {
     return
   }
 
-  const radius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  )
+  const mobile = isMobile()
+  const radius =
+    Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    ) * (mobile ? MOBILE_RADIUS_RATIO : 1)
 
   // 白天 -> 黑夜：旧画面从外围收缩回圆心；黑夜 -> 白天：新画面从圆心向外扩散
   const shrink = !isDark.value
@@ -117,7 +135,15 @@ function handleToggle(event) {
   root.style.setProperty('--vt-x', `${x}px`)
   root.style.setProperty('--vt-y', `${y}px`)
   root.style.setProperty('--vt-r', `${radius}px`)
+  // 只有移动端替换缓动，PC 端保持原有观感
+  if (mobile) {
+    root.style.setProperty('--vt-ease', MOBILE_EASING)
+  } else {
+    root.style.removeProperty('--vt-ease')
+  }
   root.classList.add(shrink ? 'vt-shrink' : 'vt-expand')
+  // 过渡期间锁滚动，避免移动端地址栏收放导致快照缩放
+  root.classList.add('vt-running')
 
   transitioning = true
   const transition = document.startViewTransition(async () => {
@@ -126,7 +152,7 @@ function handleToggle(event) {
   })
 
   const cleanup = () => {
-    root.classList.remove('vt-shrink', 'vt-expand')
+    root.classList.remove('vt-shrink', 'vt-expand', 'vt-running')
     transitioning = false
   }
 
@@ -156,9 +182,9 @@ function handleToggle(event) {
 .scene-track {
   position: relative;
   display: block;
-  width: 72px;
-  height: 32px;
-  border-radius: 16px;
+  width: 63px;
+  height: 28px;
+  border-radius: 14px;
   border: 1px solid var(--line-strong);
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(2, 4, 16, 0.25);
@@ -197,17 +223,17 @@ function handleToggle(event) {
   }
 
   .scene-thumb {
-    left: 44px;
+    left: 38.5px;
   }
 }
 
 .scene-thumb {
   position: absolute;
-  top: 3px;
-  left: 4px;
+  top: 2.5px;
+  left: 3.5px;
   z-index: 5;
-  width: 24px;
-  height: 24px;
+  width: 21px;
+  height: 21px;
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
@@ -232,60 +258,60 @@ function handleToggle(event) {
     background: #fff;
 
     &:nth-child(1) {
-      top: 6px;
-      left: 14px;
-      width: 3px;
-      height: 3px;
+      top: 5px;
+      left: 12px;
+      width: 2.5px;
+      height: 2.5px;
     }
 
     &:nth-child(2) {
-      top: 10px;
-      left: 28px;
+      top: 9px;
+      left: 24px;
     }
 
     &:nth-child(3) {
       top: 4px;
-      left: 40px;
+      left: 35px;
     }
 
     &:nth-child(4) {
-      top: 14px;
-      left: 50px;
-      width: 3px;
-      height: 3px;
+      top: 12px;
+      left: 44px;
+      width: 2.5px;
+      height: 2.5px;
     }
 
     &:nth-child(5) {
-      top: 8px;
-      left: 58px;
+      top: 7px;
+      left: 51px;
     }
 
     &:nth-child(6) {
-      top: 18px;
-      left: 18px;
+      top: 16px;
+      left: 16px;
     }
 
     &:nth-child(7) {
-      top: 22px;
-      left: 34px;
+      top: 19px;
+      left: 30px;
     }
 
     &:nth-child(8) {
-      top: 20px;
-      left: 54px;
+      top: 17px;
+      left: 47px;
     }
   }
 }
 
 .night-moon {
   position: absolute;
-  right: 8px;
-  bottom: 10px;
-  width: 14px;
-  height: 14px;
+  right: 7px;
+  bottom: 9px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: #fde68a;
-  box-shadow: 0 0 8px rgba(253, 230, 138, 0.6);
+  box-shadow: 0 0 7px rgba(253, 230, 138, 0.6);
 }
 
 .night-mountains,
@@ -294,7 +320,7 @@ function handleToggle(event) {
   right: 0;
   bottom: 0;
   left: 0;
-  height: 14px;
+  height: 12px;
 
   .mountain {
     position: absolute;
@@ -302,19 +328,19 @@ function handleToggle(event) {
     width: 0;
     height: 0;
     border-style: solid;
-    border-width: 0 16px 14px 16px;
+    border-width: 0 14px 12px 14px;
 
     &.m1 {
-      left: -4px;
+      left: -3.5px;
     }
 
     &.m2 {
-      left: 20px;
-      border-width: 0 20px 14px 20px;
+      left: 18px;
+      border-width: 0 18px 12px 18px;
     }
 
     &.m3 {
-      right: -4px;
+      right: -3.5px;
     }
   }
 }
@@ -338,13 +364,13 @@ function handleToggle(event) {
 
 .day-sun {
   position: absolute;
-  top: 6px;
-  right: 10px;
-  width: 16px;
-  height: 16px;
+  top: 5px;
+  right: 9px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #fbbf24;
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.7);
+  box-shadow: 0 0 9px rgba(251, 191, 36, 0.7);
 }
 
 .day-mountains .mountain {

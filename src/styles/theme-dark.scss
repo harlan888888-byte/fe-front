@@ -1284,4 +1284,356 @@ html[data-theme='dark'] {
     color: #fb7299 !important;
     border-color: #ffc2d6 !important;
   }
+
+  /* ---------- 移动端首页（.mb_* 系列） ---------- */
+  /* 顶部 tab 栏：白天是纯白底 + 黑字 */
+  .mb_tab,
+  .mb_tab ul {
+    background: $surface !important;
+    color: $text !important;
+  }
+
+  .mb_tab ul {
+    border-bottom: 1px solid $line;
+  }
+
+  .mb_tab li.active {
+    color: #f499c0 !important;
+  }
+
+  /* 每日一句 / 栏目导航卡片 */
+  .mb_daily,
+  .mb_center {
+    background: $surface !important;
+    box-shadow: $shadow;
+  }
+
+  .mb_daily .visitor_item,
+  .mb_daily .phrase,
+  .mb_daily .song,
+  .mb_daily .song span,
+  .col_title,
+  .mb_col_main_text,
+  .mb_col_tip_text {
+    color: $text !important;
+  }
+
+  .mb_col_tip_text {
+    color: $text-3 !important;
+  }
+
+  .mb_col_item {
+    border-bottom-color: $line !important;
+  }
+
+  /* 热门卡片 */
+  .hot_box li {
+    background: $surface !important;
+    box-shadow: $shadow;
+  }
+
+  .hot_brief,
+  .hot_brief span {
+    color: $text-2 !important;
+  }
+
+  /* 站内导航卡片与条目 */
+  .nvg_nav {
+    background: $surface !important;
+    box-shadow: $shadow;
+  }
+
+  .nvg_title {
+    color: $text !important;
+  }
+
+  .nvg_item {
+    background: $surface-2 !important;
+    color: $text !important;
+  }
+
+  /* 轮播占位、加载与空状态 */
+  .swiper-slide {
+    background: $surface !important;
+  }
+
+  .mb_loading_text {
+    color: #f0a8c4 !important;
+  }
+
+  .mb_empty_state {
+    color: $text-3 !important;
+  }
+
+  .mb_spinner {
+    border-color: rgba(244, 155, 193, 0.25) !important;
+    border-top-color: #f49bc1 !important;
+  }
+
+  /* ---------- 游戏公告：移动端 ---------- */
+  @media screen and (max-width: 800px) {
+    /* 顶部标题栏：白天是纯白底 + 黑色图标 */
+    .m_n_top {
+      background: $surface;
+      border-bottom-color: $line;
+      color: $text;
+    }
+
+    .m_top_title,
+    .m_top_title span {
+      color: $text;
+    }
+
+    /* 侧边栏/搜索图标本身是近黑色 SVG，夜间反相成白色 */
+    .m_open_left_btn img,
+    .m_search_btn img {
+      filter: invert(1);
+    }
+
+    /* 左侧「往期公告」抽屉 */
+    .m_l_notice_nav {
+      background: $surface;
+      color: $text;
+    }
+
+    .m_l_notice_title {
+      color: $text;
+      border-bottom-color: #f49cc3;
+    }
+
+    .m_l_notice_item {
+      color: $text-2;
+      border-bottom-color: $line;
+    }
+
+    .m_l_notice_item.active {
+      color: #fff;
+    }
+
+    .m_l_notice_item:hover {
+      color: #f0a8c4;
+    }
+
+    /* 移动端全屏搜索窗口 */
+    .search_modal,
+    .search_modal_content {
+      background: $surface;
+      color: $text;
+    }
+
+    .search_modal_back {
+      color: $text-2;
+    }
+
+    .search_modal_back:active {
+      background: $surface-3;
+    }
+
+    .search_input {
+      background: $surface-2;
+      border-color: $line-strong;
+      color: $text;
+    }
+
+    .search_input::placeholder {
+      color: $text-3;
+    }
+
+    .search_input:focus {
+      background: $surface-3;
+      border-color: #f49cc3;
+    }
+
+    .search_input_clear {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .search_input_clear:active {
+      background: rgba(255, 255, 255, 0.36);
+    }
+
+    .search_empty {
+      color: $text-3;
+    }
+
+    .search_empty_icon {
+      background: rgba(244, 155, 193, 0.14);
+      color: #f49cc3;
+    }
+  }
+
+  /* ---------- 账号相关页面（登录/注册/找回密码/找回账号）：移动端毛玻璃 ---------- */
+  @media screen and (max-width: 800px) {
+    /* 去掉白天的背景图，换成深色底，避免玻璃下方过亮 */
+    body.auth_body {
+      background-image: none;
+      background-color: #0b0c12;
+    }
+
+    .auth_page {
+      background-image: linear-gradient(
+        180deg,
+        rgba(18, 20, 30, 0.72),
+        rgba(9, 10, 16, 0.92)
+      );
+
+      &::before {
+        background: rgba(244, 156, 195, 0.42);
+      }
+
+      &::after {
+        background: rgba(122, 152, 255, 0.34);
+      }
+
+      .logo_nav img {
+        filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+      }
+
+      .auth_card {
+        background: rgba(24, 26, 36, 0.55);
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow:
+          0 22px 56px rgba(0, 0, 0, 0.6),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+
+        &::after {
+          background: linear-gradient(
+            140deg,
+            rgba(255, 255, 255, 0.08),
+            rgba(255, 255, 255, 0) 46%
+          );
+        }
+      }
+
+      .auth_back_btn {
+        color: #b9bfcc;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.12);
+          color: #fff;
+        }
+      }
+
+      .auth_card .auth_title {
+        color: #f2f4f9;
+      }
+
+      /* 带 label 的字段 */
+      .auth_card .field_label_row {
+        .field_label {
+          color: $text-2;
+        }
+
+        .field_input {
+          background-color: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 255, 255, 0.12);
+          color: $text;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+          &::placeholder {
+            color: #79808f;
+          }
+
+          &:focus {
+            border-color: #f49cc3;
+            background-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(244, 156, 195, 0.14);
+          }
+
+          &[readonly] {
+            background-color: rgba(255, 255, 255, 0.04);
+            color: $text-2;
+          }
+        }
+
+        select.field_input {
+          background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9afbd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        }
+
+        .field_tip {
+          color: $text-3;
+        }
+      }
+
+      .auth_card .verify_row .verify_btn {
+        background-color: rgba(244, 156, 195, 0.12);
+        border-color: rgba(244, 156, 195, 0.45);
+        color: #f7a8c8;
+
+        &:hover:not(:disabled) {
+          background-color: #ef6aa2;
+          color: #fff;
+        }
+
+        &:disabled {
+          color: #6b7280;
+          background-color: rgba(255, 255, 255, 0.04);
+          border-color: rgba(255, 255, 255, 0.1);
+        }
+      }
+
+      .auth_card .auth_bottom_links {
+        border-top-color: $line;
+
+        a {
+          color: $text-2;
+
+          &:hover {
+            color: #f49cc3 !important;
+          }
+        }
+      }
+
+      .auth_footer {
+        color: $text-3;
+
+        a {
+          color: $text-3;
+
+          &:hover {
+            color: #f49cc3 !important;
+          }
+        }
+      }
+
+      /* 登录表单（LoginForm 组件） */
+      .auth_card .login_form {
+        .auth_title {
+          color: #f2f4f9;
+        }
+
+        .field_icon_row {
+          background-color: rgba(255, 255, 255, 0.06);
+          border-color: rgba(255, 255, 255, 0.12);
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+          img:not(.captcha_img) {
+            filter: invert(1);
+            opacity: 0.6;
+          }
+
+          input {
+            color: $text;
+
+            &::placeholder {
+              color: #79808f;
+            }
+          }
+
+          &:focus-within {
+            border-color: #f49cc3;
+            box-shadow: 0 0 0 4px rgba(244, 156, 195, 0.14);
+          }
+        }
+
+        .login_form_tip {
+          background: rgba(233, 30, 99, 0.14);
+          border-color: rgba(233, 30, 99, 0.3);
+          color: #f7a8c8;
+        }
+      }
+    }
+  }
 }
