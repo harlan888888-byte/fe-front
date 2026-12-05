@@ -100,6 +100,9 @@
 								<span class="nm">{{ o.name }}</span>
 								<span v-if="o.is_default" class="badge">默认</span>
 								<span class="cat">{{ o.category_name || '未分类' }}</span>
+								<button class="wd-like" :class="{ on: o.liked }" type="button" :disabled="outfitLikeBusy.includes(o.outfit_id)" :title="o.liked ? '取消点赞（造型内装备一并取消）' : '点赞（造型内装备一并点赞）'" :aria-pressed="o.liked ? 'true' : 'false'" @click.stop="toggleOutfitLike(o)">
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S4.9 15.9 3.3 11.9A4.9 4.9 0 0 1 12 7.4a4.9 4.9 0 0 1 8.7 4.5C19.1 15.9 12 20.4 12 20.4z"/></svg>
+								</button>
 							</div>
 							<div class="wd-item-sub">{{ o.sex === 'm' ? '男性' : '女性' }}</div>
 							<div class="wd-item-eq">{{ o.equip_names || '（空造型）' }}</div>
@@ -118,6 +121,9 @@
 						<div v-for="o in outfits" :key="'s' + o.outfit_id" class="wd-cell" :class="{ active: !wdSelecting && activeOutfitId === o.outfit_id, sel: wdSelected.includes(o.outfit_id) }" @click="onWdCellClick(o)" @contextmenu.prevent="openOpsMenu($event, o)">
 							<input v-if="wdSelecting" class="ck" type="checkbox" :checked="wdSelected.includes(o.outfit_id)" tabindex="-1">
 							<span class="nm">{{ o.name }}</span><span class="cat">{{ o.category_name || '未分类' }}</span>
+							<button class="wd-like" :class="{ on: o.liked }" type="button" :disabled="outfitLikeBusy.includes(o.outfit_id)" :title="o.liked ? '取消点赞（造型内装备一并取消）' : '点赞（造型内装备一并点赞）'" :aria-pressed="o.liked ? 'true' : 'false'" @click.stop="toggleOutfitLike(o)">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S4.9 15.9 3.3 11.9A4.9 4.9 0 0 1 12 7.4a4.9 4.9 0 0 1 8.7 4.5C19.1 15.9 12 20.4 12 20.4z"/></svg>
+							</button>
 						</div>
 					</template>
 					<div v-if="!outfits.length" class="wd-empty">{{ outfitsLoading ? '加载中…' : '衣橱里还没有造型，先点右上角「保存造型」吧' }}</div>
@@ -230,8 +236,8 @@ const BASE = import.meta.env.BASE_URL
 // 3D 脚本版本号：/static 下资源默认强缓存 30 天，改动 equip.*.js 后需同步修改此值
 const ASSET_VER = '20261126e'
 // viewer 单独版本号：避免改动它时让用户重新下载 5MB 的 jp_index.js
-const VIEWER_VER = '20261204a'
-const VIEWER_VER_CN = '20261204a'
+const VIEWER_VER = '20261205d'
+const VIEWER_VER_CN = '20261205d'
 const SCRIPTS = IS_JP
   ? [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,
@@ -292,6 +298,8 @@ const categories = ref([])
 const outfits = ref([])
 const outfitsTotal = ref(0)
 const outfitsLoading = ref(false)
+// 造型点赞请求中的 ID，避免连点
+const outfitLikeBusy = ref([])
 const wd = reactive({ keyword: '', sex: '', categoryId: '', sort: '', page: 1 })
 // 列表展示方式：detail 详细列表 / simple 简易列表（只显示造型名-分类，右键出操作窗口）
 const wdView = ref('detail')
@@ -507,6 +515,29 @@ let wdTimer = null
 function onWdKeyword() {
   clearTimeout(wdTimer)
   wdTimer = setTimeout(() => loadOutfits(1), 250)
+}
+
+// 造型点赞：一次给造型内所有装备点赞 / 取消点赞；造型级状态独立于装备
+async function toggleOutfitLike(o) {
+  if (outfitLikeBusy.value.includes(o.outfit_id)) return
+  outfitLikeBusy.value.push(o.outfit_id)
+  try {
+    const d = await callPost('/user/wardrobe_like', {
+      outfit_id: o.outfit_id,
+      action: o.liked ? 'unlike' : 'like'
+    })
+    o.liked = d.liked ? 1 : 0
+    // 同步装备列表里这些装备的心形与点赞数
+    if (typeof window.EQUIP_LIKE_SYNC === 'function') {
+      window.EQUIP_LIKE_SYNC(d.counts || {}, o.liked)
+    }
+    const n = Object.keys(d.counts || {}).length
+    ElMessage.success(o.liked ? `已点赞，造型内 ${n} 件装备同步点赞` : `已取消点赞，造型内 ${n} 件装备同步取消`)
+  } catch (e) {
+    notifyError(e)
+  } finally {
+    outfitLikeBusy.value = outfitLikeBusy.value.filter((id) => id !== o.outfit_id)
+  }
 }
 
 async function loadOutfits(page = 1) {
@@ -1003,6 +1034,15 @@ onMounted(async () => {
       set: async (equipId) => {
         const res = await get(IS_JP ? '/equip_preview_jp/set' : '/equip_preview/set', { equip_id: equipId })
         return (res && res.data) || {}
+      },
+      // 点赞 / 取消点赞，返回 { liked, likes }
+      like: async (equipId, action) => {
+        const res = await post(IS_JP ? '/equip_preview_jp/like' : '/equip_preview/like', {
+          server: IS_JP ? 'jp' : 'cn',
+          equip_id: equipId,
+          action: action || 'like'
+        })
+        return (res && res.data) || {}
       }
     }
     if (!loading) {
@@ -1368,9 +1408,6 @@ onBeforeUnmount(() => {
 			border-color: var(--acc)
 		}
 
-		.eid {
-			display: none
-		}
 
 		.src {
 			border: 1px solid var(--line);
@@ -1664,12 +1701,89 @@ onBeforeUnmount(() => {
 		}
 
 		.it {
+			position: relative;
 			display: flex;
 			align-items: center;
 			gap: 8px;
 			padding: 6px 10px;
 			border-bottom: 1px solid var(--line);
 			cursor: pointer
+		}
+
+		/* 装备 ID 显示在类型（部位）左边 */
+		.it .eid {
+			display: inline-block;
+			margin-right: 5px;
+			padding: 0 4px;
+			border: 1px solid var(--line);
+			border-radius: 4px;
+			font-size: 11px;
+			line-height: 15px;
+			font-variant-numeric: tabular-nums;
+			color: var(--mut)
+		}
+
+		/* 点赞：右上角按钮 + 右侧数量 */
+		.it .lk {
+			position: absolute;
+			top: 5px;
+			right: 8px;
+			display: flex;
+			align-items: center;
+			gap: 4px;
+			z-index: 1
+		}
+
+		.it .lk-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 21px;
+			height: 21px;
+			padding: 0;
+			border: 1px solid var(--line);
+			border-radius: 50%;
+			background: var(--card);
+			color: var(--mut);
+			cursor: pointer;
+			transition: color .15s, border-color .15s
+		}
+
+		.it .lk-btn svg {
+			display: block
+		}
+
+		.it .lk-btn svg path {
+			fill: transparent
+		}
+
+		.it .lk-btn:hover {
+			color: #e0245e;
+			border-color: #e0245e
+		}
+
+		.it .lk-btn.on {
+			color: #e0245e;
+			border-color: #e0245e
+		}
+
+		.it .lk-btn.on svg path {
+			fill: currentColor
+		}
+
+		.it .lk-n {
+			min-width: 10px;
+			font-size: 11.5px;
+			line-height: 1;
+			color: var(--mut);
+			font-variant-numeric: tabular-nums
+		}
+
+		/* 给右上角点赞控件留出空间，避免遮挡装备名 */
+		.it .txt {
+			flex: 1;
+			min-width: 0;
+			padding-right: 52px
 		}
 
 		/* 装备小图标：由本地客户端 Icon 目录解码而来，缺图标时不占位 */
@@ -1683,11 +1797,6 @@ onBeforeUnmount(() => {
 			background-position: center;
 			background-size: contain;
 			image-rendering: pixelated
-		}
-
-		.it .txt {
-			flex: 1;
-			min-width: 0
 		}
 
 		.it:hover {
@@ -2088,6 +2197,50 @@ onBeforeUnmount(() => {
 			color: var(--mut)
 		}
 
+		/* 造型点赞按钮：放在造型名/分类右侧 */
+		.wd-like {
+			flex: 0 0 auto;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 22px;
+			height: 22px;
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: transparent;
+			color: #b6bcc8;
+			cursor: pointer;
+			transition: color .15s, background .15s
+		}
+
+		.wd-like svg {
+			width: 14px;
+			height: 14px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 1.4;
+			stroke-linejoin: round
+		}
+
+		.wd-like.on,
+		.wd-like:hover {
+			color: #e91e63
+		}
+
+		.wd-like:hover {
+			background: rgba(233, 30, 99, .1)
+		}
+
+		.wd-like.on svg {
+			fill: currentColor
+		}
+
+		.wd-like:disabled {
+			opacity: .5;
+			cursor: default
+		}
+
 		.wd-item-sub {
 			font-size: 12px;
 			color: var(--mut);
@@ -2282,13 +2435,26 @@ onBeforeUnmount(() => {
 	.equip_preview_page {
 		top: 3rem;
 		left: 0;
+		right: 0;
+		bottom: 0;
 		z-index: 1000;
-		font-size: 13px
+		font-size: 13px;
+		/* 整页可滚动：列表给足高度后，下方内容滑出来 */
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		-webkit-overflow-scrolling: touch
 	}
 
 	.equip_preview {
 		grid-template-columns: 1fr;
-		grid-template-rows: minmax(0, 0.9fr) minmax(0, 1.4fr) minmax(0, 0.9fr)
+		/* 模型区 / 装备列表 / 当前穿戴：列表加高，整体超出视口后可下滑 */
+		grid-template-rows: 34vh 60vh auto;
+		height: auto;
+		min-height: 100%
+	}
+
+	.equip_preview_page #right {
+		height: auto
 	}
 
 	.equip_preview_page .pane {

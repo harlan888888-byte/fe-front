@@ -85,8 +85,9 @@ instance.interceptors.response.use(
       } catch (e) {
         const userStore = useUserStore()
         userStore.clearUser()
-        // 允许单个请求跳过强制跳转（由页面自行弹登录组件）
-        if (!original.skipAuthRedirect && router.currentRoute.value.path !== '/login') {
+        // 只有当前页面本身需要登录时才强制跳转；公开页（如首页）接口 401 只清登录态
+        const route = router.currentRoute.value
+        if (!original.skipAuthRedirect && route.path !== '/login' && route.meta?.requiresAuth) {
           router.push('/login').catch(() => {})
         }
         return Promise.reject(err)
@@ -96,7 +97,8 @@ instance.interceptors.response.use(
     if (status === 401) {
       const userStore = useUserStore()
       userStore.clearUser()
-      if (!original.skipAuthRedirect && router.currentRoute.value.path !== '/login') {
+      const route = router.currentRoute.value
+      if (!original.skipAuthRedirect && route.path !== '/login' && route.meta?.requiresAuth) {
         router.push('/login').catch(() => {})
       }
       return Promise.reject(err)

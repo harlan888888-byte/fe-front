@@ -110,6 +110,15 @@ body {
   min-height: 100vh;
 }
 
+/* 移动端页面容器跟随动态视口：100vh 比可视高度多出一条地址栏，
+   会多出整页滚动（外层滚动条），也让主题切换快照坐标偏上 */
+@media screen and (max-width: 800px) {
+  .tool_index_body,
+  .index_body {
+    min-height: 100dvh;
+  }
+}
+
 /* FE 专题区 / 首页 / 公告页：不显示 body 背景图（与小镇公告区分开） */
 .tool_index_body.no_bg {
   background-image: none;
@@ -161,6 +170,29 @@ body {
 
 #app {
   min-height: 100vh;
+}
+
+/* 移动端改用动态视口高度：100vh 取的是地址栏收起后的大视口，
+   会比当前可视高度多出一截可滚动区域（外层滚动条），也会让主题切换快照的坐标偏上 */
+@media screen and (max-width: 800px) {
+  #app {
+    min-height: 100dvh;
+  }
+
+  /* 首页：整页禁止滚动，只允许 tab 面板内部滚动（类名由 Tool.vue 挂载时添加） */
+  html.home_scroll_lock,
+  html.home_scroll_lock body {
+    height: 100%;
+    overflow: hidden !important;
+    overscroll-behavior: none;
+  }
+
+  html.home_scroll_lock #app,
+  html.home_scroll_lock .default-layout {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
 }
 
 /* Element Plus 主题色适配樱花小镇粉 */

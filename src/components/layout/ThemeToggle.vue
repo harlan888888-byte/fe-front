@@ -105,10 +105,22 @@ function playFallbackCircle(x, y) {
 function handleToggle(event) {
   if (transitioning) return
 
+  const mobile = isMobile()
   let x = event.clientX
   let y = event.clientY
-  // 键盘触发时没有点击坐标，取按钮中心
-  if (!x && !y) {
+  // 部分移动浏览器顶部有搜索栏/地址栏时会改写 click 坐标，
+  // 移动端直接用按钮自身的位置定位圆心，保证与看到的按钮一致
+  if (mobile) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    x = rect.left + rect.width / 2
+    y = rect.top + rect.height / 2
+    // 顶部带搜索栏/地址栏的浏览器，布局视口比可视视口高出这条栏的高度，
+    // 快照以布局视口为原点，圆心需要下移同样的距离才能落在按钮上
+    const visualH = window.visualViewport ? window.visualViewport.height : window.innerHeight
+    const topBarH = document.documentElement.clientHeight - visualH
+    if (topBarH > 0) y += topBarH
+  } else if (!x && !y) {
+    // 键盘触发时没有点击坐标，取按钮中心
     const rect = event.currentTarget.getBoundingClientRect()
     x = rect.left + rect.width / 2
     y = rect.top + rect.height / 2
@@ -120,7 +132,6 @@ function handleToggle(event) {
     return
   }
 
-  const mobile = isMobile()
   const radius =
     Math.hypot(
       Math.max(x, window.innerWidth - x),

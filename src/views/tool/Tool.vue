@@ -175,11 +175,12 @@
             <li class="mb_li" :class="{ active: mbTabIndex === 0 }" @click="setMbTab(0, true)">推荐</li>
             <li class="mb_li" :class="{ active: mbTabIndex === 1 }" @click="setMbTab(1, true)">热门</li>
             <li class="mb_li" :class="{ active: mbTabIndex === 2 }" @click="setMbTab(2, true)">导航</li>
+            <div
+              class="mb_tab_indicator"
+              :style="{ left: `calc(${mbTabIndex} * 78px + (78px - 2.4rem) / 2)` }"
+            ></div>
           </ul>
-          <div
-            class="mb_tab_indicator"
-            :style="{ left: `calc(${mbTabIndex} * 33.3333% + (33.3333% - 2.4rem) / 2)` }"
-          ></div>
+          <ThemeToggle class="mb_theme_toggle" />
         </div>
 
         <div
@@ -327,6 +328,7 @@ import { View, ChatDotRound, Headset, Grid } from '@element-plus/icons-vue'
 import { getRotation, getColumn, getHot } from '@/api/tool'
 import { getVisitorCount, getYearVisitorCount, getPhrase, getNavigation } from '@/api/common'
 import { getTodayStr } from '@/utils/legacy'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 
 const rotationList = ref([])
 const rotationIndex = ref(0)
@@ -750,6 +752,9 @@ const onSakuraToggle = (e) => {
 }
 
 onMounted(() => {
+  // 首页移动端锁住整页滚动：只允许 tab 面板内部滚动，避免外层出现滚动条、
+  // tab 栏被整体滑走（PC 端靠媒体查询不生效）
+  document.documentElement.classList.add('home_scroll_lock')
   if (sakuraEnabled()) initSakura()
   window.addEventListener('sakura-toggle', onSakuraToggle)
   // 推荐 tab 必需数据（首页一进来就显示）
@@ -765,6 +770,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  document.documentElement.classList.remove('home_scroll_lock')
   stopRotationTimer()
   window.removeEventListener('sakura-toggle', onSakuraToggle)
   if (sakuraCleanup) sakuraCleanup()
@@ -1555,6 +1561,11 @@ a:hover {
 
 /* ========== 移动端样式 ========== */
 @media screen and (max-width: 800px) {
+  /* 首页根容器高度跟随动态视口，避免 100vh 比可视高度多出一截导致整页可滚 */
+  #tool_index_body_imp {
+    min-height: 100dvh;
+  }
+
   /* 每个 tab 面板各自成为独立滚动容器 */
   .mb_body {
     height: calc(100vh - 3rem);
@@ -1563,6 +1574,7 @@ a:hover {
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    overscroll-behavior: none;
   }
 
   .mb_tab {
@@ -1571,12 +1583,18 @@ a:hover {
     z-index: 9999;
     flex: none;
     background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-right: 12px;
+    box-sizing: border-box;
   }
 
   .mb_swipe_container {
     flex: 1 1 0;
     min-height: 0;
     position: relative;
+    overscroll-behavior: none;
   }
 
   .mb_swipe_track {
@@ -1600,7 +1618,7 @@ a:hover {
     display: flex;
     font-size: 1.15rem;
     color: black;
-    justify-content: space-around;
+    justify-content: flex-start;
     background: white;
     margin: 0;
     padding: 0;
@@ -1609,7 +1627,8 @@ a:hover {
 
   .mb_tab li {
     padding: 0.5rem 0;
-    flex: 1;
+    flex: none;
+    width: 78px;
     text-align: center;
     font-weight: 500;
     list-style: none;
@@ -1630,6 +1649,14 @@ a:hover {
     border-radius: 2px;
     transition: left 0.3s ease;
     pointer-events: none;
+  }
+
+  /* 昼夜切换开关：与 tab 同一行，靠最右 */
+  .mb_tab .mb_theme_toggle {
+    flex-shrink: 0;
+    margin-left: 10px;
+    transform: scale(0.9);
+    transform-origin: right center;
   }
 
   .home_content {

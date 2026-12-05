@@ -5,7 +5,7 @@
       <img src="/static/img/tool/index/logo.png" alt="">
     </div>
     <div class="m_top_right">
-      <ThemeToggle class="m_theme_toggle" />
+      <ThemeToggle v-if="route.path !== '/tool'" class="m_theme_toggle" />
       <div class="m_avatar" :class="{ has_image: !!userStore.headImage }" title="个人中心" @click="goProfile">
         <img v-if="userStore.headImage" :src="'/static/' + userStore.headImage" alt="个人中心">
         <span v-else-if="userStore.isLogin" class="m_avatar_text">{{ avatarInitial }}</span>

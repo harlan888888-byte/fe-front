@@ -42,18 +42,25 @@
       :style="isMobile ? null : { left: winLeft + 'px', top: winTop + 'px', width: winWidth + 'px', height: winHeight + 'px' }"
     >
     <div class="ai-chat-header" @mousedown="onDragStart">
+      <el-icon
+        v-if="isMobile"
+        class="ai-icon-btn ai-back-btn"
+        title="返回"
+        @click.stop="closeChat"
+      >
+        <ArrowLeftBold />
+      </el-icon>
       <div class="ai-chat-title">
         <img src="/aichat.svg" class="ai-chat-title-icon" alt="AI">
         <span>小尼 · AI 助手（内测中）</span>
       </div>
-      <div class="ai-chat-actions">
+      <div v-if="!isMobile" class="ai-chat-actions">
         <el-icon
           class="ai-icon-btn"
-          :title="isMobile ? '返回' : '最小化'"
+          title="最小化"
           @click.stop="closeChat"
         >
-          <ArrowRightBold v-if="isMobile" />
-          <Minus v-else />
+          <Minus />
         </el-icon>
       </div>
     </div>
@@ -223,7 +230,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { ArrowRightBold, CopyDocument, Minus } from '@element-plus/icons-vue'
+import { ArrowLeftBold, CopyDocument, Minus } from '@element-plus/icons-vue'
 import { useUserStore } from '@/stores'
 import { useLoginModal } from '@/composables/useLoginModal'
 import { getAiHistory, getAiQuota, sendAiFeedback } from '@/api/ai'
@@ -381,6 +388,12 @@ const restoreFab = () => {
   } catch (e) {
     // 忽略存储异常
   }
+}
+
+// 侧边栏「AI 助手」入口：恢复悬浮按钮并直接打开聊天窗口
+const handleAiChatOpen = () => {
+  restoreFab()
+  openChat()
 }
 
 // 窗口位置与尺寸
@@ -798,6 +811,19 @@ const renderContent = (text) => {
   })
 }
 
+// 站内跳转前关闭窗口：移动端不能走 history.back()，否则会把本次路由跳转一起回退掉
+const closeChatForNavigate = () => {
+  if (isMobile.value && chatHistoryPushed) {
+    try {
+      window.history.replaceState({ ...window.history.state, aiChat: false }, '')
+    } catch (err) {
+      // 忽略不支持 replaceState 的环境
+    }
+    chatHistoryPushed = false
+  }
+  visible.value = false
+}
+
 // 站内链接走前端路由，站外链接保持新窗口打开
 const onContentClick = (e) => {
   const link = e.target.closest('a.ai-msg-link')
@@ -805,10 +831,13 @@ const onContentClick = (e) => {
   const href = link.getAttribute('href') || ''
   try {
     const url = new URL(href, window.location.origin)
-    if (url.origin !== window.location.origin) return
+    // 忽略 http/https、www 前缀差异，按域名判断是否站内链接
+    const host = url.hostname.replace(/^www\./, '')
+    const currentHost = window.location.hostname.replace(/^www\./, '')
+    if (host !== currentHost) return
     e.preventDefault()
+    closeChatForNavigate()
     router.push(url.pathname + url.search + url.hash)
-    closeChat()
   } catch (err) {
     // 解析失败时交给浏览器默认行为
   }
@@ -1148,6 +1177,7 @@ onMounted(() => {
   initPosition()
   window.addEventListener('resize', keepInViewport)
   window.addEventListener('ai-fab-restore', restoreFab)
+  window.addEventListener('ai-chat-open', handleAiChatOpen)
   window.addEventListener('popstate', onPopState)
   if (mobileMql) {
     if (mobileMql.addEventListener) mobileMql.addEventListener('change', onMobileChange)
@@ -1157,6 +1187,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('ai-fab-restore', restoreFab)
+  window.removeEventListener('ai-chat-open', handleAiChatOpen)
   window.removeEventListener('popstate', onPopState)
   if (mobileMql) {
     if (mobileMql.removeEventListener) mobileMql.removeEventListener('change', onMobileChange)
@@ -1881,6 +1912,15 @@ onBeforeUnmount(() => {
 
   .ai-chat-header {
     padding-top: env(safe-area-inset-top);
+    justify-content: flex-start;
+    gap: 10px;
+
+    .ai-back-btn {
+      flex-shrink: 0;
+      margin-right: 2px;
+      font-size: 20px;
+      opacity: 1;
+    }
   }
 
   .ai-resize-handle,

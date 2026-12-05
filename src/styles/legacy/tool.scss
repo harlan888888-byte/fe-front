@@ -540,13 +540,18 @@ a:hover {
         top: 3rem;
         z-index: 9999;
         background: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-right: 12px;
+        box-sizing: border-box;
     }
 
     .mb_tab ul {
         display: flex;
         font-size: 1.3rem;
         color: black;
-        justify-content: space-around;
+        justify-content: flex-start;
         background: white;
         margin: 0;
         padding: 0;
@@ -555,7 +560,8 @@ a:hover {
 
     .mb_tab li {
         padding: 0.5rem 0;
-        flex: 1;
+        flex: none;
+        width: 78px;
         text-align: center;
         font-weight: 500;
         list-style: none;
@@ -569,11 +575,19 @@ a:hover {
         position: absolute;
         bottom: 0;
         left: 0;
-        width: 33.3333%;
+        width: 2.4rem;
         height: 3px;
         background: #f499c0;
         transition: transform 0.3s ease;
         pointer-events: none;
+    }
+
+    /* 昼夜切换开关：与 tab 同一行，靠最右 */
+    .mb_tab .mb_theme_toggle {
+        flex-shrink: 0;
+        margin-left: 10px;
+        transform: scale(0.9);
+        transform-origin: right center;
     }
 
     .home_content {

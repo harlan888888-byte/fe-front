@@ -89,6 +89,13 @@ onUnmounted(() => {
   min-height: 100vh;
 }
 
+/* 移动端跟随动态视口，避免比可视高度多出一截导致整页可滚动 */
+@media screen and (max-width: 800px) {
+  .default-layout {
+    min-height: 100dvh;
+  }
+}
+
 .layout-content {
   position: relative;
   z-index: 1;

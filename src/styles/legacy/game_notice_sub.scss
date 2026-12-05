@@ -114,7 +114,11 @@
 }
 
 @media screen and (max-width: 800px) {
+    /* 覆盖全局 tool-global.scss 在移动端对 .main 的 display:none !important，否则整页空白 */
     .main {
+        display: block !important;
+        min-width: 0 !important;
+        overflow: visible !important;
         padding-top: 70px;
     }
 
@@ -125,7 +129,7 @@
         z-index: -1;
         display: block;
     }
-    
+
     #tool_index_body_imp {
         background-color: #f5f5f5;
         background: url(/static/img/tool/index/tool_bg_230205.png);
@@ -138,32 +142,61 @@
         min-width: 0 !important;
     }
 
+    /* 卡片改为自适应宽度、内容撑开高度，避免 80% + 500px 在窄屏溢出 */
+    .sub_box {
+        width: auto;
+        height: auto;
+        min-height: calc(100vh - 140px);
+        margin: 0 16px;
+        padding: 0 18px 40px;
+        box-sizing: border-box;
+        border-radius: 16px;
+        font-size: 15px;
+    }
 
     .main_big_title {
-        margin-top: 2rem;
-        margin-bottom: 30px;
-        font-size: 26px;
+        margin-top: 2.6rem;
+        margin-bottom: 24px;
+        font-size: 22px;
     }
 
     .main_title {
-        margin: 0 10px 10px 10px;
+        margin: 0 4px 12px;
+        font-size: 15px;
+        line-height: 1.7;
+        color: #4a4a55;
+    }
+
+    .main_need {
+        margin: 0 4px;
+        font-size: 13px;
+        line-height: 1.7;
+        color: #7c7c8a;
     }
 
     .sub_btn_box {
-        margin: 2rem 10px;
+        margin: 2rem 10px 0;
     }
 
+    .sub_btn,
     .sub_btn.del {
         padding: 13px 20px;
-        background: #FF5722;
-        color: white;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: all .2s linear;
+        border-radius: 22px;
+        font-size: 15px;
+        line-height: 1;
     }
 
     .sub_btn.del:hover {
         background: #ff3d00;
         filter: brightness(1.1);
+    }
+
+    /* 底部提示在移动端改为跟随内容，避免绝对定位压到按钮 */
+    .sub_error_tip {
+        position: static;
+        margin-top: 28px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: #9a9aa6;
     }
 }

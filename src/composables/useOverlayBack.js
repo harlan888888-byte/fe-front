@@ -104,4 +104,15 @@ export function useOverlayBack(visible, close) {
     if (index !== -1) stack.splice(index, 1)
     layer = null
   })
+
+  // 站内跳转专用：只丢弃当前弹层，不再执行 history.back()
+  // 配合 router.replace 使用，可让新页面直接顶替弹层压入的那条历史记录
+  const closeForNavigate = () => {
+    if (!layer) return
+    const index = stack.indexOf(layer)
+    if (index !== -1) stack.splice(index, 1)
+    layer = null
+  }
+
+  return { closeForNavigate }
 }

@@ -91,7 +91,7 @@ html[data-theme='dark'] {
   .top_nav_bar,
   .m_top_bar {
     background-color: $surface;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   }
 
   .top_menu a,
@@ -159,21 +159,45 @@ html[data-theme='dark'] {
   }
 
   /* ---------- 移动端抽屉菜单 ---------- */
-  .menu_list_box,
-  .ml_login {
-    background: $surface;
+  .menu_list_box {
+    background: $page-bg;
   }
 
-  .ml_li {
-    border-bottom-color: $line;
+  .ml_greet {
+    color: $text-3;
+  }
 
-    a {
-      color: $text;
+  .ml_top_name {
+    color: $text;
+  }
+
+  .ml_group {
+    background: $surface;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .ml_group_head {
+    color: $text-2;
+  }
+
+  .ml_item {
+    color: $text;
+
+    &:active {
+      background: $surface-2;
     }
   }
 
+  .ml_icon {
+    color: #dfe3ec;
+  }
+
+  .ml_label {
+    color: $text-2;
+  }
+
   .ml_login {
-    border-top-color: $line;
+    background: transparent;
   }
 
   /* ---------- FE 专题区 ---------- */
