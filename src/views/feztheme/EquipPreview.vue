@@ -1,5 +1,6 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
 <div class="equip_preview_page">
+	<PageSkeleton v-if="!viewerReady" variant="equip-preview" class="eq_sk" />
 	<div class="equip_preview">
 		<div class="pane" id="left">
 			<h1>{{ IS_JP ? '装备预览（日服）' : '装备预览(国服)' }}</h1>
@@ -222,6 +223,10 @@ import { Loading } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import CryptoJS from 'crypto-js'
 import { get, post } from '@/utils/request'
+import PageSkeleton from '@/components/common/PageSkeleton.vue'
+
+// 3D 脚本与首屏装备列表就绪前展示骨架屏
+const viewerReady = ref(false)
 
 // 3D 舞台内的加载提示（由 equip.viewer.js 通过 window.__equipBusy 驱动）
 const busyText = ref('')
@@ -236,8 +241,8 @@ const BASE = import.meta.env.BASE_URL
 // 3D 脚本版本号：/static 下资源默认强缓存 30 天，改动 equip.*.js 后需同步修改此值
 const ASSET_VER = '20261126e'
 // viewer 单独版本号：避免改动它时让用户重新下载 5MB 的 jp_index.js
-const VIEWER_VER = '20261205e'
-const VIEWER_VER_CN = '20261205e'
+const VIEWER_VER = '20261206a'
+const VIEWER_VER_CN = '20261206a'
 const SCRIPTS = IS_JP
   ? [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,
@@ -1055,6 +1060,8 @@ onMounted(async () => {
     applySharedOutfit()
   } catch (e) {
     // 资源加载失败时不阻塞页面其它功能
+  } finally {
+    viewerReady.value = true
   }
 })
 
@@ -1075,6 +1082,18 @@ onBeforeUnmount(() => {
 	bottom: 0;
 	left: var(--fez-nav-width, 200px);
 	z-index: 2
+}
+
+/* 3D 脚本加载期间的整页骨架屏 */
+.eq_sk {
+	position: fixed;
+	top: 60px;
+	right: 0;
+	bottom: 0;
+	left: var(--fez-nav-width, 200px);
+	z-index: 20;
+	overflow: hidden;
+	background: #f7f8fb
 }
 
 .equip_preview_page {

@@ -1,6 +1,6 @@
 <template>
   <div class="chat-page">
-    <div class="chat-app" :class="{ chatting: isMobile && chatOpen }">
+    <div class="chat-app" :class="{ chatting: isMobile && chatOpen, closing: chatClosing }">
       <!-- 左侧：联系人 -->
       <aside class="chat-list">
         <header class="chat-list-head">
@@ -273,6 +273,8 @@ const isMobile = ref(window.innerWidth <= 800)
 // 触屏设备（手机/平板）：回车只换行，发送交给按钮
 const isTouch = window.matchMedia('(pointer: coarse)').matches
 const chatOpen = ref(!isMobile.value)
+// 移动端收起动画进行中：动画播完再回退路由，避免路由切换把过渡截断
+const chatClosing = ref(false)
 
 let unsubscribe = null
 let searchTimer = null
@@ -485,11 +487,19 @@ const openPeerById = (peerId) => {
 }
 
 const goBack = () => {
-  if (isMobile.value && route.query.peer) {
-    router.back()
+  if (!isMobile.value) {
+    chatOpen.value = false
     return
   }
+  if (chatClosing.value) return
+  // 先本地播放反向收回动画，动画结束再回退路由
+  chatClosing.value = true
   chatOpen.value = false
+  window.setTimeout(() => {
+    chatClosing.value = false
+    // 动画期间若又点开了别的会话，就不再回退
+    if (!chatOpen.value && route.query.peer) router.back()
+  }, 300)
 }
 
 const handleSocketMessage = (data) => {
@@ -1223,6 +1233,11 @@ onUnmounted(() => {
 
   .chat-app.chatting .chat-main {
     transform: translateX(0);
+  }
+
+  /* 收起过程中拦截点击，避免动画未结束就再次打开会话 */
+  .chat-app.closing .chat-main {
+    pointer-events: none;
   }
 }
 

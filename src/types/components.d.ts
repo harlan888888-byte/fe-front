@@ -46,6 +46,7 @@ declare module 'vue' {
     LoginForm: typeof import('./../components/auth/LoginForm.vue')['default']
     LoginModal: typeof import('./../components/auth/LoginModal.vue')['default']
     MobileMenu: typeof import('./../components/layout/MobileMenu.vue')['default']
+    PageSkeleton: typeof import('./../components/common/PageSkeleton.vue')['default']
     PetsIcon: typeof import('./../components/icons/PetsIcon.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

@@ -80,6 +80,29 @@ html[data-theme='dark'] {
     background-attachment: fixed;
   }
 
+  /* ---------- 游戏公告订阅页 ---------- */
+  .sub_box {
+    background: $surface;
+    border: 1px solid $line;
+    box-shadow: $shadow;
+  }
+
+  .main_big_title {
+    color: #fff;
+  }
+
+  .main_title {
+    color: $text;
+  }
+
+  .main_need {
+    color: $text-2;
+  }
+
+  .sub_error_tip {
+    color: $text-3;
+  }
+
   @media screen and (max-width: 800px) {
     .tool_index_body {
       background-color: $page-bg;
@@ -857,6 +880,16 @@ html[data-theme='dark'] {
   .chat-contact-name,
   .chat-head-name {
     color: $text !important;
+  }
+
+  /* 返回箭头：暗色下用接近纯白，避免深灰在深色头部上看不清 */
+  .chat-back {
+    color: #f7f8fa !important;
+  }
+
+  .chat-back:hover,
+  .chat-back:active {
+    background: rgba(255, 255, 255, 0.1) !important;
   }
 
   .chat-contact-time,

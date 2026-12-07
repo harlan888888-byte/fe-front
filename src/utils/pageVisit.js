@@ -210,32 +210,63 @@ export const getPageName = (route) => {
 }
 
 /**
- * 上报页面访问（路由切换时调用，失败不影响页面）
+ * 设备信息（UA + 屏幕尺寸），同一次会话内只需解析一次
  */
-export const trackPageVisit = (route, from) => {
-  if (!route || !route.path) return
+let deviceCache = null
+export const getDevice = () => {
+  if (deviceCache) return deviceCache
+  const ua = navigator.userAgent || ''
+  let os = '其他系统'
+  if (/Windows NT 10/.test(ua)) os = 'Windows 10/11'
+  else if (/Windows/.test(ua)) os = 'Windows'
+  else if (/Android/.test(ua)) os = 'Android'
+  else if (/iPhone|iPad|iPod/.test(ua)) os = 'iOS'
+  else if (/Mac OS X/.test(ua)) os = 'macOS'
+  else if (/Linux/.test(ua)) os = 'Linux'
 
-  // 技能模拟器加点只改 fp 参数，不视为新的页面访问
-  if (from && route.name === 'SkillSimulator' && from.name === 'SkillSimulator') {
-    if (route.query?.job === from.query?.job) return
-  }
+  let browser = '其他浏览器'
+  if (/MicroMessenger/.test(ua)) browser = '微信'
+  else if (/Edg\//.test(ua)) browser = 'Edge'
+  else if (/OPR\//.test(ua)) browser = 'Opera'
+  else if (/Firefox\//.test(ua)) browser = 'Firefox'
+  else if (/Chrome\//.test(ua)) browser = 'Chrome'
+  else if (/Safari\//.test(ua)) browser = 'Safari'
 
-  const payload = {
-    page_name: getPageName(route),
-    route_name: route.name || '',
-    route_path: route.path,
-    full_path: route.fullPath || route.path,
-    as_id: storage.ensureVisitId(),
-    username: storage.getUsername() || ''
+  const sw = (window.screen && window.screen.width) || 0
+  const sh = (window.screen && window.screen.height) || 0
+  const width = window.innerWidth || sw
+  const isTablet = /iPad|Tablet/i.test(ua) || (Math.min(width, sw) >= 768 && /Android/i.test(ua))
+  const isMobile = !isTablet && (/Mobi|Android|iPhone/i.test(ua) || width < 768)
+
+  deviceCache = {
+    deviceType: isTablet ? 'tablet' : isMobile ? 'mobile' : 'pc',
+    deviceInfo: os + ' / ' + browser,
+    screen: sw && sh ? sw + 'x' + sh : ''
   }
+  return deviceCache
+}
+
+/**
+ * 来源渠道：直接访问 / 站内跳转 / 搜索引擎 / 外部链接
+ */
+const getSourceChannel = () => {
+  const ref = document.referrer || ''
+  if (!ref) return '直接访问'
+  try {
+    const host = new URL(ref).host
+    if (host && host === location.host) return '站内跳转'
+    if (/(baidu|google|bing|sogou|so\.com|sm\.cn|yahoo|duckduckgo|yandex)\./i.test(host)) return '搜索引擎'
+  } catch (e) {
+    return '外部链接'
+  }
+  return '外部链接'
+}
+
+const postRecord = (payload) => {
   const body = JSON.stringify(payload)
-
   try {
     if (navigator.sendBeacon) {
-      navigator.sendBeacon(
-        '/api/page_visit/record',
-        new Blob([body], { type: 'application/json' })
-      )
+      navigator.sendBeacon('/api/page_visit/record', new Blob([body], { type: 'application/json' }))
       return
     }
     fetch('/api/page_visit/record', {
@@ -247,4 +278,66 @@ export const trackPageVisit = (route, from) => {
   } catch (e) {
     // 埋点失败静默处理
   }
+}
+
+/**
+ * 上报页面访问（路由切换时调用，失败不影响页面）
+ */
+export const trackPageVisit = (route, from) => {
+  if (!route || !route.path) return
+
+  // 技能模拟器加点只改 fp 参数，不视为新的页面访问
+  if (from && route.name === 'SkillSimulator' && from.name === 'SkillSimulator') {
+    if (route.query?.job === from.query?.job) return
+  }
+
+  flushPageStay()
+
+  const device = getDevice()
+  const asId = storage.ensureVisitId()
+  const payload = {
+    page_name: getPageName(route),
+    route_name: route.name || '',
+    route_path: route.path,
+    full_path: route.fullPath || route.path,
+    as_id: asId,
+    username: storage.getUsername() || '',
+    event: 'enter',
+    referrer: (document.referrer || '').slice(0, 255),
+    source_channel: getSourceChannel(),
+    device_type: device.deviceType,
+    device_info: device.deviceInfo,
+    screen: device.screen
+  }
+  postRecord(payload)
+
+  // 记录当前页面进入时间，离开时回填停留时长
+  currentPage = { routePath: payload.route_path, asId, startAt: Date.now() }
+}
+
+/**
+ * 离开当前页面：上报停留时长（秒），失败静默
+ */
+const flushPageStay = () => {
+  const page = currentPage
+  if (!page) return
+  currentPage = null
+  const seconds = Math.round((Date.now() - page.startAt) / 1000)
+  if (seconds < 1) return
+  postRecord({
+    route_path: page.routePath,
+    as_id: page.asId,
+    event: 'leave',
+    stay_seconds: Math.min(seconds, 86400)
+  })
+}
+
+let currentPage = null
+
+// 页面隐藏 / 关闭时回填停留时长（触发一次后清空，避免重复上报）
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushPageStay()
+  })
+  window.addEventListener('pagehide', flushPageStay)
 }

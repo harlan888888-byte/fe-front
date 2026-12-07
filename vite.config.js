@@ -8,8 +8,8 @@ import { VantResolver } from '@vant/auto-import-resolver'
 import path from 'path'
 import viteCompression from 'vite-plugin-compression'
 
-// 本地联调后端：phpstudy nginx 61 端口（root 指向 fe）
-const BACKEND = 'http://192.168.0.183:61'
+// 本地联调后端地址：可通过 fe/front/.env 里的 VITE_BACKEND 覆盖
+const BACKEND = process.env.VITE_BACKEND || 'http://192.168.0.183:61'
 
 // Vant 图标字体默认回退到阿里 CDN，CSP 只允许同源字体：构建时改为本地文件
 const localVantIconFont = () => ({

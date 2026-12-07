@@ -581,6 +581,11 @@ const pushChatHistory = () => {
   if (!isMobile.value) return
   if (chatHistoryPushed) return
   try {
+    // 侧边栏等入口可能已把当前记录改写成 AI 会话记录，避免重复入栈
+    if (window.history.state && window.history.state.aiChat) {
+      chatHistoryPushed = true
+      return
+    }
     window.history.pushState({ aiChat: true }, '')
     chatHistoryPushed = true
   } catch (e) {

@@ -33,10 +33,7 @@
         <div class="content_tip">{{ contentTip }}</div>
         <div class="title_text">{{ titleText }}</div>
 
-        <div v-if="loading && !equipList.length" class="equip_state">
-          <el-icon class="is-loading equip_state-icon"><Loading /></el-icon>
-          <span>正在加载装备数据...</span>
-        </div>
+        <PageSkeleton v-if="loading && !equipList.length" variant="equip-list" />
 
         <el-empty
           v-else-if="initialized && !equipList.length"
@@ -45,8 +42,9 @@
           description="很抱歉，暂时没有对应装备数据 >_< ，可尝试搜索其他装备~"
         />
 
-        <div v-else class="equip_grid">
-          <div v-for="item in equipList" :key="itemKey(item)" class="equip_card">
+        <div v-else ref="gridRef" class="equip_grid">
+          <div v-if="win.top" class="equip_spacer" :style="{ height: win.top + 'px' }"></div>
+          <div v-for="item in win.list" :key="itemKey(item)" class="equip_card">
             <div class="equip_card-img">
               <el-image
                 :src="imgUrl(item)"
@@ -55,7 +53,7 @@
                 fit="contain"
                 preview-teleported
                 hide-on-click-modal
-                @error="handleImgError"
+                @error="handleImgError(item)"
               >
                 <template #error>
                   <div class="equip_img_error">暂无图片</div>
@@ -67,6 +65,7 @@
               <div class="equip_card-type">{{ item.equip_type }}</div>
             </div>
           </div>
+          <div v-if="win.bottom" class="equip_spacer" :style="{ height: win.bottom + 'px' }"></div>
         </div>
 
         <div class="equip_footer">
@@ -86,10 +85,11 @@
 </template>
 
 <script setup>
-import { ref, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { Loading } from '@element-plus/icons-vue'
 import { getEquip, getEquipTime } from '@/api/equip'
 import { useLiveSearch } from '@/composables/useLiveSearch'
+import PageSkeleton from '@/components/common/PageSkeleton.vue'
 
 const PAGE_SIZE = 20
 
@@ -131,12 +131,64 @@ const getEquipTypeFromTab = (tabId) => {
   return tabs.find((t) => t.id === tabId)?.label || ''
 }
 
-const imgUrl = (item) => '/static/img/equip/' + item.equip_type + '/' + item.equip_img
+const IMG_EXT_RE = /\.(png|jpe?g|bmp|gif)$/i
+const rawImgUrl = (item) => '/static/img/equip/' + item.equip_type + '/' + item.equip_img
+// 优先 webp（体积约为原图 1/3），加载失败时回退原图
+const imgUrl = (item) => {
+  const raw = rawImgUrl(item)
+  return item.__noWebp ? raw : raw.replace(IMG_EXT_RE, '.webp')
+}
 
 const itemKey = (item) => item.equip_type + '|' + item.equip_img + '|' + item.equip_name
 
-const handleImgError = (e) => {
-  console.warn('[equip] 图片加载失败：', e?.target?.currentSrc || e?.target?.src)
+const handleImgError = (item) => {
+  if (!item.__noWebp) {
+    item.__noWebp = true
+    return
+  }
+  console.warn('[equip] 图片加载失败：', rawImgUrl(item))
+}
+
+// ---------- 虚拟滚动（窗口滚动 + 网格占位撑高） ----------
+const gridRef = ref(null)
+const scrollY = ref(0)
+const viewportH = ref(typeof window === 'undefined' ? 800 : window.innerHeight || 800)
+const gridTop = ref(0)
+const metrics = ref({ cols: 1, rowH: 0 })
+
+const win = computed(() => {
+  const list = equipList.value
+  const cols = metrics.value.cols || 1
+  const rowH = metrics.value.rowH || 0
+  if (!list.length || !rowH) return { list, top: 0, bottom: 0 }
+  const maxRow = Math.ceil(list.length / cols) - 1
+  const rel = scrollY.value - gridTop.value
+  let startRow = Math.floor(rel / rowH) - 3
+  let endRow = Math.ceil((rel + viewportH.value) / rowH) + 3
+  startRow = Math.max(0, Math.min(startRow, maxRow))
+  endRow = Math.max(startRow, Math.min(endRow, maxRow))
+  return {
+    list: list.slice(startRow * cols, Math.min(list.length, (endRow + 1) * cols)),
+    top: startRow * rowH,
+    bottom: (maxRow - endRow) * rowH
+  }
+})
+
+// 从实际渲染的网格读取列数与单行高度（卡片高度随列宽线性变化，只需测一次）
+const measureGrid = async () => {
+  await nextTick()
+  const el = gridRef.value
+  if (!el) return
+  const card = el.querySelector('.equip_card')
+  if (!card) return
+  const cs = getComputedStyle(el)
+  const cols = (cs.gridTemplateColumns || '').split(' ').filter(Boolean).length || 1
+  const rowH = Math.round(card.offsetHeight + (parseFloat(cs.rowGap) || 0))
+  if (!rowH) return
+  metrics.value = { cols, rowH }
+  gridTop.value = el.getBoundingClientRect().top + (window.scrollY || 0)
+  scrollY.value = window.scrollY || 0
+  viewportH.value = window.innerHeight || 800
 }
 
 const loadEquipTime = async () => {
@@ -202,6 +254,7 @@ const fetchPage = async ({ reset = false } = {}) => {
     if (seq === requestSeq) {
       loading.value = false
       initialized.value = true
+      measureGrid()
       if (reset) autoFillViewport()
     }
   }
@@ -235,6 +288,7 @@ const handleTabClick = (tab) => {
   equipName.value = ''
   equipTypeSearch.value = tab.label
   window.scrollTo(0, 0)
+  scrollY.value = 0
   reload()
 }
 
@@ -245,6 +299,7 @@ const handleSearch = () => {
     titleText.value = matched.label
   }
   window.scrollTo(0, 0)
+  scrollY.value = 0
   reload()
 }
 
@@ -259,6 +314,7 @@ const handleClear = () => {
   activeTab.value = 'all'
   titleText.value = '装备总览'
   window.scrollTo(0, 0)
+  scrollY.value = 0
   liveSearch.reset()
   reload()
 }
@@ -269,25 +325,32 @@ const onScroll = () => {
   scrollTicking = true
   window.requestAnimationFrame(() => {
     scrollTicking = false
+    scrollY.value = window.scrollY || document.documentElement.scrollTop || 0
+    viewportH.value = window.innerHeight || document.documentElement.clientHeight
     if (loading.value || !hasMore.value || !equipList.value.length) return
-    const scrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0
-    const viewportHeight = window.innerHeight || document.documentElement.clientHeight
+    const scrollTop = scrollY.value
     const fullHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
-    if (scrollTop + viewportHeight >= fullHeight - 400) {
+    if (scrollTop + viewportH.value >= fullHeight - 400) {
       fetchPage()
     }
   })
+}
+
+const onResize = () => {
+  measureGrid()
 }
 
 onMounted(() => {
   loadEquipTime()
   reload()
   window.addEventListener('scroll', onScroll, { passive: true })
+  window.addEventListener('resize', onResize)
 })
 
 onUnmounted(() => {
   requestSeq++
   window.removeEventListener('scroll', onScroll)
+  window.removeEventListener('resize', onResize)
 })
 </script>
 
@@ -300,6 +363,10 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 18px;
+}
+
+.equip_spacer {
+  grid-column: 1 / -1;
 }
 
 .equip_card {

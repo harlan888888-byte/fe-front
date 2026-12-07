@@ -1,5 +1,7 @@
-﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
+﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿﻿<template>
   <div class="main">
+    <PageSkeleton v-if="pageLoading" :variant="isMobile ? 'notice-mb' : 'notice-pc'" />
+    <template v-else>
     <div class="home_content">
       <video width="100%" autoplay="autoplay" loop="loop" muted="muted">
         <source :src="videoUrl" type="video/mp4">
@@ -223,6 +225,7 @@
         </div>
       </div>
     </div>
+    </template>
 
     <!-- 图片预览（Teleport 到 body，避免被 el-dialog 等层叠上下文盖住） -->
     <Teleport to="body">
@@ -471,6 +474,7 @@ import { ElMessage } from 'element-plus'
 import { Search, Loading, Close, ArrowLeft } from '@element-plus/icons-vue'
 import ImagePreview from '@/components/common/ImagePreview.vue'
 import LoadMoreTip from '@/components/common/LoadMoreTip.vue'
+import PageSkeleton from '@/components/common/PageSkeleton.vue'
 import { useOverlayBack } from '@/composables/useOverlayBack'
 import {
   getGameNoticeList,
@@ -480,6 +484,7 @@ import {
 } from '@/api/game_notice'
 
 const isMobile = ref(false)
+const pageLoading = ref(true)
 const videoUrl = '/static/video/game_notice/game_notice_vd.mp4'
 
 // 公告列表
@@ -868,13 +873,20 @@ useOverlayBack(searchVisible, () => { searchVisible.value = false })
 useOverlayBack(detailVisible, () => { detailVisible.value = false })
 useOverlayBack(mobileLeftOpen, () => { mobileLeftOpen.value = false })
 
-onMounted(() => {
+onMounted(async () => {
   checkMobile()
   window.addEventListener('resize', checkMobile)
   window.addEventListener('keydown', onKeydown)
   document.addEventListener('touchstart', onGuardTouchStart, { passive: true })
   document.addEventListener('touchmove', onGuardTouchMove, { passive: false })
-  loadNoticeList()
+  // 首屏公告列表 + 首条公告内容加载完成前展示骨架屏
+  try {
+    await loadNoticeList()
+  } catch (e) {
+    // 加载失败时展示空态，不阻塞骨架屏退出
+  } finally {
+    pageLoading.value = false
+  }
 })
 
 onUnmounted(() => {

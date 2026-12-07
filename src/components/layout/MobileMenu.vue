@@ -85,6 +85,7 @@ import {
   MagicStick,
   Bell,
   Notification,
+  Promotion,
   ChatDotRound,
   Notebook,
   Calendar,
@@ -138,6 +139,7 @@ const menuGroups = [
       { label: '首页', path: '/tool', icon: pageIcon('/tool', HomeFilled) },
       { label: 'fe专题区', path: '/feztheme', icon: pageIcon('/feztheme', Compass) },
       { label: '技能模拟器', path: '/index', icon: pageIcon('/index', Cpu) },
+      { label: '游戏公告', path: '/game_notice', icon: pageIcon('/game_notice', Notification) },
       { label: 'AI 助手', ai: true, icon: markRaw(MagicStick) }
     ]
   },
@@ -145,14 +147,14 @@ const menuGroups = [
     title: '公告资讯',
     items: [
       { label: '小镇公告', path: '/notice', icon: pageIcon('/notice', Bell) },
-      { label: '游戏公告', path: '/game_notice', icon: pageIcon('/game_notice', Notification) }
+      { label: '公告订阅', path: '/game_notice_sub', icon: pageIcon('/game_notice_sub', Promotion) },
+      { label: '小镇日志', path: '/log', icon: pageIcon('/log', Notebook) }
     ]
   },
   {
     title: '社区互动',
     items: [
       { label: '站内消息', path: '/messages', icon: pageIcon('/messages', ChatDotRound) },
-      { label: '小镇日志', path: '/log', icon: pageIcon('/log', Notebook) },
       { label: '小镇活动', path: '/town_activities', icon: pageIcon('/town_activities', Calendar) },
       { label: '直播间', path: '/live', icon: pageIcon('/live', VideoCamera) },
       { label: '联系校长', path: '/message', icon: pageIcon('/message', Message) },
@@ -199,26 +201,19 @@ const restoreAiFab = () => {
   }
   window.dispatchEvent(new Event('ai-fab-restore'))
 
-  const openChat = () => window.dispatchEvent(new Event('ai-chat-open'))
-  // 没有侧边栏压入的历史记录时，直接关闭并打开
-  if (!(Number(window.history.state?.__overlayDepth) > 0)) {
-    handleClose()
-    openChat()
-    return
+  const depth = Number(window.history.state?.__overlayDepth) || 0
+  if (depth > 0) {
+    // 把侧边栏压入的那条历史记录直接改写成 AI 会话记录：
+    // 返回键只关闭 AI 窗口，不会多退一页
+    overlay.closeForNavigate()
+    try {
+      window.history.replaceState({ aiChat: true }, '', window.location.href)
+    } catch (e) {
+      // 忽略不支持的环境
+    }
   }
-
-  // 先等侧边栏消费掉自己的历史记录，再打开聊天，避免两条记录顺序错乱
-  let done = false
-  const once = () => {
-    if (done) return
-    done = true
-    window.removeEventListener('popstate', once)
-    openChat()
-  }
-  window.addEventListener('popstate', once)
   handleClose()
-  // 兜底：极端情况 popstate 未触发时也要打开
-  setTimeout(once, 320)
+  window.dispatchEvent(new Event('ai-chat-open'))
 }
 
 // 每次打开移动端菜单时刷新一次日志红点状态

@@ -27,12 +27,22 @@ import './styles/legacy/master.scss'
 // 夜间模式覆盖样式：必须放在所有站点样式之后，才能压过硬编码浅色
 import './styles/theme-dark.scss'
 import { trackPageVisit } from './utils/pageVisit'
+import { captureError, initMonitor } from './utils/monitor'
 import { initTheme } from './composables/useTheme'
 
 // 挂载前先应用本地保存的主题，避免首屏闪烁
 initTheme()
 
+// 全局错误上报：JS 运行时错误 / 未捕获 Promise / 资源加载失败
+initMonitor()
+
 const app = createApp(App)
+
+// Vue 组件内错误统一交给监控上报，避免只停留在控制台
+app.config.errorHandler = (err, instance, info) => {
+  captureError(err, info)
+  if (import.meta.env.DEV) console.error(err, info)
+}
 
 app.use(pinia)
 app.use(router)

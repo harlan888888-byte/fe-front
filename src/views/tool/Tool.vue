@@ -1,6 +1,8 @@
 <template>
   <div id="tool_index_body_imp" class="tool_index_body">
     <div id="canvas-container"></div>
+    <PageSkeleton v-if="pageLoading" :variant="isMobileView ? 'home-mb' : 'home-pc'" />
+    <template v-else>
     <div class="main">
       <div class="home_content">
         <div class="important_part">
@@ -17,7 +19,7 @@
                 <div id="rotation" class="rotation_box">
                   <el-carousel
                     ref="carouselRef"
-                    v-if="rotationList.length"
+                    v-if="!isMobileView && rotationList.length"
                     class="index-carousel"
                     height="280px"
                     :interval="0"
@@ -26,10 +28,18 @@
                     @change="onRotationChange"
                   >
                     <el-carousel-item v-for="(item, idx) in rotationList" :key="idx">
-                      <img :src="'/static/img/rotation/' + item.img" :alt="item.desc" @click="openRotation(item)" @error="handleRotationError(item)">
+                      <img
+                        :src="rotSrc(item.img)"
+                        :srcset="rotSrcset(item.img)"
+                        sizes="500px"
+                        :alt="item.desc"
+                        decoding="async"
+                        @click="openRotation(item)"
+                        @error="handleRotationImgError($event, item)"
+                      >
                     </el-carousel-item>
                   </el-carousel>
-                  <div v-else class="rotation_empty">暂无轮播图</div>
+                  <div v-else-if="!isMobileView" class="rotation_empty">暂无轮播图</div>
                 </div>
               </div>
             </div>
@@ -196,7 +206,7 @@
           >
             <div class="mb_swipe_panel">
               <div class="mb_recommend_box mb_box">
-                <div class="mb_rotation_div" v-if="rotationList.length" @click="onMbRotationAreaClick">
+                <div class="mb_rotation_div" v-if="isMobileView && rotationList.length" @click="onMbRotationAreaClick">
                   <van-swipe
                     class="mb-rotation-swipe"
                     :autoplay="rotationList.length > 1 ? 4000 : 0"
@@ -206,7 +216,7 @@
                     @change="onMbRotationChange"
                   >
                     <van-swipe-item v-for="(item, idx) in rotationList" :key="idx" @click="openRotation(item)">
-                      <img :src="'/static/img/rotation/' + item.img" :alt="item.desc" @error="handleRotationError(item)">
+                      <img :src="rotSrc(item.img)" :srcset="rotSrcset(item.img)" sizes="100vw" :alt="item.desc" decoding="async" @error="handleRotationImgError($event, item)">
                       <div class="swiper_text_nav">
                         <div class="swiper_text">{{ item.desc }}</div>
                       </div>
@@ -319,6 +329,7 @@
     <div class="foot_nav">
       <div class="bottom_tip">已经到底啦 > - <<br>校长正马不停蹄地开发新功能...</div>
     </div>
+    </template>
   </div>
 </template>
 
@@ -329,6 +340,16 @@ import { getRotation, getColumn, getHot } from '@/api/tool'
 import { getVisitorCount, getYearVisitorCount, getPhrase, getNavigation } from '@/api/common'
 import { getTodayStr } from '@/utils/legacy'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import PageSkeleton from '@/components/common/PageSkeleton.vue'
+
+// 首屏骨架屏：移动端与 PC 端两套结构，按视口宽度切换
+// 同步初始化，避免移动端先挂载 PC 轮播再切换导致重复下载图片
+const isMobileView = ref(window.matchMedia('(max-width: 800px)').matches)
+const pageLoading = ref(true)
+let mobileMq = null
+const onMobileMq = (e) => {
+  isMobileView.value = e.matches
+}
 
 const rotationList = ref([])
 const rotationIndex = ref(0)
@@ -508,6 +529,23 @@ const handleRotationError = (item) => {
   if (rotationIndex.value >= rotationList.value.length) {
     rotationIndex.value = 0
   }
+}
+
+// 轮播图响应式：480/960/1440 三档 webp，浏览器按视口与 DPR 选择；缺变体时回退原图
+const ROT_WIDTHS = [480, 960, 1440]
+const rotVariant = (img, w) => '/static/img/rotation/' + img.replace(/\.(png|jpe?g|webp)$/i, '-' + w + '.webp')
+const rotSrc = (img) => rotVariant(img, 960)
+const rotSrcset = (img) => ROT_WIDTHS.map((w) => rotVariant(img, w) + ' ' + w + 'w').join(', ')
+const handleRotationImgError = (e, item) => {
+  const t = e.target
+  if (t.dataset.fallback) {
+    handleRotationError(item)
+    return
+  }
+  // 变体缺失（如后台新上传的图还没生成）时退回原图
+  t.dataset.fallback = '1'
+  t.removeAttribute('srcset')
+  t.src = '/static/img/rotation/' + item.img
 }
 
 // if_top === 1000 为置顶项，不显示热门标记（接口可能返回数字或字符串）
@@ -758,21 +796,31 @@ onMounted(() => {
   if (sakuraEnabled()) initSakura()
   window.addEventListener('sakura-toggle', onSakuraToggle)
   // 推荐 tab 必需数据（首页一进来就显示）
-  loadRotation()
-  loadColumn()
-  loadVisitor()
-  loadYearVisitor()
-  loadPhrase()
-  // PC 端站内导航：首屏直接加载第一个分类（其余分类切换时按需加载）
-  loadNav(navTabs[0])
-  // PC 最新消息首屏展示，与移动端热门共用 hot 数据
-  loadHot()
+  mobileMq = window.matchMedia('(max-width: 800px)')
+  isMobileView.value = mobileMq.matches
+  mobileMq.addEventListener('change', onMobileMq)
+  Promise.all([
+    loadRotation(),
+    loadColumn(),
+    loadVisitor(),
+    loadYearVisitor(),
+    loadPhrase(),
+    // PC 端站内导航：首屏直接加载第一个分类（其余分类切换时按需加载）
+    loadNav(navTabs[0]),
+    // PC 最新消息首屏展示，与移动端热门共用 hot 数据
+    loadHot()
+  ]).catch(() => {
+    // 单个数据源失败不影响其余模块展示
+  }).finally(() => {
+    pageLoading.value = false
+  })
 })
 
 onBeforeUnmount(() => {
   document.documentElement.classList.remove('home_scroll_lock')
   stopRotationTimer()
   window.removeEventListener('sakura-toggle', onSakuraToggle)
+  if (mobileMq) mobileMq.removeEventListener('change', onMobileMq)
   if (sakuraCleanup) sakuraCleanup()
 })
 </script>
@@ -782,7 +830,16 @@ onBeforeUnmount(() => {
 #tool_index_body_imp {
   /* 背景色取自横幅图片底部同色（#FBE6E5），图片下方无缝延续，不会出现白块 */
   background-color: #FBE6E5;
-  background-image: url(/static/img/tool/index/default_index.png);
+  /* 按视口宽度切换背景图档位：移动端 750 / 常见桌面 1440 / 2K 屏 1920 */
+  background-image: url(/static/img/tool/index/default_index-1440.webp);
+
+  @media (max-width: 768px) {
+    background-image: url(/static/img/tool/index/default_index-750.webp);
+  }
+
+  @media (min-width: 1921px) {
+    background-image: url(/static/img/tool/index/default_index-1920.webp);
+  }
   background-repeat: no-repeat;
   background-position: top center;
   background-size: 100% auto;
@@ -1000,7 +1057,16 @@ onBeforeUnmount(() => {
   background-color: #9785ff;
   color: white;
   margin-top: 50px;
-  background-image: url(/static/img/feztheme/32.png);
+  background-image: url(/static/img/feztheme/32-1440.webp);
+
+  @media (max-width: 768px) {
+    background-image: url(/static/img/feztheme/32-750.webp);
+  }
+
+  @media (min-width: 1921px) {
+    background-image: url(/static/img/feztheme/32-1920.webp);
+  }
+
   background-size: over;
   background-position: center center;
   background-size: 100% 100%;
