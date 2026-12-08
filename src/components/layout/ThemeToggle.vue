@@ -59,6 +59,18 @@ const MOBILE_RADIUS_RATIO = 1.2
 /* 移动端收尾更匀速的缓动，避免扩散末尾出现「停一下」的观感 */
 const MOBILE_EASING = 'cubic-bezier(0.22, 0.61, 0.36, 1)'
 
+/* 锁滚动期间保存 scrollTop，避免移动端浏览器 overflow hidden 切换时重置页面位置 */
+let savedScrollTop = null
+function lockScroll() {
+  savedScrollTop = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop
+}
+function unlockScroll() {
+  if (savedScrollTop !== null) {
+    window.scrollTo(0, savedScrollTop)
+    savedScrollTop = null
+  }
+}
+
 /* 让页面容器以点击点为圆心做一次圆形展开（浏览器不支持快照过渡时的降级） */
 function spreadCircle(x, y) {
   const target = document.getElementById('app') || document.body
@@ -76,6 +88,7 @@ function spreadCircle(x, y) {
   const cy = y - box.top
 
   transitioning = true
+  lockScroll()
   document.documentElement.classList.add('vt-running')
   const anim = target.animate(
     [
@@ -89,8 +102,9 @@ function spreadCircle(x, y) {
   )
 
   const done = () => {
-    transitioning = false
     document.documentElement.classList.remove('vt-running')
+    unlockScroll()
+    transitioning = false
   }
   anim.finished.then(done, done)
 }
@@ -154,6 +168,7 @@ function handleToggle(event) {
   }
   root.classList.add(shrink ? 'vt-shrink' : 'vt-expand')
   // 过渡期间锁滚动，避免移动端地址栏收放导致快照缩放
+  lockScroll()
   root.classList.add('vt-running')
 
   transitioning = true
@@ -164,6 +179,8 @@ function handleToggle(event) {
 
   const cleanup = () => {
     root.classList.remove('vt-shrink', 'vt-expand', 'vt-running')
+    // 先移除 overflow: hidden，再恢复 scrollTop——避免某些浏览器在 overflow 切换时立刻重置 scrollTop
+    unlockScroll()
     transitioning = false
   }
 

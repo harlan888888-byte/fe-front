@@ -53,6 +53,25 @@ const isSwapGearChunk = (info) => {
   )
 }
 
+// fe/data 是线上 /static 的源目录：本地开发时共享图标直接读本地，其余 /static 仍走后端
+function serveSharedIcons() {
+  const dataRoot = fileURLToPath(new URL('./data/', import.meta.url))
+  return {
+    name: 'serve-fe-data-icons',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = (req.url || '').split('?')[0]
+        if (!url.startsWith('/static/icons/')) return next()
+        const file = path.join(dataRoot, decodeURIComponent(url.slice('/static/'.length)))
+        if (!file.startsWith(dataRoot) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return next()
+        res.setHeader('Content-Type', 'image/svg+xml')
+        res.setHeader('Cache-Control', 'no-cache')
+        fs.createReadStream(file).pipe(res)
+      })
+    }
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   css: {

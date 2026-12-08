@@ -491,7 +491,6 @@ const videoUrl = '/static/video/game_notice/game_notice_vd.mp4'
 const noticeList = ref([])
 const page = ref(1)
 const pageSize = 30
-const scrollFlag = ref(0)
 const noticeLoading = ref(false)
 const noticeHasMore = ref(true)
 const currentNoticeId = ref('')
@@ -518,7 +517,6 @@ const searchVisible = ref(false)
 const searchKeyword = ref('')
 const searchResults = ref([])
 const searchPage = ref(1)
-const searchScrollFlag = ref(0)
 const searchLoading = ref(false)
 const searchHasMore = ref(true)
 const searchResultRef = ref(null)
@@ -562,7 +560,6 @@ const loadNoticeList = async (isAppend = false) => {
     const data = res.data
     if (!Array.isArray(data) || data.length === 0) {
       noticeHasMore.value = false
-      scrollFlag.value = 0
       return
     }
     if (isAppend) {
@@ -575,11 +572,7 @@ const loadNoticeList = async (isAppend = false) => {
     if (currentNoticeId.value === '' && noticeList.value.length > 0) {
       selectNotice(noticeList.value[0])
     }
-    setTimeout(() => {
-      scrollFlag.value = 0
-    }, 1000)
   } catch (e) {
-    scrollFlag.value = 0
   } finally {
     noticeLoading.value = false
   }
@@ -606,22 +599,20 @@ const selectNotice = async (item) => {
 }
 
 const onNoticeScroll = () => {
-  if (scrollFlag.value === 1) return
+  if (noticeLoading.value || !noticeHasMore.value) return
   const el = noticeListRef.value
   if (!el) return
-  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 30) {
-    scrollFlag.value = 1
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
     page.value += 1
     loadNoticeList(true)
   }
 }
 
 const onMobileNoticeScroll = () => {
-  if (scrollFlag.value === 1) return
+  if (noticeLoading.value || !noticeHasMore.value) return
   const el = mNoticeListRef.value
   if (!el) return
-  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 30) {
-    scrollFlag.value = 1
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
     page.value += 1
     loadNoticeList(true)
   }
@@ -724,7 +715,6 @@ const doSearch = async (isLoadMore = false) => {
   if (!isLoadMore) {
     searchPage.value = 1
     searchResults.value = []
-    searchScrollFlag.value = 0
     searchDoneKeyword.value = ''
     searchHasMore.value = true
   }
@@ -751,11 +741,9 @@ const doSearch = async (isLoadMore = false) => {
         lastSearchedKeyword.value = kw
         searchDoneKeyword.value = kw
       }
-      searchScrollFlag.value = data.length === 0 ? 1 : 0
-      if (data.length === 0) searchHasMore.value = false
+      searchHasMore.value = data.length > 0
     }
   } catch (e) {
-    searchScrollFlag.value = 0
   } finally {
     // 只在自己还是最新请求时才清 loading
     if (myId === searchRequestId) searchLoading.value = false
@@ -777,12 +765,10 @@ onUnmounted(() => {
 })
 
 const onSearchScroll = () => {
-  if (searchScrollFlag.value === 1) return
-  if (searchLoading.value) return
+  if (searchLoading.value || !searchHasMore.value) return
   const el = searchResultRef.value
   if (!el) return
-  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 30) {
-    searchScrollFlag.value = 1
+  if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
     searchPage.value += 1
     doSearch(true)
   }

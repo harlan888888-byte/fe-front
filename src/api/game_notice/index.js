@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 
-export const getGameNoticeList = () =>
-  request.post('/game_notice/get_game_notice_list', {})
+export const getGameNoticeList = (params) =>
+  request.post('/game_notice/get_game_notice_list', params)
 
 export const getGameNotice = (params) =>
   request.post('/game_notice/get_game_notice', params)

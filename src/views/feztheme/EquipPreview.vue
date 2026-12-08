@@ -241,8 +241,8 @@ const BASE = import.meta.env.BASE_URL
 // 3D 脚本版本号：/static 下资源默认强缓存 30 天，改动 equip.*.js 后需同步修改此值
 const ASSET_VER = '20261126e'
 // viewer 单独版本号：避免改动它时让用户重新下载 5MB 的 jp_index.js
-const VIEWER_VER = '20261206a'
-const VIEWER_VER_CN = '20261206a'
+const VIEWER_VER = '20261208a'
+const VIEWER_VER_CN = '20261208a'
 const SCRIPTS = IS_JP
   ? [
       `${BASE}static/equip_assets/equip.three.js?v=${ASSET_VER}`,
@@ -2467,14 +2467,17 @@ onBeforeUnmount(() => {
 	/* 用 .equip_preview_page 提权，压过 980px 断点里带父级的 1fr 均分规则 */
 	.equip_preview_page .equip_preview {
 		grid-template-columns: 1fr;
-		/* 模型区 / 装备列表 / 当前穿戴：列表加高，整体超出视口后可下滑 */
-		grid-template-rows: 28vh 68vh auto;
+		/* 行顺序对应 DOM：模型控件 / 3D 舞台 / 装备列表。
+		   列表必须给定高度，"auto"会让 #res 撑满内容高度，导致内部无法滚动：
+		   虚拟列表失效（整表渲染）+ 触底分页失效 + 自动续载死循环。 */
+		grid-template-rows: 28vh 68vh minmax(0, 70vh);
 		height: auto;
 		min-height: 100%
 	}
 
 	.equip_preview_page #right {
-		height: auto
+		height: 70vh;
+		min-height: 0
 	}
 
 	.equip_preview_page .pane {

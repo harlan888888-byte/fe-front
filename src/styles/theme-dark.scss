@@ -309,6 +309,8 @@ html[data-theme='dark'] {
     color: $text;
   }
 
+  /* 导航图标颜色一律跟随卡片文字（.nvg_child 的 color），不做反相 */
+
   .filter_child {
     background-color: $surface-2;
     color: $text;
@@ -1405,7 +1407,16 @@ html[data-theme='dark'] {
   }
 
   .nvg_item {
-    background: $surface-2 !important;
+    background: transparent !important;
+    color: $text !important;
+  }
+
+  .mb_nav_icon,
+  .mb_nav_icon .el-icon {
+    color: $text !important;
+  }
+
+  .mb_hot_text {
     color: $text !important;
   }
 
@@ -1799,5 +1810,90 @@ html[data-theme='dark'] {
     -webkit-text-fill-color: $text !important;
     caret-color: #f49cc3;
     transition: background-color 5000s ease-in-out 0s;
+  }
+
+  /* ---------- 周年庆（Anniversary 2024 / 2025）：白底卡片统一换成深色 ---------- */
+  .fixed-nav {
+    background: rgba(25, 27, 36, 0.92) !important;
+    box-shadow: 0 2px 6px 0 rgba(244, 156, 195, 0.35) !important;
+  }
+
+  .au_tab_cont {
+    background: $surface !important;
+    box-shadow: 0 2px 6px 0 rgba(244, 156, 195, 0.35) !important;
+  }
+
+  .au_tab_cont ul li {
+    color: $text-2 !important;
+  }
+
+  .au_conditions_study_main .conditions_study_cont,
+  .au_study_fee .au_study_fee_main,
+  .au_study_fee .au_study_fee_main_top .fee_main_top_cont:not(.cont_c),
+  .application_program_cont,
+  .office_team_main_conts .office_team_main_cont,
+  .au_os_service .au_os_service_main li {
+    background: $surface !important;
+    box-shadow: 0 4px 10px 0 rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .au_conditions_study_main .conditions_study_cont h3,
+  .au_study_fee_main .au_study_fee_main_center h2,
+  .fee_main_bottom_cont h2,
+  .conditions_study_text .cs_text p {
+    color: $text !important;
+  }
+
+  .fee_main_bottom_cont p {
+    color: $text-3 !important;
+  }
+
+  .fee_main_top_btn {
+    background: $surface-2 !important;
+    color: #f49cc3 !important;
+    border-color: #f49cc3 !important;
+  }
+
+  .fee_main_top_btn:hover {
+    background: #f49cc3 !important;
+    color: #fff !important;
+  }
+
+  /* 报名流程、申请条件里的深蓝/深粉文字 */
+  .au_clearansecre_cont_top p,
+  .au_clearansecre_cont_line p,
+  .au_clearansecre_cont_line p:nth-of-type(2),
+  .clearansecre_cont_b_l_t h2,
+  .clearansecre_cont_b_l_t p {
+    color: #f0a8c4 !important;
+  }
+
+  .au_clearansecre_cont_line {
+    background: linear-gradient(90deg, rgba(244, 156, 195, 0.28) 42%, rgba(255, 255, 255, 0.1)) !important;
+  }
+
+  .clearansecre_cont_b {
+    border-color: rgba(244, 156, 195, 0.6) !important;
+  }
+
+  /* 标题上的白底标签（如"预约时间"） */
+  .bac_w.bac_w_tip {
+    color: #fff !important;
+    background: rgba(244, 156, 195, 0.32) !important;
+    border: 1px solid rgba(244, 156, 195, 0.55) !important;
+  }
+
+  /* 清除环节容器本身也要有背景色（原透明） */
+  .au_clearansecre_cont {
+    background: transparent !important;
+  }
+
+  /* 页面介绍文字：白天继承 body 黑字，夜间要明确改成白色系 */
+  .intr_title {
+    color: #f0a8c4 !important;
+  }
+
+  .intr_text {
+    color: $text !important;
   }
 }

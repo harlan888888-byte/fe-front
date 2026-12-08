@@ -166,6 +166,9 @@
                       <div v-if="showHot(item)" class="hot_img">
                         <img src="/static/img/common/hot.svg" alt="">
                       </div>
+                      <span class="nvg_icon">
+                        <el-icon><component :is="resolveNavIcon(item.icon, item.web_href)" /></el-icon>
+                      </span>
                       <div class="nvg_name">{{ item.web_name }}</div>
                     </a>
                   </div>
@@ -310,10 +313,13 @@
                           class="nvg_item"
                           target="_blank"
                         >
-                          <div v-if="showHot(item)" class="mb_hot_logo">
+                          <span v-if="showHot(item)" class="mb_hot_logo">
                             <img src="/static/img/common/hot.svg" alt="">
-                          </div>
-                          <div class="mb_hot_text">{{ item.web_name }}</div>
+                          </span>
+                          <span class="mb_nav_icon">
+                            <el-icon><component :is="resolveNavIcon(item.icon, item.web_href)" /></el-icon>
+                          </span>
+                          <span class="mb_hot_text">{{ item.web_name }}</span>
                         </a>
                       </div>
                     </div>
@@ -341,6 +347,7 @@ import { getVisitorCount, getYearVisitorCount, getPhrase, getNavigation } from '
 import { getTodayStr } from '@/utils/legacy'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import PageSkeleton from '@/components/common/PageSkeleton.vue'
+import { resolveNavIcon } from '@/config/navIcons'
 
 // 首屏骨架屏：移动端与 PC 端两套结构，按视口宽度切换
 // 同步初始化，避免移动端先挂载 PC 轮播再切换导致重复下载图片
@@ -1419,11 +1426,30 @@ a:hover {
   filter: none;
 }
 
+/* 热门角标：贴元素右上角，不参与文字排版 */
 .hot_img {
+  position: absolute;
+  top: -7px;
+  right: -7px;
   width: 20px;
   display: flex;
-  position: relative;
-  left: -5px;
+}
+
+/* PC 导航项：图标在文字左侧，颜色跟随文字 */
+.nvg_icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: 8px;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.nvg_name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .hot_img img {
@@ -1910,22 +1936,29 @@ a:hover {
 
   .mb_nvg_list {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    justify-items: center;
+    grid-template-columns: repeat(3, 1fr);
     overflow: hidden;
-    justify-content: center;
   }
 
+  /* 与侧边菜单栏一致：图标在上、文字在下；无圆角、无底色 */
   .nvg_item {
+    position: relative;
     display: flex;
-    padding: 0.6rem 0.3rem;
-    background: #ffdaea;
-    border-radius: 0.3rem;
-    color: black;
-    min-width: 8rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 2px 12px;
+    color: #333;
+    text-decoration: none;
+  }
+
+  .mb_nav_icon {
+    display: flex;
+    align-items: center;
     justify-content: center;
-    margin: 0 0.5rem;
-    margin-bottom: 1rem;
+    font-size: 23px;
+    color: #34343f;
+    line-height: 1;
   }
 
   .nvg_title {
@@ -1935,11 +1968,18 @@ a:hover {
   }
 
   .mb_hot_logo {
-    width: 1.3rem;
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    width: 13px;
   }
 
   .mb_hot_text {
-    font-size: 1.2rem;
+    font-size: 12px;
+    color: #45454f;
+    text-align: center;
+    line-height: 1.2;
+    word-break: break-all;
   }
 }
 </style>

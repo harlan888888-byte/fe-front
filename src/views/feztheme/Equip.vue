@@ -46,14 +46,16 @@
           <div v-if="win.top" class="equip_spacer" :style="{ height: win.top + 'px' }"></div>
           <div v-for="item in win.list" :key="itemKey(item)" class="equip_card">
             <div class="equip_card-img">
+              <div v-if="item.__imgFail" class="equip_img_error">暂无图片</div>
               <el-image
-                :src="imgUrl(item)"
-                :preview-src-list="[imgUrl(item)]"
+                v-else
+                :src="item.__src || IMG_BLANK"
+                :preview-src-list="[item.__src || imgUrl(item)]"
                 :initial-index="0"
                 fit="contain"
                 preview-teleported
                 hide-on-click-modal
-                @error="handleImgError(item)"
+                @error="markImgFail(item)"
               >
                 <template #error>
                   <div class="equip_img_error">暂无图片</div>
@@ -141,12 +143,159 @@ const imgUrl = (item) => {
 
 const itemKey = (item) => item.equip_type + '|' + item.equip_img + '|' + item.equip_name
 
-const handleImgError = (item) => {
-  if (!item.__noWebp) {
-    item.__noWebp = true
+/* ===== 图片加载：滚动停稳 → 并发队列 → 同 URL 去重 → 退避重试 → 熔断 =====
+   快速滚动时虚拟窗口每帧都会换一批卡片，若直接绑定 :src，一帧内几十张图同时发请求，
+   形成请求风暴，易被服务端 CC 防护判定为攻击（返回 514）；而 514 不入缓存、失败又立刻
+   换格式重试，会让请求量翻倍，最终形成「失败 → 重试 → 更多失败」的雪崩。
+   这里用队列压平峰值，并在连续失败时主动熔断，切断正反馈。 */
+const IMG_CONCURRENCY = 4        // 同时最多 4 个请求，避免打满同域连接槽
+const IMG_MAX_ATTEMPT = 3        // 单张最多 3 次（首次 + 2 次退避重试）
+const IMG_RETRY_DELAYS = [800, 2000]
+const IMG_SETTLE_MS = 120        // 滚动停稳后才开始加载，滑动途中不浪费请求
+const CB_FAIL_THRESHOLD = 6      // 连续失败 6 次触发熔断
+const CB_COOLDOWN_MS = 20000     // 熔断冷却 20s，期间只显示占位
+const IMG_BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+
+const imgState = new Map()       // url -> 'ok' | 'fail'
+const imgWaiters = new Map()     // url -> Set<item>，同一 URL 只发一次请求
+const imgQueue = []
+let imgRunning = 0
+let imgFailStreak = 0
+let imgCircuitUntil = 0
+let imgSettleTimer = 0
+
+const circuitOpen = () => Date.now() < imgCircuitUntil
+
+const loadOne = (url) =>
+  new Promise((resolve, reject) => {
+    const el = new Image()
+    el.decoding = 'async'
+    el.onload = () => resolve(url)
+    el.onerror = () => reject(new Error('img error'))
+    el.src = url
+  })
+
+const settleImg = (url, status) => {
+  imgState.set(url, status)
+  const waiters = imgWaiters.get(url)
+  imgWaiters.delete(url)
+  if (!waiters) return
+  for (const item of waiters) {
+    if (status === 'ok') {
+      item.__src = url
+    } else {
+      item.__src = ''
+      item.__imgFail = true
+    }
+  }
+}
+
+const markImgFail = (item) => {
+  item.__src = ''
+  item.__imgFail = true
+}
+
+// 仅当偶发失败（未进入失败风暴）时才回退原图，避免整体故障时请求量翻倍
+const tryPngFallback = async (url) => {
+  const waiters = imgWaiters.get(url)
+  if (!waiters || !waiters.size) return false
+  const png = rawImgUrl(waiters.values().next().value)
+  if (png === url) return false
+  try {
+    await loadOne(png)
+    for (const item of waiters) {
+      item.__noWebp = true
+      item.__src = png
+    }
+    imgWaiters.delete(url)
+    imgState.set(url, 'ok')
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
+const runImgTask = async ({ url, attempt }) => {
+  if (circuitOpen()) {
+    settleImg(url, 'fail')
     return
   }
-  console.warn('[equip] 图片加载失败：', rawImgUrl(item))
+  try {
+    await loadOne(url)
+    imgFailStreak = 0
+    settleImg(url, 'ok')
+  } catch (e) {
+    if (attempt + 1 >= IMG_MAX_ATTEMPT && imgFailStreak === 0 && /\.webp$/i.test(url)) {
+      if (await tryPngFallback(url)) return
+    }
+    if (attempt + 1 < IMG_MAX_ATTEMPT && !circuitOpen()) {
+      setTimeout(() => {
+        imgQueue.push({ url, attempt: attempt + 1 })
+        pumpImgQueue()
+      }, IMG_RETRY_DELAYS[attempt] || 2000)
+      return
+    }
+    imgFailStreak++
+    if (imgFailStreak >= CB_FAIL_THRESHOLD) {
+      // 熔断：清空队列、暂停所有图片请求，只保留占位，让失败停止扩散
+      imgCircuitUntil = Date.now() + CB_COOLDOWN_MS
+      imgQueue.length = 0
+      for (const [key, list] of imgWaiters) {
+        if (!imgState.has(key)) {
+          imgState.set(key, 'fail')
+          for (const item of list) markImgFail(item)
+        }
+      }
+      imgWaiters.clear()
+      console.warn('[equip] 图片连续失败，触发熔断，暂停加载 20s')
+    }
+    settleImg(url, 'fail')
+  }
+}
+
+const pumpImgQueue = () => {
+  while (imgRunning < IMG_CONCURRENCY && imgQueue.length) {
+    if (circuitOpen()) {
+      imgQueue.length = 0
+      return
+    }
+    const task = imgQueue.shift()
+    imgRunning++
+    runImgTask(task).finally(() => {
+      imgRunning--
+      pumpImgQueue()
+    })
+  }
+}
+
+const enqueueImg = (item) => {
+  if (!item || item.__src || item.__imgFail) return
+  const url = imgUrl(item)
+  const known = imgState.get(url)
+  if (known) {
+    if (known === 'ok') item.__src = url
+    else markImgFail(item)
+    return
+  }
+  if (circuitOpen()) {
+    markImgFail(item)
+    return
+  }
+  if (!imgWaiters.has(url)) {
+    imgWaiters.set(url, new Set())
+    imgQueue.push({ url, attempt: 0 })
+    pumpImgQueue()
+  }
+  imgWaiters.get(url).add(item)
+}
+
+const loadVisibleImages = () => {
+  for (const item of win.value.list) enqueueImg(item)
+}
+
+const scheduleImageLoad = () => {
+  clearTimeout(imgSettleTimer)
+  imgSettleTimer = setTimeout(loadVisibleImages, IMG_SETTLE_MS)
 }
 
 // ---------- 虚拟滚动（窗口滚动 + 网格占位撑高） ----------
@@ -189,6 +338,7 @@ const measureGrid = async () => {
   gridTop.value = el.getBoundingClientRect().top + (window.scrollY || 0)
   scrollY.value = window.scrollY || 0
   viewportH.value = window.innerHeight || 800
+  scheduleImageLoad()
 }
 
 const loadEquipTime = async () => {
@@ -327,6 +477,8 @@ const onScroll = () => {
     scrollTicking = false
     scrollY.value = window.scrollY || document.documentElement.scrollTop || 0
     viewportH.value = window.innerHeight || document.documentElement.clientHeight
+    // 滚动停稳后再加载可视区图片，滑动途中不产生图片请求
+    scheduleImageLoad()
     if (loading.value || !hasMore.value || !equipList.value.length) return
     const scrollTop = scrollY.value
     const fullHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight)
@@ -351,6 +503,9 @@ onUnmounted(() => {
   requestSeq++
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onResize)
+  clearTimeout(imgSettleTimer)
+  imgQueue.length = 0
+  imgWaiters.clear()
 })
 </script>
 
