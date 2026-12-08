@@ -313,9 +313,13 @@ html.vt-shrink::view-transition-new(root) {
 /* 过渡期间锁住移动端滚动：快速滑动会让地址栏收起/展开、视口高度变化，
    冻结的快照会被缩放，看起来就是主体元素“变小”了 */
 @media (max-width: 800px) {
+  /* 不能用 overflow: hidden：切换瞬间部分移动浏览器会把 scrollTop 归零，
+     表现为页面先跳到顶部，再在过渡结束时被还原。touch-action 只禁手势滚动，
+     不改变滚动容器，位置保持不变 */
   html.vt-running,
   html.vt-running body {
-    overflow: hidden !important;
+    touch-action: none;
+    overscroll-behavior: none;
   }
 
   html.vt-running .mb_swipe_container,
