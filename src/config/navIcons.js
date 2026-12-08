@@ -38,7 +38,11 @@ import {
   Mouse,
   Collection,
   UserFilled,
-  Key
+  Key,
+  Reading,
+  Suitcase,
+  Microphone,
+  ShoppingCart
 } from '@element-plus/icons-vue'
 import ClothesIcon from '@/components/icons/ClothesIcon.vue'
 import PetsIcon from '@/components/icons/PetsIcon.vue'
@@ -84,6 +88,10 @@ const ICON_MODULES = {
   Collection,
   UserFilled,
   Key,
+  Reading,
+  Suitcase,
+  Microphone,
+  ShoppingCart,
   // 自定义图标：专题区防具/宠物图鉴在用
   ClothesIcon,
   PetsIcon
@@ -228,6 +236,17 @@ const PATH_ICON = {
   '/master': MagicStick,
   '/swordsman': Operation,
   '/boxer': Mouse
+}
+
+// 通用图标解析：既支持 Element 图标名，也支持 game: 图标
+export const resolveIcon = (name) => {
+  const raw = name ? String(name).trim() : ''
+  if (!raw) return null
+  if (raw.startsWith(GAME_ICON_PREFIX)) {
+    const file = raw.slice(GAME_ICON_PREFIX.length)
+    return GAME_ICON_SET.has(file) ? createGameIcon(file) : null
+  }
+  return NAV_ICONS[raw] || null
 }
 
 // 解析导航图标：后台配置的图标名 > 专题区/功能页既有图标 > 兜底 Link

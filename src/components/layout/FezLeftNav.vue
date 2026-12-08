@@ -45,7 +45,7 @@
 </template>
 
 <script setup>
-import { computed, inject, markRaw, nextTick, ref, watch } from 'vue'
+import { computed, inject, markRaw, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   Reading,
@@ -78,6 +78,7 @@ import {
 } from '@element-plus/icons-vue'
 import ClothesIcon from '@/components/icons/ClothesIcon.vue'
 import PetsIcon from '@/components/icons/PetsIcon.vue'
+import { loadSiteMenu, fezMenuGroups } from '@/config/siteMenu'
 
 const route = useRoute()
 
@@ -102,7 +103,7 @@ const handleMouseLeave = () => {
   navHovering.value = false
 }
 
-const navGroups = [
+const fallbackNavGroups = [
   {
     title: '游戏介绍',
     icon: markRaw(Reading),
@@ -164,13 +165,34 @@ const navGroups = [
   }
 ]
 
+// 后台配置优先：板块名/图标、页面名称/图标均可在后台「FE专题区」维护
+const navGroups = computed(() => {
+  const groups = fezMenuGroups.value
+  if (!groups.length) return fallbackNavGroups
+  return groups.map((group) => ({
+    title: group.title,
+    icon: group.icon || markRaw(Reading),
+    children: group.items
+      .filter((item) => item.href)
+      .map((item) => ({
+        path: item.href,
+        label: item.name,
+        icon: item.iconComp || markRaw(Box)
+      }))
+  }))
+})
+
+onMounted(() => {
+  loadSiteMenu()
+})
+
 // el-menu 在收起时会清空内部展开状态，展开后需要按记录回填
 const menuRef = ref(null)
 
 // 记录已展开的分组：初始为当前路由所在分组，之后由用户的展开/收起操作维护，
 // 收起再展开（含悬停临时展开）时保持用户打开过的分组
 const openedGroups = ref(
-  navGroups
+  navGroups.value
     .filter((g) => g.children.some((c) => c.path === route.path))
     .map((g) => g.title)
 )
@@ -190,12 +212,20 @@ const handleGroupClose = (index) => {
 watch(
   () => route.path,
   (path) => {
-    const group = navGroups.find((g) => g.children.some((c) => c.path === path))
+    const group = navGroups.value.find((g) => g.children.some((c) => c.path === path))
     if (group && !openedGroups.value.includes(group.title)) {
       openedGroups.value = [...openedGroups.value, group.title]
     }
   }
 )
+
+// 后台配置返回后，展开当前页面所在分组
+watch(fezMenuGroups, () => {
+  const group = navGroups.value.find((g) => g.children.some((c) => c.path === route.path))
+  if (group && !openedGroups.value.includes(group.title)) {
+    openedGroups.value = [...openedGroups.value, group.title]
+  }
+})
 
 // 从收起恢复为展开时回填分组：
 // 悬停临时展开只打开当前页面所在分组（其他收起），点击展开则恢复用户之前打开的分组
@@ -203,7 +233,7 @@ watch(menuCollapsed, async (collapsed) => {
   if (collapsed) return
   await nextTick()
   if (navHovering.value) {
-    const group = navGroups.find((g) => g.children.some((c) => c.path === route.path))
+    const group = navGroups.value.find((g) => g.children.some((c) => c.path === route.path))
     if (group) menuRef.value?.open(group.title)
     return
   }

@@ -92,7 +92,7 @@ import { CanvasRenderer } from 'echarts/renderers'
 import { get } from '@/utils/request'
 import { useUserStore } from '@/stores/modules/user'
 import { useLoginModal } from '@/composables/useLoginModal'
-import { fezPageMeta } from '@/config/fezHomePages'
+import { fezPageMeta, loadSiteMenu } from '@/config/siteMenu'
 
 echarts.use([PieChart, LegendComponent, TooltipComponent, CanvasRenderer])
 
@@ -254,7 +254,8 @@ const goPage = (path) => {
   if (path) router.push(path)
 }
 
-onMounted(() => {
+onMounted(async () => {
+  await loadSiteMenu()
   loadHot()
   loadMine()
   window.addEventListener('resize', handleChartResize)

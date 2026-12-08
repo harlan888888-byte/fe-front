@@ -54,7 +54,7 @@
               <div class="sign_state_div">
                 <span
                   class="sign_state"
-                  :style="{ color: item.userSigned ? 'black' : 'red' }"
+                  :class="{ is_signed: item.userSigned }"
                 >{{ item.userSigned ? '已报名' : '未报名' }}</span>
               </div>
               <div class="sign_button_div">

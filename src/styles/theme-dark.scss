@@ -236,6 +236,75 @@ html[data-theme='dark'] {
     border-bottom-color: transparent;
   }
 
+  /* ---------- 活动报名页（/sign_up） ---------- */
+  .content_body {
+    background-color: $surface !important;
+    border: 1px solid $line;
+    box-shadow: $shadow;
+  }
+
+  .activity_head {
+    background-color: $surface-2 !important;
+    color: $text-2;
+  }
+
+  .activity_details a {
+    color: #f49cc3;
+  }
+
+  .activity_text {
+    color: $text-2;
+  }
+
+  .activity_title {
+    color: $text;
+  }
+
+  .sign_state {
+    color: #ff7b7b;
+  }
+
+  .sign_state.is_signed {
+    color: $text-2;
+  }
+
+  .loading_text,
+  .more_btn {
+    color: $text-2;
+  }
+
+  .more_btn:hover {
+    color: #f49cc3;
+  }
+
+  /* 报名弹窗：原生表单控件跟随夜间 */
+  .sign_form_div .sign_form {
+    background-color: $surface;
+    color: $text;
+  }
+
+  .sign_form_div .sign_form input,
+  .sign_form_div .sign_form .gamejob_ipt {
+    background-color: $surface-3;
+    border-color: $line-strong;
+    color: $text;
+  }
+
+  .sign_form_div .sign_form .gamenameSelect {
+    background: $surface-2;
+    border-color: $line-strong;
+    color: $text;
+  }
+
+  .sign_form_div .sign_form .gamename {
+    border-bottom-color: $line;
+  }
+
+  .sign_form_div .sign_form .gamename:hover {
+    background: rgba(244, 156, 195, 0.16);
+    color: #fff;
+  }
+
   .search_top_tab_div,
   .search_div,
   .fez-search-bar-wrap {

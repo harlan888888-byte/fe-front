@@ -279,6 +279,14 @@ body {
     color: red;
 }
 
+.sign_state {
+    color: red;
+}
+
+.sign_state.is_signed {
+    color: #575757;
+}
+
 .gamename_div {
     position: relative;
 }

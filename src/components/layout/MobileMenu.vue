@@ -75,7 +75,7 @@
 </template>
 
 <script setup>
-import { computed, markRaw, watch } from 'vue'
+import { computed, markRaw, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore, useChatStore } from '@/stores'
 import {
@@ -92,9 +92,12 @@ import {
   VideoCamera,
   Message,
   QuestionFilled,
-  UserFilled
+  UserFilled,
+  Link
 } from '@element-plus/icons-vue'
 import { FEZ_PAGE_META } from '@/config/fezHomePages'
+import { loadSiteMenu, mobileMenuGroups } from '@/config/siteMenu'
+import { resolveIcon } from '@/config/navIcons'
 import { useLoginModal } from '@/composables/useLoginModal'
 import { useLogNotification } from '@/composables/useLogNotification'
 import { useOverlayBack } from '@/composables/useOverlayBack'
@@ -132,7 +135,8 @@ const goPath = (path) => {
 // 专题区页面入口沿用专题区导航同一套图标，其余项使用下面声明的图标
 const pageIcon = (path, fallback) => markRaw(FEZ_PAGE_META[path]?.icon || fallback)
 
-const menuGroups = [
+// 静态兜底：后台菜单配置接口失败或尚未返回时使用
+const fallbackGroups = [
   {
     title: '常用功能',
     items: [
@@ -162,6 +166,28 @@ const menuGroups = [
     ]
   }
 ]
+
+// 后台配置优先：移动端侧边菜单的板块名、入口名称与图标都可在后台维护
+const menuGroups = computed(() => {
+  const groups = mobileMenuGroups.value
+  if (!groups.length) return fallbackGroups
+  return groups.map((group) => ({
+    title: group.title,
+    items: group.items.map((item) => {
+      const isAi = item.href === 'ai'
+      return {
+        label: item.name,
+        path: isAi ? '' : item.href,
+        ai: isAi,
+        icon: item.iconComp || pageIcon(isAi ? '' : item.href, Link)
+      }
+    })
+  }))
+})
+
+onMounted(() => {
+  loadSiteMenu()
+})
 
 // 昵称：优先昵称，其次用户名
 const nickname = computed(() => userStore.nickname || userStore.username || '')
