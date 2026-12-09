@@ -1,11 +1,12 @@
 /**
  * 站内信息 SharedWorker
  * 同一浏览器（同源）所有标签共享唯一一条 WebSocket，避免多开时重复连接
+ *
+ * 注意：SharedWorker 编译产物是 classic 脚本（不是 ES module），
+ * 严禁使用 import.meta / import / export 等 module 语法，
+ * 否则浏览器加载时会抛 SyntaxError: Cannot use 'import.meta' outside a module
  */
-// 与主线程一致：同源 /ws（开发由 vite 代理、线上由 nginx 代理）
-const WS_URL =
-  import.meta.env.VITE_WS_URL ||
-  `${self.location.protocol === 'https:' ? 'wss' : 'ws'}://${self.location.host}/ws`
+const WS_URL = `${self.location.protocol === 'https:' ? 'wss' : 'ws'}://${self.location.host}/ws`
 
 const ports = new Set()
 let token = ''
@@ -41,7 +42,9 @@ const clearHeartbeat = () => {
 
 const scheduleReconnect = () => {
   if (manualClose || reconnectTimer || !ports.size) return
-  const delay = Math.min(30000, 2000 * Math.pow(2, retry))
+  // 指数封顶后再乘 50%~100% 随机系数：避免一批客户端在同一秒集中重连
+  const base = Math.min(30000, 2000 * Math.pow(2, retry))
+  const delay = Math.round(base * (0.5 + Math.random() * 0.5))
   retry += 1
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null

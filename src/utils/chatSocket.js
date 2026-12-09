@@ -26,7 +26,9 @@ function createDirectSocket(url, { getToken, onMessage, onReady, onStatus }) {
 
   const scheduleReconnect = () => {
     if (stopped || reconnectTimer) return
-    const delay = Math.min(30000, 2000 * Math.pow(2, retry))
+    // 指数封顶后再乘 50%~100% 随机系数：避免一批客户端在同一秒集中重连
+    const base = Math.min(30000, 2000 * Math.pow(2, retry))
+    const delay = Math.round(base * (0.5 + Math.random() * 0.5))
     retry += 1
     reconnectTimer = setTimeout(() => {
       reconnectTimer = null
@@ -144,9 +146,7 @@ export function createChatSocket({ getToken, onMessage, onReady, onStatus }) {
   }
 
   const connectShared = () => {
-    worker = new SharedWorker(new URL('./chatSharedWorker.js', import.meta.url), {
-      type: 'module'
-    })
+    worker = new SharedWorker(new URL('./chatSharedWorker.js', import.meta.url))
     port = worker.port
     port.onmessage = (event) => handle(event.data)
     port.start()

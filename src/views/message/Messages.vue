@@ -272,7 +272,8 @@ const isMultiLine = ref(false)
 const isMobile = ref(window.innerWidth <= 800)
 // 触屏设备（手机/平板）：回车只换行，发送交给按钮
 const isTouch = window.matchMedia('(pointer: coarse)').matches
-const chatOpen = ref(!isMobile.value)
+// 移动端：URL 带 peer 时首帧就直接展开会话，避免刷新时先渲染列表再播放滑入动画
+const chatOpen = ref(!isMobile.value || !!String(route.query.peer || ''))
 // 移动端收起动画进行中：动画播完再回退路由，避免路由切换把过渡截断
 const chatClosing = ref(false)
 
@@ -646,6 +647,8 @@ onMounted(async () => {
   }
   mounting = false
   if (!activePeer.value) {
+    // URL 里的会话找不到（已删除 / 无权限）：移动端退回联系人列表，避免停在空聊天页
+    if (isMobile.value) chatOpen.value = false
     maybeSelectFirst()
   }
 })
