@@ -511,7 +511,9 @@ import {
   readWholePak,
   writeFile,
   pakHandleOf,
-  scanModelPaks
+  scanModelPaks,
+  origCacheGet,
+  origCacheSet
 } from './engine'
 
 const SLOTS = {
@@ -1118,7 +1120,6 @@ const planFilter = ref(
 )
 const checked = ref(new Set())
 let entryTimer = null
-const origCache = new Map()
 
 // 下拉框（部位 / 性别 / 当前方案）本地持久化
 const saveUi = () => {
@@ -1411,12 +1412,13 @@ async function applyToPak(item, srcMdl, srcTex) {
       return { name: e.name, bytes: raw }
     }
     if (ex === 'mdl') {
-      oMdl = raw
+      // 用 slice 复制出独立副本：subarray 是视图，会让整个 pak 无法被回收
+      oMdl = whole.slice(e.off, e.off + e.size)
       n++
       return { name: e.name, bytes: srcMdl }
     }
     if (ex === 'tex') {
-      oTex = raw
+      oTex = whole.slice(e.off, e.off + e.size)
       if (srcTex) {
         n++
         return { name: e.name, bytes: srcTex }
@@ -1454,7 +1456,7 @@ async function applyOne(item) {
   }
   const payload = { entry_id: item.entry_id, state: 1 }
   if (!item.has_orig) {
-    origCache.set(item.entry_id, { mdl: oMdl, tex: oTex })
+    await origCacheSet(item.entry_id, { mdl: oMdl, tex: oTex })
     payload.orig_mdl = await gzipB64(oMdl)
     if (oTex) {
       payload.orig_tex = await gzipB64(oTex)
@@ -1466,8 +1468,9 @@ async function applyOne(item) {
 }
 
 async function origOf(item) {
-  if (origCache.has(item.entry_id)) {
-    return origCache.get(item.entry_id)
+  const hit = await origCacheGet(item.entry_id)
+  if (hit) {
+    return hit
   }
   const d = await apiGet('/swap_gear/entry_orig', { entry_id: item.entry_id })
   const out = { mdl: null, tex: null }
@@ -1477,7 +1480,7 @@ async function origOf(item) {
   if (d.orig_tex) {
     out.tex = await gunzipB64(d.orig_tex)
   }
-  origCache.set(item.entry_id, out)
+  await origCacheSet(item.entry_id, out)
   return out
 }
 

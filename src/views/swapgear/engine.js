@@ -172,6 +172,83 @@ export const writeFile = async (handle, bytes) => {
   await w.close()
 }
 
+// 原始装备数据（模型 + 贴图）缓存：单套可达数十 MB。
+// 放 IndexedDB 而不是内存 Map，连续换装时不会把堆内存越堆越大。
+const ORIG_DB = 'fez_swap_orig_v1'
+const ORIG_STORE = 'orig'
+const ORIG_MAX = 8
+
+let origDbPromise = null
+const origDb = () => {
+  if (!origDbPromise) {
+    origDbPromise = new Promise((resolve, reject) => {
+      const r = indexedDB.open(ORIG_DB, 1)
+      r.onupgradeneeded = () => r.result.createObjectStore(ORIG_STORE)
+      r.onsuccess = () => resolve(r.result)
+      r.onerror = () => reject(r.error)
+    })
+  }
+  return origDbPromise
+}
+
+// 只保留最近 ORIG_MAX 条，避免 IndexedDB 无限膨胀
+const origTrim = (st, keep, skipKey) => {
+  const req = st.openCursor()
+  const rows = []
+  req.onsuccess = () => {
+    const cur = req.result
+    if (cur) {
+      rows.push({ key: cur.key, t: (cur.value && cur.value.t) || 0 })
+      cur.continue()
+      return
+    }
+    if (rows.length <= keep) {
+      return
+    }
+    const cand = rows
+      .filter((r) => r.key !== skipKey)
+      .sort((a, b) => a.t - b.t)
+    const drop = Math.min(cand.length, rows.length - keep)
+    for (let i = 0; i < drop; i++) {
+      st.delete(cand[i].key)
+    }
+  }
+}
+
+export const origCacheGet = async (id) => {
+  try {
+    const db = await origDb()
+    return await new Promise((resolve) => {
+      const tx = db.transaction(ORIG_STORE, 'readonly')
+      const req = tx.objectStore(ORIG_STORE).get(String(id))
+      req.onsuccess = () => {
+        const v = req.result
+        resolve(v ? { mdl: v.mdl || null, tex: v.tex || null } : null)
+      }
+      req.onerror = () => resolve(null)
+      tx.onabort = () => resolve(null)
+    })
+  } catch (_) {
+    return null
+  }
+}
+
+export const origCacheSet = async (id, val) => {
+  try {
+    const db = await origDb()
+    const key = String(id)
+    await new Promise((resolve) => {
+      const tx = db.transaction(ORIG_STORE, 'readwrite')
+      const st = tx.objectStore(ORIG_STORE)
+      st.put({ mdl: val.mdl, tex: val.tex || null, t: Date.now() }, key)
+      origTrim(st, ORIG_MAX, key)
+      tx.oncomplete = resolve
+      tx.onerror = resolve
+      tx.onabort = resolve
+    })
+  } catch (_) {}
+}
+
 export const pakHandleOf = async (dirHandle, pak) => {
   try {
     return await dirHandle.getFileHandle(pak)
