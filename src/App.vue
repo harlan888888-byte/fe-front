@@ -96,7 +96,7 @@ watch(
   { immediate: true }
 )
 
-// 登录后建立全局站内信息连接（SharedWorker 共享），退出后清理
+// 登录后建立全局站内信息连接（SharedWorker 共享），退出后清理11
 watch(
   () => [userStore.isLogin, userStore.accessToken],
   ([login, token]) => {
